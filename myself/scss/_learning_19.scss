@@ -1,0 +1,437 @@
+@import url("https://fonts.googleleapis.com/css2?fanily=Poppins:wght@300;400;500;600;700;800;900&display=swap");
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "poppins", sans-serif;
+}
+
+body {
+  background: #081b29;
+  color: #ededed;
+}
+
+/*
+=============== 
+Header
+===============
+*/
+
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  padding: 20px 10%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 100;
+  box-shadow: 0 5px 15px rgba(230, 217, 217, 0.1);
+
+  //響應式
+  &::before {
+    content: "";
+    top: 0;
+    left: 0;
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.1);
+    backdrop-filter: blur(50px);
+    z-index: -1;
+  }
+
+  //響應式
+  &::after {
+    content: "";
+    top: 0;
+    left: -100%;
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 255, 255, 0.4),
+      transparent
+    );
+    transition: 0.5s;
+  }
+
+  //響應式
+  &:hover::after {
+    left: 100%;
+  }
+
+  #check {
+    display: none;
+  }
+
+  .center {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    position: relative;
+  }
+
+  .icons {
+    position: absolute;
+    display: none;
+    right: 5%;
+    font-size: 2.3rem;
+    background: linear-gradient(to top, #690909, #e5e243, #caff7b);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    cursor: pointer;
+
+    //響應式
+    &:hover {
+      background: linear-gradient(to top, #caff7b, #e5e243, #690909);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    .bx-x {
+      color: red;
+
+      //響應式
+      &:hover {
+        color: rgb(188, 0, 0);
+      }
+    }
+  }
+
+  .logo-3 {
+    position: relative;
+    font-size: 25px;
+    background: linear-gradient(to top, #690909, #e5e243, #caff7b);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    text-decoration: none;
+    font-weight: 600;
+
+    //響應式
+    &::before {
+      background: #e5e243;
+      content: "";
+      inset: 0;
+      position: absolute;
+      transform: scaleX(0);
+      transform-origin: right;
+      transition: transform 0.4s ease-in-out;
+      z-index: -1;
+    }
+
+    //響應式
+    &:hover::before {
+      transform: scaleX(1);
+      transform-origin: left;
+    }
+  }
+
+  .navbar {
+    .active {
+      color: #00abf0;
+    }
+    a {
+      font-size: 18px;
+      color: #ededed;
+      text-decoration: none;
+      font-weight: 500;
+      margin-left: 35px;
+      transition: 0.3s;
+
+      //響應式
+      &:hover {
+        color: #00abf0;
+      }
+    }
+  }
+}
+
+// break point
+@media screen and (max-width: 576px) {
+  .header {
+    .icons {
+      display: inline-flex;
+    }
+
+    #check:checked ~ .icons #menu-icon {
+      display: none;
+    }
+
+    .icons #close-icon {
+      display: none;
+    }
+
+    #check:checked ~ .icons #close-icon {
+      display: block;
+    }
+
+    .navbar {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      width: 100%;
+      height: 0;
+      background-color: rgba(0, 0, 0, 0.1);
+      backdrop-filter: blur(50px);
+      box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+      transition: 0.3s ease;
+
+      a {
+        display: block;
+        font-size: 1.1rem;
+        margin: 1.5rem 0;
+        text-align: center;
+        transform: translateY(-50px);
+        opacity: 0;
+        transition: 0.3s ease;
+      }
+    }
+
+    #check:checked ~ .navbar {
+      height: 17.7rem;
+    }
+
+    #check:checked ~ .navbar a {
+      transform: translateY(0);
+      opacity: 1;
+      transition-delay: calc(0.15s * var(--i));
+    }
+  }
+}
+
+@media screen and (max-width: 768px) {
+  .header {
+    padding: 1.3rem 5%;
+  }
+}
+
+@media screen and (max-width: 992px) {
+  .header {
+    padding: 1.3rem 5%;
+  }
+}
+
+/*
+=============== 
+Target
+===============
+*/
+
+/* Mixins */
+@mixin createBox($width, $height, $bRadius, $bgColor, $margin){
+  width: $width;
+  height: $height;
+  border-radius: $bRadius;
+  background-color: $bgColor;
+  margin: $margin;
+  transition: .3s all ease-in-out;
+}
+.Learning{
+  display: flex;
+  justify-content: space-evenly;
+  align-items: center;
+  flex-wrap: wrap;
+  height: 115vh;
+  .box 
+  {
+    @include createBox(300px, 280px, 10px, #081b29, 20px);
+    position: relative;
+    box-shadow: 0px 0px 15px #ff8282;
+    .boxContent{
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 15px;
+      .title{
+        font-size: 24px;
+        color: #ff8282;
+        font-weight: bold;
+        padding: 10px;
+
+        &-1{
+          font-size: 24px;
+          color: #baff82;
+          font-weight: bold;
+          padding: 10px;
+        }
+
+        &-2{
+          font-size: 24px;
+          color: #f3ff49;
+          font-weight: bold;
+          padding: 5px;
+        }
+
+        &-3{
+          font-size: 24px;
+          color: #c782ff;
+          font-weight: bold;
+          padding: 10px;
+        }
+      }
+      .desc{
+        color: #ff8282;
+        font-size: 15px;
+        height: 20%;
+
+        &-1{
+          color: #baff82;
+          font-size: 15px;
+          height: 20%;
+        }
+
+        &-2{
+          color: #f3ff49;
+          font-size: 15px;
+          height: 20%;
+        }
+
+        &-3{
+          color: #c782ff;
+          font-size: 15px;
+          height: 20%;
+        }
+      }
+
+    }
+    /* Link */
+    .color{
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      top: 0;
+      left: 0;
+    }
+    &:hover{
+      background: linear-gradient(130deg, #ff5959 0%, #ff8282 100%);
+      box-shadow: none;
+      .icon,
+      .title,
+      .desc{
+        color: blue;
+        transition: .3s all ease-in-out;
+      }
+    }
+  }
+
+  .box-1{
+    box-shadow: 0px 0px 15px #baff82;
+    &:hover{
+      background: linear-gradient(130deg, #9cff4b 0%, #baff82 100%);
+      box-shadow: none;
+      .icon,
+      .title-1,
+      .desc-1{
+        color: red;
+        transition: .3s all ease-in-out;
+      }
+    }
+  }
+
+  .box-2{
+    box-shadow: 0px 0px 15px #f3ff49;
+    &:hover{
+      background: linear-gradient(130deg, #f3ff49 0%, #f7ff82 100%);
+      box-shadow: none;
+      .icon,
+      .title-2,
+      .desc-2{
+        color: purple;
+        transition: .3s all ease-in-out;
+      }
+    }
+  }
+
+  .box-3{
+    box-shadow: 0px 0px 15px #c782ff;
+    &:hover{
+      background: linear-gradient(130deg, #ad49ff 0%, #c782ff 100%);
+      box-shadow: none;
+      .icon,
+      .title-3,
+      .desc-3{
+        color: white;
+        transition: .3s all ease-in-out;
+      }
+    }
+  }
+}
+
+/*
+=============== 
+Footer
+===============
+*/
+
+.footer {
+  background: #081b29;
+
+  display: grid; //根據網格模型布局它的位置
+  place-items: center; //將盒子縮小成跟元素一樣
+  padding-top: 2rem;
+  padding-bottom: 2rem;
+  box-shadow: 0px -5px 10px rgba(230, 217, 217, 0.1);
+  position: relative;
+
+  p {
+    text-transform: capitalize; //第一個字大寫
+    font-size: 0.75rem;
+  }
+}
+
+/*
+=============== 
+Star
+===============
+*/
+
+@function shadowFun($n) {
+  $shadows: "#{random(100)}vw #{random(100)}vh #fff";
+
+  @for $i from 2 through $n {
+    $shadows: "#{$shadows}, #{random(100)}vw #{random(100)}vh #fff";
+  }
+
+  @return unquote($shadows);
+}
+
+@keyframes moveUp {
+  100% {
+    transform: translateY(-100vh);
+  }
+}
+
+.layer1 {
+  $size: #{random(1)}px;
+  position: fixed;
+  width: $size;
+  height: $size;
+  border-radius: 50%;
+  top: 0;
+  left: 0;
+  box-shadow: shadowFun(1000);
+  animation: moveUp 45s linear infinite;
+
+  &::after {
+    content: "";
+    position: fixed;
+    left: 0;
+    top: 100vh;
+    width: $size;
+    height: $size;
+    border-radius: inherit;
+    box-shadow: inherit;
+  }
+}

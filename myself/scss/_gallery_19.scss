@@ -1,0 +1,399 @@
+@import url("https://fonts.googleleapis.com/css2?fanily=Poppins:wght@300;400;500;600;700;800;900&display=swap");
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "poppins", sans-serif;
+}
+
+body {
+  background: #081b29;
+  color: #ededed;
+}
+
+/*
+=============== 
+Header
+===============
+*/
+
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  padding: 20px 10%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 100;
+  box-shadow: 0 5px 15px rgba(230, 217, 217, 0.1);
+
+  &::before {
+    content: "";
+    top: 0;
+    left: 0;
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.1);
+    backdrop-filter: blur(50px);
+    z-index: -1;
+  }
+
+  &::after {
+    content: "";
+    top: 0;
+    left: -100%;
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 255, 255, 0.4),
+      transparent
+    );
+    transition: 0.5s;
+  }
+
+  &:hover::after {
+    left: 100%;
+  }
+
+  #check {
+    display: none;
+  }
+
+  .icons {
+    position: absolute;
+    display: none;
+    right: 5%;
+    font-size: 2.3rem;
+    background: linear-gradient(to top, #301c71, #6dd7d7, #e9ff7b);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    cursor: pointer;
+
+    &:hover{
+      background: linear-gradient(to top, #e9ff7b, #6dd7d7, #301c71);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    .bx-x{
+      color: red;
+
+      &:hover{
+        color: rgb(188, 0, 0);
+      }
+    }
+  }
+
+  .logo-4 {
+    position: relative;
+    font-size: 25px;
+    background: linear-gradient(to top, #690909, #d23939, #caff7b);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    text-decoration: none;
+    font-weight: 600;
+    
+    &::before {
+      background: hsl(0, 41%, 58%);
+      content: "";
+      inset: 0;
+      position: absolute;
+      transform: scaleX(0);
+      transform-origin: right;
+      transition: transform 0.4s ease-in-out;
+      z-index: -1;
+    }
+
+    &:hover::before {
+      transform: scaleX(1);
+      transform-origin: left;
+    }
+  }
+
+  .navbar {
+    .active {
+      color: #00abf0;
+    }
+    a {
+      font-size: 18px;
+      color: #ededed;
+      text-decoration: none;
+      font-weight: 500;
+      margin-left: 35px;
+      transition: 0.3s;
+
+      &:hover {
+        color: #00abf0;
+      }
+    }
+  }
+}
+
+// break point
+@media screen and (max-width: 576px) {
+  .header {
+    .icons {
+      display: inline-flex;
+    }
+
+    #check:checked ~ .icons #menu-icon {
+      display: none;
+    }
+
+    .icons #close-icon {
+      display: none;
+    }
+
+    #check:checked ~ .icons #close-icon {
+      display: block;
+    }
+
+    .navbar {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      width: 100%;
+      height: 0;
+      background-color: rgba(0, 0, 0, 0.1);
+      backdrop-filter: blur(50px);
+      box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+      transition: 0.3s ease;
+
+      a {
+        display: block;
+        font-size: 1.1rem;
+        margin: 1.5rem 0;
+        text-align: center;
+        transform: translateY(-50px);
+        opacity: 0;
+        transition: 0.3s ease;
+      }
+    }
+
+    #check:checked ~ .navbar {
+      height: 17.7rem;
+    }
+
+    #check:checked ~ .navbar a {
+      transform: translateY(0);
+      opacity: 1;
+      transition-delay: calc(0.15s * var(--i));
+    }
+  }
+}
+
+@media screen and (max-width: 768px) {
+  .header {
+    padding: 1.3rem 5%;
+  }
+}
+
+@media screen and (max-width: 992px) {
+  .header {
+    padding: 1.3rem 5%;
+  }
+}
+
+/*
+=============== 
+Gallery
+===============
+*/
+
+.Gallery{
+:root {
+    --offset: 1rem;
+  }
+  
+  $offset: var(--offset);
+  
+  // $cols - number of column
+  // n - number of items
+  
+  @mixin moveInGrid($cols, $n) {
+    $rows: ceil($n / $cols);
+    .grid {   
+        margin-top: 7rem;   
+        margin-bottom: 2rem; 
+      grid-template-columns: repeat($cols, 1fr);
+      grid-template-rows: repeat($rows, 100% / $rows);
+      li:last-child:after,
+      li:last-child:before {
+        left: 100% * (($cols - $n) % $cols);
+        transform: translate3d(-100% * (($cols - 1) / 2), -100% * (($rows - 1) / 2), 0);
+      }
+      @for $i from 1 through $n - 1 {
+        $x: ($cols - $i) % $cols;
+        $y: $rows - floor(($i - 1) / $cols) - 1;
+          li:nth-child(#{$i}):hover ~ li:last-child:after,
+        li:nth-child(#{$i}):hover ~ li:last-child:before {
+            transform: translate3d(-$x*100%, -$y*100%, 0);   
+          }
+      }
+      li:last-child:hover:after,
+      li:last-child:hover:before {
+        transform: translate3d(-100% * (($cols - $n) % $cols), 0%, 0);  
+      }
+    }
+    
+  }
+  
+  @mixin colors( $n, $colors ) {
+    @for $i from 1 through $n - 1 {
+      li:nth-child(#{$i}):hover ~ li:last-child:after {
+        @if (nth($colors, $i)) {
+          background: nth($colors, $i);
+        }       
+      }
+    }
+    li:last-child:hover:after {
+      background: nth($colors, -1);   
+    }
+  }
+  
+  
+  *, *:before, *:after {
+    box-sizing: border-box;
+  }
+  @media (min-width: 40em) {
+    body {
+      display: grid;
+      grid-template-columns: 1fr 3fr;
+    }
+  }
+  img,
+  a {
+      display: block;
+    height: 100%;
+  }
+  img {
+    max-width: 100%;
+    width: 100%;
+    object-fit: cover;
+  }
+  .grid {
+    display: grid;
+    grid-gap: 0;
+    overflow: hidden;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    height: 100vh;
+    li {
+      position: relative;
+    }
+    li:hover ~ li:last-child:after,
+    li:last-child:hover:after,
+    li:hover ~ li:last-child:before,
+    li:last-child:hover:before {
+      opacity: 1;
+      transition: 1s ease;
+    }
+    li:last-child:after,
+    li:last-child:before {
+      content: "";
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      top: 0;
+      pointer-events: none;
+      clip-path:polygon($offset $offset, $offset calc(100% - #{$offset}), calc(100% - #{$offset}) calc(100% - #{$offset}), calc(100% - #{$offset}) $offset);
+      -webkit-clip-path:polygon($offset $offset, $offset calc(100% - #{$offset}), calc(100% - #{$offset}) calc(100% - #{$offset}), calc(100% - #{$offset}) $offset);
+      opacity: 0;
+      transition: opacity 1s, transform 1s 1s;
+    }
+   
+    li:last-child:after {
+      mix-blend-mode: multiply;
+      background: #aaafc3;
+    }
+    li:last-child:before {
+      backdrop-filter: grayscale(100%) blur(2px);
+      -webkit-backdrop-filter: grayscale(100%) blur(2px);
+    }
+    //colors (optional)
+    @include colors(12,[#3c45ac, #b5a1b7, #aaafc3, #daa384, #A5D6A7, #6c4331, #555, #a88504, rgb(240, 240, 107), rgb(128, 0, 111), rgb(125, 31, 31), rgb(221, 255, 0)]);
+  }
+  
+  
+  
+  @include moveInGrid(4, 12);
+  
+  @media (max-width: 60em) {
+    @include moveInGrid(2, 12);
+    :root {
+      --offset: 0;
+    }
+  }
+  
+  .description {
+    font-family: "Unica One", sans-serif;
+    font-size: 2rem;
+    position: absolute;
+    display: block;
+    right: 2rem;
+    left: 2rem;
+    text-align: center;
+    top: 50%;
+    width: 60px;
+    margin: auto;
+    color: white;
+    z-index: 100;
+    opacity: 0;
+    transform: translate3d(0, -50%, 0);
+    transition: .3s 0s;
+  }
+  
+  li:hover .description {
+    opacity: 1; 
+    transition: .6s .3s;
+  }
+  
+  header  {
+    padding: 1rem;
+    font-family: "Courier New", monospace, serif;
+    font-size: 1em;
+  }
+  
+
+  h1 {
+    margin-top: 0;
+  }
+  
+  p {
+    line-height: 1.4;
+  }
+
+}
+
+/*
+=============== 
+Footer
+===============
+*/
+
+.footer {
+    background: #081b29;
+    display: grid; //根據網格模型布局它的位置
+    place-items: center; //將盒子縮小成跟元素一樣
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+    box-shadow: 0px -5px 10px rgba(230, 217, 217, 0.1);
+    position: relative;
+  
+    p {
+      text-transform: capitalize; //第一個字大寫
+      font-size: 0.75rem;
+    }
+  }

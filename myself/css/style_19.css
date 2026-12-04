@@ -1,0 +1,2241 @@
+@import url("https://fonts.googleleapis.com/css2?fanily=Poppins:wght@300;400;500;600;700;800;900&display=swap");
+@import url("https://fonts.googleleapis.com/css2?fanily=Poppins:wght@300;400;500;600;700;800;900&display=swap");
+@import url("https://fonts.googleleapis.com/css2?fanily=Poppins:wght@300;400;500;600;700;800;900&display=swap");
+@import url("https://fonts.googleleapis.com/css2?fanily=Poppins:wght@300;400;500;600;700;800;900&display=swap");
+@import url("https://fonts.googleleapis.com/css2?fanily=Poppins:wght@300;400;500;600;700;800;900&display=swap");
+@import url("https://fonts.googleleapis.com/css2?fanily=Poppins:wght@300;400;500;600;700;800;900&display=swap");
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "poppins", sans-serif;
+}
+
+body {
+  background: #081b29;
+  color: #ededed;
+}
+
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  padding: 20px 10%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 100;
+  box-shadow: 0 5px 15px rgba(230, 217, 217, 0.1);
+}
+.header::before {
+  content: "";
+  top: 0;
+  left: 0;
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.1);
+  backdrop-filter: blur(50px);
+  z-index: -1;
+}
+.header::after {
+  content: "";
+  top: 0;
+  left: -100%;
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+  transition: 0.5s;
+}
+.header:hover::after {
+  left: 100%;
+}
+.header #check {
+  display: none;
+}
+.header .center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  position: relative;
+}
+.header .icons {
+  position: absolute;
+  display: none;
+  right: 5%;
+  font-size: 2.3rem;
+  background: linear-gradient(to top, #301c71, #df59c2, #e9ff7b);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  cursor: pointer;
+}
+.header .icons:hover {
+  background: linear-gradient(to top, #e9ff7b, #df59c2, #301c71);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+.header .icons .bx-x {
+  color: red;
+}
+.header .icons .bx-x:hover {
+  color: rgb(188, 0, 0);
+}
+.header .logo-1 {
+  position: relative;
+  font-size: 25px;
+  background: linear-gradient(to top, #301c71, #df59c2, #e9ff7b);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  text-decoration: none;
+  font-weight: 600;
+}
+.header .logo-1::before {
+  background: hsl(332, 100%, 81%);
+  content: "";
+  inset: 0;
+  position: absolute;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.4s ease-in-out;
+  z-index: -1;
+}
+.header .logo-1:hover::before {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+.header .navbar .active {
+  color: #00abf0;
+}
+.header .navbar a {
+  font-size: 18px;
+  color: #ededed;
+  text-decoration: none;
+  font-weight: 500;
+  margin-left: 35px;
+  transition: 0.3s;
+}
+.header .navbar a:hover {
+  color: #00abf0;
+}
+
+@media screen and (max-width: 576px) {
+  .header .icons {
+    display: inline-flex;
+  }
+  .header #check:checked ~ .icons #menu-icon {
+    display: none;
+  }
+  .header .icons #close-icon {
+    display: none;
+  }
+  .header #check:checked ~ .icons #close-icon {
+    display: block;
+  }
+  .header .navbar {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    height: 0;
+    background-color: rgba(0, 0, 0, 0.1);
+    backdrop-filter: blur(50px);
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    transition: 0.3s ease;
+  }
+  .header .navbar a {
+    display: block;
+    font-size: 1.1rem;
+    margin: 1.5rem 0;
+    text-align: center;
+    transform: translateY(-50px);
+    opacity: 0;
+    transition: 0.3s ease;
+  }
+  .header #check:checked ~ .navbar {
+    height: 17.7rem;
+  }
+  .header #check:checked ~ .navbar a {
+    transform: translateY(0);
+    opacity: 1;
+    transition-delay: calc(0.15s * var(--i));
+  }
+}
+@media screen and (max-width: 768px) {
+  .header {
+    padding: 1.3rem 5%;
+  }
+}
+@media screen and (max-width: 992px) {
+  .header {
+    padding: 1.3rem 5%;
+  }
+}
+/*
+=============== 
+Resume
+===============
+*/
+.resume {
+  max-width: 700px;
+  top: 5rem;
+  background: #0a2234;
+  margin: 0px auto 0px;
+  box-shadow: 1px 1px 2px #dad7d7;
+  border-radius: 3px;
+  margin-bottom: 50px;
+  padding: 40px;
+  position: relative;
+  margin-bottom: 7rem;
+}
+
+.header-1 {
+  margin-bottom: 30px;
+}
+.header-1 .full-name {
+  font-size: 40px;
+  text-transform: uppercase;
+  margin-bottom: 5px;
+}
+.header-1 .first-name {
+  font-weight: 700;
+}
+.header-1 .last-name {
+  font-weight: 300;
+}
+.header-1 .contact-info {
+  margin-bottom: 20px;
+}
+.header-1 .email,
+.header-1 .phone {
+  color: #999;
+  font-weight: 300;
+}
+.header-1 .separator {
+  height: 10px;
+  display: inline-block;
+  border-left: 2px solid #999;
+  margin: 0px 10px;
+}
+.header-1 .position {
+  font-weight: bold;
+  display: inline-block;
+  margin-right: 10px;
+  text-decoration: underline;
+}
+
+.details {
+  line-height: 20px;
+}
+.details .section {
+  padding: 20px;
+}
+.details .section:last-of-type {
+  margin-bottom: 0px;
+}
+.details .section__title {
+  letter-spacing: 2px;
+  color: #54afe4;
+  font-weight: bold;
+  margin-bottom: 10px;
+  text-transform: uppercase;
+  font-size: 1.5rem;
+}
+.details .section__list-item {
+  margin-bottom: 40px;
+}
+.details .section__list-item:last-of-type {
+  margin-bottom: 0;
+}
+.details .left-1,
+.details .right {
+  display: inline-block;
+}
+.details .left-1 {
+  width: 60%;
+}
+.details .left {
+  width: 100%;
+}
+.details .right {
+  text-align: right;
+  width: 39%;
+}
+.details .name {
+  font-weight: bold;
+  margin-bottom: 1rem;
+  margin-top: 2rem;
+}
+.details a {
+  text-decoration: none;
+  color: #000;
+  font-style: italic;
+}
+.details a:hover {
+  text-decoration: underline;
+  color: #000;
+}
+.details .skills__item {
+  margin-bottom: 10px;
+}
+.details .skills__item .right input {
+  display: none;
+}
+.details .skills__item .right label {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  background: #c3def3;
+  border-radius: 20px;
+  margin-right: 3px;
+}
+.details .skills__item .right .ck1 {
+  background: #79a9ce;
+}
+.details .skills__item .right .ck2 {
+  background: #79a9ce;
+}
+.details .skills__item .right .ck3 {
+  background: #79a9ce;
+}
+.details .skills__item .right .ck4 {
+  background: #79a9ce;
+}
+.details .skills__item-1 .right input {
+  display: none;
+}
+.details .skills__item-1 .right label {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  background: #c3def3;
+  border-radius: 20px;
+  margin-right: 3px;
+}
+.details .skills__item-1 .right .ck1 {
+  background: #79a9ce;
+}
+.details .skills__item-1 .right .ck2 {
+  background: #79a9ce;
+}
+.details .skills__item-1 .right .ck3 {
+  background: #79a9ce;
+}
+.details .skills__item-2 .right input {
+  display: none;
+}
+.details .skills__item-2 .right label {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  background: #c3def3;
+  border-radius: 20px;
+  margin-right: 3px;
+}
+.details .skills__item-2 .right .ck1 {
+  background: #79a9ce;
+}
+.details .skills__item-2 .right .ck2 {
+  background: #79a9ce;
+}
+
+/*
+=============== 
+Footer
+===============
+*/
+.footer {
+  background: #081b29;
+  display: grid;
+  place-items: center;
+  padding-top: 2rem;
+  padding-bottom: 2rem;
+  box-shadow: 0px -5px 10px rgba(230, 217, 217, 0.1);
+  position: relative;
+}
+.footer p {
+  text-transform: capitalize;
+  font-size: 0.75rem;
+}
+
+/*
+=============== 
+Star
+===============
+*/
+@keyframes moveUp {
+  100% {
+    transform: translateY(-100vh);
+  }
+}
+.layer1 {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  border-radius: 50%;
+  top: 0;
+  left: 0;
+  box-shadow: 98vw 17vh #fff, 89vw 46vh #fff, 15vw 53vh #fff, 74vw 88vh #fff, 12vw 69vh #fff, 87vw 27vh #fff, 80vw 43vh #fff, 97vw 32vh #fff, 65vw 42vh #fff, 82vw 2vh #fff, 65vw 77vh #fff, 35vw 68vh #fff, 47vw 4vh #fff, 8vw 30vh #fff, 98vw 7vh #fff, 60vw 91vh #fff, 89vw 81vh #fff, 38vw 39vh #fff, 26vw 14vh #fff, 96vw 68vh #fff, 28vw 70vh #fff, 64vw 57vh #fff, 49vw 24vh #fff, 27vw 93vh #fff, 17vw 32vh #fff, 92vw 83vh #fff, 40vw 37vh #fff, 75vw 72vh #fff, 18vw 5vh #fff, 70vw 41vh #fff, 94vw 99vh #fff, 20vw 15vh #fff, 32vw 75vh #fff, 54vw 38vh #fff, 97vw 84vh #fff, 4vw 29vh #fff, 7vw 29vh #fff, 17vw 26vh #fff, 36vw 66vh #fff, 71vw 90vh #fff, 74vw 5vh #fff, 27vw 76vh #fff, 75vw 2vh #fff, 12vw 23vh #fff, 6vw 87vh #fff, 88vw 21vh #fff, 72vw 29vh #fff, 93vw 42vh #fff, 73vw 70vh #fff, 52vw 91vh #fff, 26vw 71vh #fff, 11vw 62vh #fff, 38vw 43vh #fff, 45vw 73vh #fff, 97vw 12vh #fff, 92vw 78vh #fff, 1vw 56vh #fff, 16vw 5vh #fff, 78vw 25vh #fff, 80vw 31vh #fff, 44vw 24vh #fff, 2vw 22vh #fff, 18vw 57vh #fff, 83vw 56vh #fff, 9vw 55vh #fff, 48vw 97vh #fff, 20vw 8vh #fff, 52vw 76vh #fff, 93vw 41vh #fff, 66vw 61vh #fff, 16vw 1vh #fff, 60vw 62vh #fff, 95vw 86vh #fff, 76vw 96vh #fff, 43vw 99vh #fff, 87vw 62vh #fff, 97vw 20vh #fff, 24vw 69vh #fff, 94vw 44vh #fff, 53vw 31vh #fff, 88vw 92vh #fff, 76vw 73vh #fff, 50vw 63vh #fff, 78vw 5vh #fff, 77vw 64vh #fff, 67vw 74vh #fff, 80vw 10vh #fff, 85vw 75vh #fff, 47vw 5vh #fff, 9vw 66vh #fff, 15vw 65vh #fff, 87vw 38vh #fff, 4vw 6vh #fff, 61vw 28vh #fff, 2vw 36vh #fff, 78vw 58vh #fff, 35vw 56vh #fff, 54vw 99vh #fff, 42vw 81vh #fff, 23vw 99vh #fff, 38vw 61vh #fff, 83vw 68vh #fff, 67vw 62vh #fff, 43vw 34vh #fff, 8vw 98vh #fff, 89vw 38vh #fff, 52vw 19vh #fff, 59vw 70vh #fff, 66vw 34vh #fff, 69vw 93vh #fff, 65vw 21vh #fff, 39vw 98vh #fff, 20vw 14vh #fff, 15vw 67vh #fff, 50vw 20vh #fff, 14vw 6vh #fff, 28vw 70vh #fff, 31vw 98vh #fff, 67vw 97vh #fff, 1vw 66vh #fff, 55vw 67vh #fff, 19vw 57vh #fff, 45vw 52vh #fff, 24vw 95vh #fff, 94vw 86vh #fff, 94vw 26vh #fff, 42vw 42vh #fff, 33vw 81vh #fff, 90vw 46vh #fff, 52vw 37vh #fff, 39vw 88vh #fff, 5vw 84vh #fff, 40vw 62vh #fff, 21vw 79vh #fff, 38vw 24vh #fff, 11vw 60vh #fff, 51vw 22vh #fff, 98vw 77vh #fff, 14vw 16vh #fff, 37vw 84vh #fff, 61vw 7vh #fff, 46vw 21vh #fff, 75vw 70vh #fff, 81vw 5vh #fff, 25vw 68vh #fff, 6vw 35vh #fff, 7vw 76vh #fff, 37vw 78vh #fff, 10vw 68vh #fff, 41vw 17vh #fff, 61vw 26vh #fff, 24vw 16vh #fff, 7vw 38vh #fff, 51vw 93vh #fff, 50vw 14vh #fff, 51vw 5vh #fff, 57vw 38vh #fff, 45vw 94vh #fff, 66vw 22vh #fff, 42vw 22vh #fff, 78vw 46vh #fff, 74vw 58vh #fff, 67vw 80vh #fff, 100vw 42vh #fff, 99vw 45vh #fff, 14vw 78vh #fff, 91vw 77vh #fff, 62vw 52vh #fff, 100vw 86vh #fff, 37vw 7vh #fff, 52vw 49vh #fff, 7vw 8vh #fff, 83vw 99vh #fff, 53vw 14vh #fff, 17vw 1vh #fff, 18vw 56vh #fff, 55vw 34vh #fff, 53vw 100vh #fff, 54vw 91vh #fff, 1vw 64vh #fff, 92vw 14vh #fff, 40vw 56vh #fff, 89vw 91vh #fff, 98vw 33vh #fff, 21vw 66vh #fff, 76vw 52vh #fff, 58vw 74vh #fff, 18vw 74vh #fff, 8vw 42vh #fff, 77vw 43vh #fff, 11vw 52vh #fff, 53vw 69vh #fff, 46vw 60vh #fff, 61vw 44vh #fff, 36vw 1vh #fff, 72vw 46vh #fff, 14vw 34vh #fff, 44vw 58vh #fff, 61vw 5vh #fff, 50vw 1vh #fff, 53vw 37vh #fff, 39vw 15vh #fff, 60vw 99vh #fff, 19vw 75vh #fff, 74vw 94vh #fff, 56vw 71vh #fff, 50vw 9vh #fff, 80vw 24vh #fff, 62vw 28vh #fff, 75vw 82vh #fff, 43vw 31vh #fff, 26vw 26vh #fff, 63vw 64vh #fff, 51vw 64vh #fff, 32vw 13vh #fff, 8vw 94vh #fff, 79vw 27vh #fff, 51vw 54vh #fff, 31vw 82vh #fff, 88vw 87vh #fff, 35vw 48vh #fff, 99vw 74vh #fff, 78vw 27vh #fff, 57vw 62vh #fff, 5vw 70vh #fff, 69vw 80vh #fff, 15vw 91vh #fff, 84vw 81vh #fff, 77vw 39vh #fff, 60vw 75vh #fff, 55vw 44vh #fff, 43vw 24vh #fff, 22vw 70vh #fff, 25vw 41vh #fff, 10vw 47vh #fff, 13vw 74vh #fff, 37vw 81vh #fff, 56vw 87vh #fff, 10vw 30vh #fff, 77vw 56vh #fff, 19vw 97vh #fff, 100vw 100vh #fff, 66vw 27vh #fff, 29vw 52vh #fff, 23vw 27vh #fff, 74vw 32vh #fff, 15vw 8vh #fff, 47vw 57vh #fff, 51vw 7vh #fff, 31vw 29vh #fff, 40vw 33vh #fff, 13vw 28vh #fff, 9vw 67vh #fff, 91vw 1vh #fff, 8vw 37vh #fff, 3vw 96vh #fff, 73vw 86vh #fff, 37vw 51vh #fff, 80vw 61vh #fff, 12vw 42vh #fff, 40vw 17vh #fff, 43vw 86vh #fff, 54vw 78vh #fff, 83vw 9vh #fff, 79vw 76vh #fff, 48vw 71vh #fff, 88vw 92vh #fff, 66vw 16vh #fff, 56vw 5vh #fff, 8vw 49vh #fff, 58vw 24vh #fff, 81vw 99vh #fff, 62vw 91vh #fff, 95vw 1vh #fff, 35vw 26vh #fff, 51vw 50vh #fff, 37vw 71vh #fff, 75vw 17vh #fff, 58vw 2vh #fff, 82vw 88vh #fff, 24vw 3vh #fff, 90vw 39vh #fff, 72vw 45vh #fff, 17vw 13vh #fff, 38vw 85vh #fff, 50vw 24vh #fff, 65vw 26vh #fff, 76vw 59vh #fff, 51vw 23vh #fff, 27vw 9vh #fff, 23vw 12vh #fff, 61vw 41vh #fff, 23vw 2vh #fff, 55vw 11vh #fff, 28vw 67vh #fff, 11vw 58vh #fff, 41vw 100vh #fff, 72vw 56vh #fff, 29vw 74vh #fff, 24vw 15vh #fff, 17vw 51vh #fff, 70vw 4vh #fff, 46vw 74vh #fff, 57vw 38vh #fff, 99vw 48vh #fff, 64vw 63vh #fff, 89vw 1vh #fff, 18vw 45vh #fff, 76vw 11vh #fff, 56vw 63vh #fff, 19vw 62vh #fff, 49vw 28vh #fff, 27vw 72vh #fff, 24vw 41vh #fff, 72vw 50vh #fff, 85vw 98vh #fff, 8vw 72vh #fff, 81vw 10vh #fff, 70vw 41vh #fff, 59vw 33vh #fff, 78vw 55vh #fff, 99vw 96vh #fff, 76vw 75vh #fff, 84vw 79vh #fff, 7vw 90vh #fff, 67vw 91vh #fff, 20vw 7vh #fff, 76vw 25vh #fff, 21vw 86vh #fff, 32vw 94vh #fff, 5vw 52vh #fff, 11vw 91vh #fff, 95vw 20vh #fff, 73vw 88vh #fff, 98vw 90vh #fff, 29vw 13vh #fff, 36vw 94vh #fff, 48vw 29vh #fff, 92vw 85vh #fff, 25vw 57vh #fff, 67vw 14vh #fff, 49vw 71vh #fff, 51vw 95vh #fff, 95vw 1vh #fff, 8vw 29vh #fff, 92vw 92vh #fff, 34vw 58vh #fff, 98vw 40vh #fff, 54vw 8vh #fff, 49vw 25vh #fff, 19vw 49vh #fff, 17vw 20vh #fff, 70vw 86vh #fff, 45vw 20vh #fff, 6vw 58vh #fff, 29vw 22vh #fff, 99vw 49vh #fff, 13vw 84vh #fff, 86vw 67vh #fff, 46vw 64vh #fff, 74vw 95vh #fff, 94vw 19vh #fff, 95vw 7vh #fff, 59vw 43vh #fff, 66vw 86vh #fff, 89vw 32vh #fff, 97vw 13vh #fff, 73vw 88vh #fff, 96vw 29vh #fff, 71vw 43vh #fff, 14vw 27vh #fff, 37vw 4vh #fff, 13vw 73vh #fff, 6vw 91vh #fff, 20vw 85vh #fff, 69vw 85vh #fff, 62vw 76vh #fff, 91vw 72vh #fff, 24vw 64vh #fff, 100vw 31vh #fff, 95vw 10vh #fff, 1vw 61vh #fff, 74vw 3vh #fff, 60vw 20vh #fff, 59vw 18vh #fff, 60vw 45vh #fff, 90vw 10vh #fff, 63vw 50vh #fff, 5vw 18vh #fff, 84vw 96vh #fff, 22vw 65vh #fff, 82vw 20vh #fff, 35vw 64vh #fff, 60vw 78vh #fff, 51vw 63vh #fff, 19vw 98vh #fff, 92vw 16vh #fff, 86vw 11vh #fff, 62vw 75vh #fff, 21vw 63vh #fff, 91vw 62vh #fff, 17vw 25vh #fff, 67vw 6vh #fff, 33vw 53vh #fff, 5vw 62vh #fff, 3vw 59vh #fff, 56vw 49vh #fff, 69vw 6vh #fff, 12vw 53vh #fff, 50vw 65vh #fff, 15vw 30vh #fff, 52vw 52vh #fff, 13vw 59vh #fff, 59vw 85vh #fff, 13vw 82vh #fff, 55vw 88vh #fff, 2vw 93vh #fff, 62vw 44vh #fff, 58vw 73vh #fff, 62vw 70vh #fff, 79vw 73vh #fff, 87vw 97vh #fff, 96vw 95vh #fff, 10vw 30vh #fff, 21vw 60vh #fff, 82vw 86vh #fff, 22vw 77vh #fff, 99vw 32vh #fff, 25vw 60vh #fff, 85vw 14vh #fff, 3vw 60vh #fff, 4vw 96vh #fff, 6vw 62vh #fff, 9vw 65vh #fff, 31vw 17vh #fff, 96vw 36vh #fff, 71vw 64vh #fff, 65vw 100vh #fff, 97vw 54vh #fff, 81vw 41vh #fff, 69vw 37vh #fff, 31vw 93vh #fff, 54vw 2vh #fff, 23vw 72vh #fff, 14vw 93vh #fff, 11vw 68vh #fff, 87vw 36vh #fff, 82vw 71vh #fff, 60vw 98vh #fff, 65vw 51vh #fff, 18vw 57vh #fff, 79vw 28vh #fff, 92vw 65vh #fff, 54vw 84vh #fff, 98vw 10vh #fff, 30vw 10vh #fff, 29vw 78vh #fff, 29vw 6vh #fff, 96vw 80vh #fff, 29vw 56vh #fff, 45vw 61vh #fff, 62vw 14vh #fff, 11vw 80vh #fff, 55vw 58vh #fff, 42vw 39vh #fff, 52vw 9vh #fff, 74vw 19vh #fff, 53vw 61vh #fff, 68vw 96vh #fff, 74vw 36vh #fff, 73vw 53vh #fff, 34vw 91vh #fff, 12vw 35vh #fff, 17vw 13vh #fff, 50vw 78vh #fff, 6vw 91vh #fff, 17vw 38vh #fff, 54vw 35vh #fff, 54vw 47vh #fff, 4vw 29vh #fff, 59vw 15vh #fff, 15vw 76vh #fff, 82vw 28vh #fff, 33vw 96vh #fff, 6vw 71vh #fff, 52vw 48vh #fff, 25vw 69vh #fff, 61vw 83vh #fff, 75vw 43vh #fff, 16vw 98vh #fff, 31vw 85vh #fff, 27vw 19vh #fff, 58vw 98vh #fff, 37vw 11vh #fff, 36vw 1vh #fff, 50vw 11vh #fff, 81vw 42vh #fff, 64vw 13vh #fff, 42vw 48vh #fff, 57vw 85vh #fff, 17vw 78vh #fff, 37vw 67vh #fff, 51vw 34vh #fff, 50vw 66vh #fff, 73vw 7vh #fff, 97vw 76vh #fff, 84vw 43vh #fff, 98vw 9vh #fff, 58vw 81vh #fff, 43vw 31vh #fff, 70vw 11vh #fff, 91vw 83vh #fff, 17vw 35vh #fff, 7vw 57vh #fff, 40vw 35vh #fff, 26vw 56vh #fff, 42vw 74vh #fff, 26vw 33vh #fff, 4vw 67vh #fff, 15vw 60vh #fff, 96vw 53vh #fff, 91vw 77vh #fff, 94vw 1vh #fff, 4vw 63vh #fff, 56vw 34vh #fff, 99vw 8vh #fff, 27vw 15vh #fff, 26vw 90vh #fff, 4vw 99vh #fff, 20vw 87vh #fff, 21vw 33vh #fff, 14vw 59vh #fff, 13vw 56vh #fff, 89vw 97vh #fff, 11vw 94vh #fff, 2vw 97vh #fff, 61vw 58vh #fff, 82vw 49vh #fff, 75vw 62vh #fff, 74vw 34vh #fff, 49vw 81vh #fff, 82vw 38vh #fff, 75vw 94vh #fff, 76vw 5vh #fff, 70vw 20vh #fff, 89vw 16vh #fff, 57vw 24vh #fff, 25vw 92vh #fff, 16vw 63vh #fff, 71vw 75vh #fff, 65vw 1vh #fff, 46vw 34vh #fff, 12vw 73vh #fff, 61vw 4vh #fff, 53vw 77vh #fff, 56vw 64vh #fff, 46vw 17vh #fff, 85vw 16vh #fff, 70vw 10vh #fff, 27vw 16vh #fff, 76vw 89vh #fff, 59vw 9vh #fff, 6vw 15vh #fff, 78vw 85vh #fff, 4vw 84vh #fff, 56vw 53vh #fff, 62vw 45vh #fff, 60vw 47vh #fff, 68vw 2vh #fff, 9vw 62vh #fff, 13vw 38vh #fff, 16vw 81vh #fff, 86vw 30vh #fff, 17vw 71vh #fff, 17vw 17vh #fff, 12vw 88vh #fff, 13vw 10vh #fff, 49vw 84vh #fff, 45vw 100vh #fff, 33vw 90vh #fff, 90vw 98vh #fff, 40vw 42vh #fff, 53vw 48vh #fff, 25vw 47vh #fff, 55vw 89vh #fff, 51vw 62vh #fff, 92vw 96vh #fff, 43vw 96vh #fff, 23vw 100vh #fff, 31vw 55vh #fff, 54vw 45vh #fff, 77vw 69vh #fff, 87vw 66vh #fff, 76vw 70vh #fff, 78vw 83vh #fff, 24vw 65vh #fff, 10vw 95vh #fff, 86vw 9vh #fff, 60vw 76vh #fff, 62vw 14vh #fff, 42vw 3vh #fff, 71vw 66vh #fff, 30vw 29vh #fff, 33vw 56vh #fff, 48vw 38vh #fff, 35vw 16vh #fff, 35vw 16vh #fff, 10vw 22vh #fff, 51vw 80vh #fff, 78vw 63vh #fff, 45vw 80vh #fff, 81vw 74vh #fff, 88vw 17vh #fff, 62vw 34vh #fff, 73vw 27vh #fff, 70vw 49vh #fff, 99vw 6vh #fff, 24vw 16vh #fff, 69vw 53vh #fff, 32vw 65vh #fff, 7vw 57vh #fff, 59vw 79vh #fff, 53vw 35vh #fff, 50vw 9vh #fff, 55vw 22vh #fff, 60vw 78vh #fff, 26vw 96vh #fff, 23vw 64vh #fff, 22vw 63vh #fff, 93vw 62vh #fff, 87vw 55vh #fff, 47vw 68vh #fff, 87vw 4vh #fff, 47vw 3vh #fff, 99vw 85vh #fff, 47vw 7vh #fff, 49vw 86vh #fff, 94vw 10vh #fff, 33vw 5vh #fff, 22vw 20vh #fff, 49vw 11vh #fff, 59vw 86vh #fff, 57vw 46vh #fff, 32vw 60vh #fff, 86vw 70vh #fff, 16vw 60vh #fff, 12vw 95vh #fff, 66vw 81vh #fff, 36vw 22vh #fff, 60vw 6vh #fff, 77vw 69vh #fff, 83vw 70vh #fff, 33vw 3vh #fff, 86vw 47vh #fff, 74vw 82vh #fff, 50vw 42vh #fff, 93vw 78vh #fff, 3vw 88vh #fff, 74vw 78vh #fff, 40vw 56vh #fff, 7vw 91vh #fff, 42vw 81vh #fff, 97vw 60vh #fff, 7vw 20vh #fff, 27vw 80vh #fff, 61vw 51vh #fff, 29vw 78vh #fff, 68vw 80vh #fff, 7vw 66vh #fff, 26vw 87vh #fff, 21vw 62vh #fff, 35vw 14vh #fff, 65vw 13vh #fff, 57vw 52vh #fff, 17vw 75vh #fff, 38vw 31vh #fff, 95vw 82vh #fff, 73vw 97vh #fff, 100vw 53vh #fff, 27vw 40vh #fff, 29vw 46vh #fff, 23vw 62vh #fff, 15vw 52vh #fff, 6vw 23vh #fff, 100vw 36vh #fff, 83vw 57vh #fff, 19vw 8vh #fff, 8vw 7vh #fff, 96vw 99vh #fff, 47vw 30vh #fff, 56vw 53vh #fff, 54vw 11vh #fff, 45vw 86vh #fff, 16vw 68vh #fff, 21vw 75vh #fff, 67vw 24vh #fff, 2vw 67vh #fff, 58vw 90vh #fff, 73vw 58vh #fff, 4vw 73vh #fff, 68vw 42vh #fff, 13vw 28vh #fff, 100vw 86vh #fff, 53vw 66vh #fff, 36vw 81vh #fff, 23vw 13vh #fff, 29vw 37vh #fff, 44vw 78vh #fff, 74vw 57vh #fff, 94vw 68vh #fff, 85vw 6vh #fff, 22vw 15vh #fff, 71vw 86vh #fff, 78vw 96vh #fff, 50vw 26vh #fff, 1vw 49vh #fff, 2vw 59vh #fff, 70vw 93vh #fff, 17vw 62vh #fff, 56vw 45vh #fff, 59vw 8vh #fff, 25vw 76vh #fff, 30vw 3vh #fff, 36vw 99vh #fff, 67vw 33vh #fff, 57vw 32vh #fff, 51vw 36vh #fff, 14vw 52vh #fff, 20vw 18vh #fff, 18vw 70vh #fff, 69vw 4vh #fff, 67vw 59vh #fff, 5vw 56vh #fff, 4vw 49vh #fff, 21vw 94vh #fff, 1vw 39vh #fff, 98vw 92vh #fff, 95vw 77vh #fff, 50vw 3vh #fff, 49vw 6vh #fff, 71vw 34vh #fff, 96vw 90vh #fff, 5vw 41vh #fff, 79vw 66vh #fff, 95vw 99vh #fff, 94vw 80vh #fff, 14vw 14vh #fff, 76vw 98vh #fff, 93vw 45vh #fff, 52vw 62vh #fff, 83vw 53vh #fff, 61vw 100vh #fff, 98vw 85vh #fff, 79vw 76vh #fff, 79vw 20vh #fff, 33vw 22vh #fff, 88vw 19vh #fff, 78vw 81vh #fff, 56vw 41vh #fff, 43vw 43vh #fff, 38vw 100vh #fff, 41vw 40vh #fff, 23vw 90vh #fff, 73vw 49vh #fff, 72vw 99vh #fff, 60vw 91vh #fff, 56vw 47vh #fff, 32vw 27vh #fff, 69vw 10vh #fff, 54vw 37vh #fff, 75vw 78vh #fff, 47vw 3vh #fff, 54vw 93vh #fff, 46vw 28vh #fff, 95vw 46vh #fff, 78vw 8vh #fff, 13vw 59vh #fff, 90vw 88vh #fff, 92vw 51vh #fff, 13vw 5vh #fff, 74vw 65vh #fff, 38vw 80vh #fff, 25vw 12vh #fff, 80vw 87vh #fff, 90vw 22vh #fff, 96vw 20vh #fff, 66vw 51vh #fff, 50vw 8vh #fff, 11vw 60vh #fff, 58vw 74vh #fff, 99vw 22vh #fff, 3vw 94vh #fff, 17vw 75vh #fff, 22vw 52vh #fff, 58vw 36vh #fff, 74vw 2vh #fff, 17vw 83vh #fff, 11vw 1vh #fff, 81vw 97vh #fff, 62vw 98vh #fff, 17vw 3vh #fff, 62vw 95vh #fff, 61vw 74vh #fff, 32vw 40vh #fff, 97vw 26vh #fff, 14vw 40vh #fff, 59vw 27vh #fff, 2vw 71vh #fff, 53vw 85vh #fff, 88vw 79vh #fff, 21vw 61vh #fff, 70vw 65vh #fff, 8vw 44vh #fff, 39vw 69vh #fff, 56vw 1vh #fff, 93vw 12vh #fff, 54vw 10vh #fff, 43vw 60vh #fff, 7vw 35vh #fff, 33vw 29vh #fff, 85vw 100vh #fff, 85vw 51vh #fff, 59vw 90vh #fff, 29vw 76vh #fff, 55vw 17vh #fff, 40vw 40vh #fff, 91vw 47vh #fff, 3vw 84vh #fff, 21vw 93vh #fff, 19vw 51vh #fff, 19vw 60vh #fff, 48vw 34vh #fff, 2vw 48vh #fff, 38vw 59vh #fff, 21vw 95vh #fff, 2vw 94vh #fff, 66vw 53vh #fff, 13vw 82vh #fff, 45vw 59vh #fff, 5vw 7vh #fff, 52vw 60vh #fff, 22vw 100vh #fff, 39vw 14vh #fff, 39vw 69vh #fff, 75vw 52vh #fff, 23vw 23vh #fff, 86vw 72vh #fff, 48vw 30vh #fff, 73vw 94vh #fff, 85vw 85vh #fff, 3vw 56vh #fff, 36vw 89vh #fff, 92vw 94vh #fff, 64vw 19vh #fff, 36vw 44vh #fff, 4vw 29vh #fff, 100vw 94vh #fff, 38vw 7vh #fff, 62vw 47vh #fff, 57vw 37vh #fff, 63vw 44vh #fff, 30vw 55vh #fff, 83vw 48vh #fff, 56vw 74vh #fff, 95vw 93vh #fff, 64vw 10vh #fff, 50vw 43vh #fff, 7vw 59vh #fff, 75vw 36vh #fff, 76vw 31vh #fff, 49vw 15vh #fff, 79vw 50vh #fff, 2vw 68vh #fff, 35vw 4vh #fff, 39vw 98vh #fff, 96vw 83vh #fff, 43vw 2vh #fff, 88vw 84vh #fff, 38vw 75vh #fff, 83vw 5vh #fff, 66vw 55vh #fff, 32vw 88vh #fff, 17vw 21vh #fff, 77vw 46vh #fff, 55vw 76vh #fff, 70vw 69vh #fff, 22vw 4vh #fff, 7vw 17vh #fff, 64vw 80vh #fff, 47vw 18vh #fff, 10vw 39vh #fff, 76vw 5vh #fff, 38vw 58vh #fff, 80vw 76vh #fff, 42vw 25vh #fff, 16vw 7vh #fff, 83vw 40vh #fff, 75vw 16vh #fff, 72vw 51vh #fff, 93vw 26vh #fff, 53vw 66vh #fff, 78vw 45vh #fff, 3vw 29vh #fff, 4vw 76vh #fff, 76vw 43vh #fff, 86vw 75vh #fff, 90vw 100vh #fff, 72vw 73vh #fff, 4vw 24vh #fff, 34vw 76vh #fff, 90vw 95vh #fff, 70vw 56vh #fff, 3vw 82vh #fff, 98vw 97vh #fff, 67vw 45vh #fff, 57vw 66vh #fff, 36vw 52vh #fff, 37vw 68vh #fff, 88vw 73vh #fff, 31vw 15vh #fff, 34vw 22vh #fff, 64vw 80vh #fff, 22vw 61vh #fff, 48vw 58vh #fff, 24vw 100vh #fff, 72vw 23vh #fff, 73vw 55vh #fff, 14vw 49vh #fff, 83vw 13vh #fff, 96vw 98vh #fff, 30vw 32vh #fff, 45vw 63vh #fff, 46vw 40vh #fff, 7vw 100vh #fff, 78vw 55vh #fff, 40vw 10vh #fff, 1vw 10vh #fff, 43vw 92vh #fff, 80vw 67vh #fff, 58vw 85vh #fff, 5vw 13vh #fff, 75vw 51vh #fff, 74vw 19vh #fff, 48vw 27vh #fff, 59vw 50vh #fff, 72vw 75vh #fff, 35vw 52vh #fff, 30vw 1vh #fff, 98vw 49vh #fff, 8vw 4vh #fff, 82vw 16vh #fff, 74vw 82vh #fff, 29vw 33vh #fff, 84vw 53vh #fff, 11vw 63vh #fff, 94vw 94vh #fff, 78vw 21vh #fff, 51vw 71vh #fff, 23vw 26vh #fff, 32vw 56vh #fff, 59vw 7vh #fff, 30vw 7vh #fff, 36vw 25vh #fff, 50vw 35vh #fff, 11vw 1vh #fff, 93vw 55vh #fff, 48vw 87vh #fff, 2vw 93vh #fff, 4vw 69vh #fff, 79vw 61vh #fff, 2vw 66vh #fff, 96vw 68vh #fff, 61vw 12vh #fff, 64vw 13vh #fff, 73vw 22vh #fff, 55vw 23vh #fff, 11vw 49vh #fff, 4vw 38vh #fff, 73vw 78vh #fff, 12vw 59vh #fff, 78vw 15vh #fff, 19vw 26vh #fff, 46vw 76vh #fff, 46vw 87vh #fff, 11vw 29vh #fff, 83vw 58vh #fff, 23vw 25vh #fff, 37vw 33vh #fff, 70vw 50vh #fff, 44vw 67vh #fff, 63vw 50vh #fff, 51vw 60vh #fff, 33vw 12vh #fff, 85vw 72vh #fff, 44vw 41vh #fff, 37vw 9vh #fff, 51vw 79vh #fff, 3vw 8vh #fff, 47vw 35vh #fff, 49vw 30vh #fff;
+  animation: moveUp 45s linear infinite;
+}
+.layer1::after {
+  content: "";
+  position: fixed;
+  left: 0;
+  top: 100vh;
+  width: 1px;
+  height: 1px;
+  border-radius: inherit;
+  box-shadow: inherit;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "poppins", sans-serif;
+}
+
+body {
+  background: #081b29;
+  color: #ededed;
+}
+
+/*
+=============== 
+Header
+===============
+*/
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  padding: 20px 10%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 100;
+  box-shadow: 0 5px 15px rgba(230, 217, 217, 0.1);
+}
+.header::before {
+  content: "";
+  top: 0;
+  left: 0;
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.1);
+  backdrop-filter: blur(50px);
+  z-index: -1;
+}
+.header::after {
+  content: "";
+  top: 0;
+  left: -100%;
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+  transition: 0.5s;
+}
+.header:hover::after {
+  left: 100%;
+}
+.header #check {
+  display: none;
+}
+.header .center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  position: relative;
+}
+.header .icons {
+  position: absolute;
+  display: none;
+  right: 5%;
+  font-size: 2.3rem;
+  background: linear-gradient(to top, #690909, #7047d2, #caff7b);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  cursor: pointer;
+}
+.header .icons:hover {
+  background: linear-gradient(to top, #caff7b, #8567ca, #690909);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+.header .icons .bx-x {
+  color: red;
+}
+.header .icons .bx-x:hover {
+  color: rgb(188, 0, 0);
+}
+.header .logo-2 {
+  position: relative;
+  font-size: 25px;
+  background: linear-gradient(to top, #690909, #7047d2, #caff7b);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  text-decoration: none;
+  font-weight: 600;
+}
+.header .logo-2::before {
+  background: hsl(258, 100%, 81%);
+  content: "";
+  inset: 0;
+  position: absolute;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.4s ease-in-out;
+  z-index: -1;
+}
+.header .logo-2:hover::before {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+.header .navbar .active {
+  color: #00abf0;
+}
+.header .navbar a {
+  font-size: 18px;
+  color: #ededed;
+  text-decoration: none;
+  font-weight: 500;
+  margin-left: 35px;
+  transition: 0.3s;
+}
+.header .navbar a:hover {
+  color: #00abf0;
+}
+
+@media screen and (max-width: 576px) {
+  .header .icons {
+    display: inline-flex;
+  }
+  .header #check:checked ~ .icons #menu-icon {
+    display: none;
+  }
+  .header .icons #close-icon {
+    display: none;
+  }
+  .header #check:checked ~ .icons #close-icon {
+    display: block;
+  }
+  .header .navbar {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    height: 0;
+    background-color: rgba(0, 0, 0, 0.1);
+    backdrop-filter: blur(50px);
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    transition: 0.3s ease;
+  }
+  .header .navbar a {
+    display: block;
+    font-size: 1.1rem;
+    margin: 1.5rem 0;
+    text-align: center;
+    transform: translateY(-50px);
+    opacity: 0;
+    transition: 0.3s ease;
+  }
+  .header #check:checked ~ .navbar {
+    height: 17.7rem;
+  }
+  .header #check:checked ~ .navbar a {
+    transform: translateY(0);
+    opacity: 1;
+    transition-delay: calc(0.15s * var(--i));
+  }
+}
+@media screen and (max-width: 768px) {
+  .header {
+    padding: 1.3rem 5%;
+  }
+}
+@media screen and (max-width: 992px) {
+  .header {
+    padding: 1.3rem 5%;
+  }
+}
+/*
+=============== 
+Target
+===============
+*/
+/* Variables */
+/* Mixins */
+.Target {
+  display: flex;
+  justify-content: space-evenly;
+  align-items: center;
+  flex-wrap: wrap;
+  height: 115vh;
+}
+.Target .box {
+  width: 300px;
+  height: 280px;
+  border-radius: 10px;
+  background-color: #081b29;
+  margin: 20px;
+  transition: 0.3s all ease-in-out;
+  position: relative;
+  box-shadow: 0px 0px 15px #8293ff;
+  /* Link */
+}
+.Target .box .boxContent {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 15px;
+}
+.Target .box .boxContent .title {
+  font-size: 24px;
+  color: #8293ff;
+  font-weight: bold;
+  padding: 10px;
+}
+.Target .box .boxContent .title-1 {
+  font-size: 24px;
+  color: #f382ff;
+  font-weight: bold;
+  padding: 10px;
+}
+.Target .box .boxContent .title-2 {
+  font-size: 24px;
+  color: #82fff5;
+  font-weight: bold;
+  padding: 10px;
+}
+.Target .box .boxContent .title-3 {
+  font-size: 24px;
+  color: #ffe882;
+  font-weight: bold;
+  padding: 10px;
+}
+.Target .box .boxContent .desc {
+  color: #8293ff;
+  font-size: 15px;
+  height: 20%;
+}
+.Target .box .boxContent .desc-1 {
+  color: #f382ff;
+  font-size: 15px;
+  height: 20%;
+}
+.Target .box .boxContent .desc-2 {
+  color: #82fff5;
+  font-size: 15px;
+  height: 20%;
+}
+.Target .box .boxContent .desc-3 {
+  color: #ffe882;
+  font-size: 15px;
+  height: 20%;
+}
+.Target .box .color {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  top: 0;
+  left: 0;
+}
+.Target .box:hover {
+  background: linear-gradient(130deg, #503bff 0%, #8293ff 100%);
+  box-shadow: none;
+}
+.Target .box:hover .icon,
+.Target .box:hover .title,
+.Target .box:hover .desc {
+  color: white;
+  transition: 0.3s all ease-in-out;
+}
+.Target .box-1 {
+  box-shadow: 0px 0px 15px #f382ff;
+}
+.Target .box-1:hover {
+  background: linear-gradient(130deg, #e743f9 0%, #f17bfe 100%);
+  box-shadow: none;
+}
+.Target .box-1:hover .icon,
+.Target .box-1:hover .title-1,
+.Target .box-1:hover .desc-1 {
+  color: green;
+  transition: 0.3s all ease-in-out;
+}
+.Target .box-2 {
+  box-shadow: 0px 0px 15px #82fff5;
+}
+.Target .box-2:hover {
+  background: linear-gradient(130deg, #4afff0 0%, #82fff5 100%);
+  box-shadow: none;
+}
+.Target .box-2:hover .icon,
+.Target .box-2:hover .title-2,
+.Target .box-2:hover .desc-2 {
+  color: orange;
+  transition: 0.3s all ease-in-out;
+}
+.Target .box-3 {
+  box-shadow: 0px 0px 15px #ffe882;
+}
+.Target .box-3:hover {
+  background: linear-gradient(130deg, #ffdd48 0%, #ffe882 100%);
+  box-shadow: none;
+}
+.Target .box-3:hover .icon,
+.Target .box-3:hover .title-3,
+.Target .box-3:hover .desc-3 {
+  color: purple;
+  transition: 0.3s all ease-in-out;
+}
+
+/*
+=============== 
+Footer
+===============
+*/
+.footer {
+  background: #081b29;
+  display: grid;
+  place-items: center;
+  padding-top: 2rem;
+  padding-bottom: 2rem;
+  box-shadow: 0px -5px 10px rgba(230, 217, 217, 0.1);
+  position: relative;
+}
+.footer p {
+  text-transform: capitalize;
+  font-size: 0.75rem;
+}
+
+/*
+=============== 
+Star
+===============
+*/
+@keyframes moveUp {
+  100% {
+    transform: translateY(-100vh);
+  }
+}
+.layer1 {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  border-radius: 50%;
+  top: 0;
+  left: 0;
+  box-shadow: 84vw 51vh #fff, 62vw 85vh #fff, 37vw 27vh #fff, 69vw 8vh #fff, 99vw 25vh #fff, 8vw 65vh #fff, 29vw 18vh #fff, 42vw 8vh #fff, 87vw 99vh #fff, 37vw 96vh #fff, 26vw 92vh #fff, 92vw 76vh #fff, 20vw 27vh #fff, 30vw 60vh #fff, 23vw 31vh #fff, 12vw 53vh #fff, 60vw 74vh #fff, 10vw 98vh #fff, 78vw 1vh #fff, 80vw 64vh #fff, 38vw 58vh #fff, 1vw 16vh #fff, 59vw 86vh #fff, 67vw 27vh #fff, 62vw 79vh #fff, 31vw 96vh #fff, 87vw 75vh #fff, 59vw 70vh #fff, 50vw 45vh #fff, 96vw 40vh #fff, 21vw 67vh #fff, 57vw 96vh #fff, 13vw 6vh #fff, 80vw 50vh #fff, 80vw 91vh #fff, 33vw 59vh #fff, 12vw 59vh #fff, 20vw 85vh #fff, 60vw 70vh #fff, 69vw 15vh #fff, 79vw 44vh #fff, 7vw 63vh #fff, 40vw 80vh #fff, 64vw 73vh #fff, 16vw 89vh #fff, 58vw 22vh #fff, 52vw 18vh #fff, 17vw 20vh #fff, 2vw 18vh #fff, 6vw 76vh #fff, 85vw 13vh #fff, 17vw 77vh #fff, 21vw 100vh #fff, 27vw 17vh #fff, 55vw 20vh #fff, 68vw 60vh #fff, 75vw 40vh #fff, 84vw 63vh #fff, 16vw 38vh #fff, 56vw 79vh #fff, 25vw 2vh #fff, 49vw 78vh #fff, 39vw 36vh #fff, 23vw 25vh #fff, 26vw 64vh #fff, 51vw 69vh #fff, 40vw 10vh #fff, 1vw 83vh #fff, 17vw 75vh #fff, 69vw 77vh #fff, 41vw 4vh #fff, 76vw 37vh #fff, 34vw 20vh #fff, 81vw 2vh #fff, 72vw 50vh #fff, 17vw 15vh #fff, 39vw 76vh #fff, 21vw 96vh #fff, 28vw 78vh #fff, 93vw 68vh #fff, 59vw 39vh #fff, 36vw 11vh #fff, 20vw 22vh #fff, 82vw 50vh #fff, 52vw 22vh #fff, 18vw 73vh #fff, 90vw 21vh #fff, 32vw 80vh #fff, 62vw 95vh #fff, 13vw 63vh #fff, 95vw 4vh #fff, 66vw 83vh #fff, 15vw 11vh #fff, 22vw 53vh #fff, 99vw 59vh #fff, 22vw 62vh #fff, 89vw 28vh #fff, 73vw 71vh #fff, 26vw 88vh #fff, 66vw 91vh #fff, 48vw 27vh #fff, 80vw 99vh #fff, 45vw 7vh #fff, 66vw 92vh #fff, 6vw 51vh #fff, 48vw 9vh #fff, 80vw 40vh #fff, 52vw 42vh #fff, 3vw 53vh #fff, 43vw 53vh #fff, 54vw 23vh #fff, 11vw 88vh #fff, 20vw 6vh #fff, 12vw 44vh #fff, 38vw 80vh #fff, 5vw 82vh #fff, 8vw 96vh #fff, 92vw 37vh #fff, 99vw 7vh #fff, 10vw 17vh #fff, 55vw 73vh #fff, 13vw 70vh #fff, 95vw 66vh #fff, 95vw 85vh #fff, 97vw 3vh #fff, 74vw 94vh #fff, 83vw 60vh #fff, 89vw 75vh #fff, 4vw 75vh #fff, 50vw 13vh #fff, 40vw 8vh #fff, 39vw 73vh #fff, 99vw 24vh #fff, 90vw 9vh #fff, 35vw 84vh #fff, 67vw 6vh #fff, 17vw 34vh #fff, 2vw 61vh #fff, 87vw 62vh #fff, 30vw 100vh #fff, 32vw 92vh #fff, 43vw 74vh #fff, 94vw 77vh #fff, 81vw 78vh #fff, 38vw 16vh #fff, 78vw 82vh #fff, 83vw 93vh #fff, 87vw 32vh #fff, 91vw 11vh #fff, 79vw 60vh #fff, 37vw 44vh #fff, 65vw 5vh #fff, 56vw 60vh #fff, 7vw 48vh #fff, 67vw 94vh #fff, 8vw 65vh #fff, 92vw 19vh #fff, 51vw 62vh #fff, 34vw 47vh #fff, 49vw 82vh #fff, 51vw 34vh #fff, 2vw 33vh #fff, 95vw 55vh #fff, 7vw 69vh #fff, 88vw 34vh #fff, 54vw 84vh #fff, 17vw 67vh #fff, 70vw 65vh #fff, 65vw 16vh #fff, 72vw 93vh #fff, 54vw 33vh #fff, 94vw 78vh #fff, 40vw 10vh #fff, 10vw 33vh #fff, 100vw 56vh #fff, 19vw 64vh #fff, 76vw 40vh #fff, 7vw 63vh #fff, 37vw 89vh #fff, 21vw 93vh #fff, 35vw 85vh #fff, 99vw 99vh #fff, 98vw 18vh #fff, 63vw 2vh #fff, 93vw 54vh #fff, 91vw 36vh #fff, 23vw 77vh #fff, 49vw 65vh #fff, 40vw 12vh #fff, 74vw 74vh #fff, 44vw 63vh #fff, 85vw 60vh #fff, 24vw 3vh #fff, 3vw 36vh #fff, 19vw 23vh #fff, 11vw 1vh #fff, 54vw 21vh #fff, 79vw 98vh #fff, 83vw 43vh #fff, 97vw 1vh #fff, 31vw 15vh #fff, 54vw 69vh #fff, 16vw 17vh #fff, 66vw 27vh #fff, 90vw 3vh #fff, 96vw 43vh #fff, 100vw 25vh #fff, 65vw 63vh #fff, 44vw 54vh #fff, 61vw 19vh #fff, 71vw 72vh #fff, 25vw 2vh #fff, 51vw 61vh #fff, 23vw 40vh #fff, 75vw 28vh #fff, 27vw 66vh #fff, 9vw 30vh #fff, 49vw 8vh #fff, 74vw 4vh #fff, 15vw 3vh #fff, 68vw 40vh #fff, 22vw 4vh #fff, 20vw 48vh #fff, 62vw 8vh #fff, 87vw 12vh #fff, 12vw 67vh #fff, 13vw 16vh #fff, 17vw 6vh #fff, 52vw 51vh #fff, 20vw 14vh #fff, 67vw 39vh #fff, 63vw 46vh #fff, 83vw 21vh #fff, 71vw 30vh #fff, 89vw 68vh #fff, 90vw 96vh #fff, 39vw 78vh #fff, 82vw 79vh #fff, 11vw 55vh #fff, 59vw 35vh #fff, 39vw 38vh #fff, 13vw 87vh #fff, 47vw 40vh #fff, 55vw 43vh #fff, 21vw 20vh #fff, 95vw 69vh #fff, 8vw 48vh #fff, 98vw 60vh #fff, 63vw 58vh #fff, 42vw 5vh #fff, 13vw 66vh #fff, 15vw 100vh #fff, 44vw 97vh #fff, 28vw 86vh #fff, 3vw 6vh #fff, 65vw 42vh #fff, 1vw 56vh #fff, 18vw 39vh #fff, 73vw 40vh #fff, 30vw 62vh #fff, 21vw 63vh #fff, 56vw 8vh #fff, 3vw 49vh #fff, 87vw 14vh #fff, 16vw 83vh #fff, 31vw 96vh #fff, 50vw 85vh #fff, 33vw 37vh #fff, 69vw 46vh #fff, 71vw 59vh #fff, 20vw 41vh #fff, 28vw 9vh #fff, 27vw 31vh #fff, 29vw 43vh #fff, 4vw 34vh #fff, 2vw 8vh #fff, 17vw 23vh #fff, 78vw 22vh #fff, 60vw 77vh #fff, 17vw 60vh #fff, 94vw 22vh #fff, 96vw 42vh #fff, 77vw 57vh #fff, 8vw 80vh #fff, 40vw 53vh #fff, 65vw 49vh #fff, 45vw 60vh #fff, 68vw 10vh #fff, 80vw 93vh #fff, 72vw 8vh #fff, 49vw 66vh #fff, 20vw 11vh #fff, 9vw 27vh #fff, 3vw 20vh #fff, 1vw 1vh #fff, 32vw 91vh #fff, 4vw 88vh #fff, 47vw 7vh #fff, 6vw 58vh #fff, 57vw 18vh #fff, 26vw 83vh #fff, 14vw 83vh #fff, 10vw 79vh #fff, 5vw 27vh #fff, 85vw 94vh #fff, 82vw 86vh #fff, 24vw 93vh #fff, 25vw 5vh #fff, 28vw 58vh #fff, 47vw 18vh #fff, 63vw 14vh #fff, 58vw 14vh #fff, 39vw 2vh #fff, 86vw 10vh #fff, 34vw 92vh #fff, 12vw 35vh #fff, 13vw 63vh #fff, 20vw 38vh #fff, 72vw 60vh #fff, 99vw 22vh #fff, 60vw 39vh #fff, 53vw 35vh #fff, 12vw 71vh #fff, 93vw 77vh #fff, 25vw 89vh #fff, 66vw 36vh #fff, 2vw 50vh #fff, 87vw 32vh #fff, 36vw 84vh #fff, 94vw 17vh #fff, 73vw 57vh #fff, 65vw 81vh #fff, 26vw 33vh #fff, 62vw 74vh #fff, 57vw 73vh #fff, 48vw 68vh #fff, 66vw 78vh #fff, 99vw 98vh #fff, 79vw 12vh #fff, 2vw 27vh #fff, 79vw 96vh #fff, 48vw 47vh #fff, 56vw 83vh #fff, 85vw 41vh #fff, 52vw 12vh #fff, 95vw 20vh #fff, 80vw 67vh #fff, 49vw 98vh #fff, 33vw 96vh #fff, 16vw 71vh #fff, 94vw 77vh #fff, 85vw 32vh #fff, 92vw 95vh #fff, 89vw 34vh #fff, 83vw 74vh #fff, 40vw 5vh #fff, 96vw 69vh #fff, 31vw 32vh #fff, 79vw 59vh #fff, 81vw 90vh #fff, 23vw 43vh #fff, 65vw 60vh #fff, 30vw 81vh #fff, 14vw 91vh #fff, 2vw 42vh #fff, 2vw 31vh #fff, 2vw 71vh #fff, 99vw 76vh #fff, 33vw 45vh #fff, 49vw 24vh #fff, 10vw 16vh #fff, 50vw 33vh #fff, 2vw 23vh #fff, 63vw 58vh #fff, 2vw 89vh #fff, 41vw 62vh #fff, 53vw 29vh #fff, 27vw 85vh #fff, 81vw 17vh #fff, 51vw 72vh #fff, 100vw 42vh #fff, 36vw 96vh #fff, 27vw 26vh #fff, 25vw 91vh #fff, 2vw 49vh #fff, 36vw 32vh #fff, 41vw 49vh #fff, 86vw 67vh #fff, 81vw 80vh #fff, 70vw 7vh #fff, 5vw 29vh #fff, 54vw 17vh #fff, 85vw 37vh #fff, 77vw 88vh #fff, 48vw 95vh #fff, 95vw 77vh #fff, 18vw 63vh #fff, 69vw 57vh #fff, 34vw 9vh #fff, 12vw 84vh #fff, 62vw 77vh #fff, 68vw 25vh #fff, 40vw 77vh #fff, 24vw 94vh #fff, 71vw 90vh #fff, 70vw 16vh #fff, 40vw 64vh #fff, 18vw 80vh #fff, 52vw 66vh #fff, 82vw 67vh #fff, 41vw 18vh #fff, 10vw 44vh #fff, 41vw 35vh #fff, 100vw 7vh #fff, 85vw 63vh #fff, 62vw 2vh #fff, 50vw 95vh #fff, 75vw 43vh #fff, 39vw 66vh #fff, 34vw 35vh #fff, 57vw 17vh #fff, 96vw 73vh #fff, 37vw 47vh #fff, 22vw 90vh #fff, 100vw 8vh #fff, 98vw 75vh #fff, 86vw 97vh #fff, 17vw 5vh #fff, 74vw 10vh #fff, 55vw 97vh #fff, 41vw 4vh #fff, 74vw 65vh #fff, 89vw 68vh #fff, 94vw 99vh #fff, 57vw 42vh #fff, 20vw 62vh #fff, 45vw 30vh #fff, 7vw 73vh #fff, 42vw 50vh #fff, 64vw 18vh #fff, 21vw 23vh #fff, 80vw 8vh #fff, 66vw 20vh #fff, 87vw 93vh #fff, 31vw 64vh #fff, 44vw 21vh #fff, 37vw 39vh #fff, 14vw 48vh #fff, 48vw 15vh #fff, 2vw 97vh #fff, 20vw 85vh #fff, 5vw 52vh #fff, 96vw 3vh #fff, 24vw 60vh #fff, 93vw 42vh #fff, 31vw 81vh #fff, 63vw 56vh #fff, 62vw 48vh #fff, 64vw 21vh #fff, 92vw 70vh #fff, 11vw 86vh #fff, 47vw 62vh #fff, 28vw 49vh #fff, 9vw 75vh #fff, 82vw 98vh #fff, 28vw 49vh #fff, 26vw 88vh #fff, 40vw 61vh #fff, 13vw 18vh #fff, 57vw 30vh #fff, 31vw 50vh #fff, 56vw 47vh #fff, 60vw 26vh #fff, 91vw 20vh #fff, 62vw 6vh #fff, 66vw 3vh #fff, 59vw 92vh #fff, 25vw 63vh #fff, 65vw 80vh #fff, 38vw 72vh #fff, 72vw 9vh #fff, 13vw 41vh #fff, 42vw 59vh #fff, 22vw 81vh #fff, 3vw 57vh #fff, 39vw 83vh #fff, 47vw 81vh #fff, 58vw 53vh #fff, 24vw 11vh #fff, 54vw 60vh #fff, 21vw 1vh #fff, 25vw 76vh #fff, 39vw 78vh #fff, 52vw 78vh #fff, 18vw 59vh #fff, 55vw 64vh #fff, 88vw 97vh #fff, 14vw 72vh #fff, 99vw 7vh #fff, 17vw 13vh #fff, 23vw 41vh #fff, 53vw 82vh #fff, 25vw 12vh #fff, 12vw 3vh #fff, 76vw 44vh #fff, 31vw 17vh #fff, 53vw 44vh #fff, 97vw 83vh #fff, 12vw 51vh #fff, 71vw 59vh #fff, 43vw 34vh #fff, 26vw 30vh #fff, 48vw 32vh #fff, 89vw 8vh #fff, 83vw 58vh #fff, 18vw 73vh #fff, 39vw 29vh #fff, 9vw 76vh #fff, 48vw 39vh #fff, 41vw 34vh #fff, 16vw 78vh #fff, 51vw 31vh #fff, 99vw 36vh #fff, 3vw 3vh #fff, 23vw 26vh #fff, 31vw 5vh #fff, 87vw 7vh #fff, 41vw 8vh #fff, 44vw 12vh #fff, 21vw 6vh #fff, 62vw 25vh #fff, 54vw 56vh #fff, 68vw 51vh #fff, 19vw 28vh #fff, 33vw 48vh #fff, 93vw 7vh #fff, 55vw 42vh #fff, 68vw 16vh #fff, 55vw 51vh #fff, 56vw 87vh #fff, 13vw 37vh #fff, 99vw 26vh #fff, 86vw 92vh #fff, 63vw 59vh #fff, 42vw 33vh #fff, 78vw 20vh #fff, 40vw 41vh #fff, 63vw 35vh #fff, 13vw 20vh #fff, 7vw 24vh #fff, 40vw 89vh #fff, 57vw 40vh #fff, 66vw 32vh #fff, 85vw 45vh #fff, 30vw 56vh #fff, 19vw 55vh #fff, 89vw 88vh #fff, 77vw 67vh #fff, 20vw 33vh #fff, 52vw 67vh #fff, 43vw 75vh #fff, 22vw 32vh #fff, 12vw 76vh #fff, 66vw 38vh #fff, 51vw 48vh #fff, 91vw 90vh #fff, 88vw 69vh #fff, 78vw 47vh #fff, 5vw 48vh #fff, 85vw 14vh #fff, 82vw 79vh #fff, 73vw 42vh #fff, 46vw 89vh #fff, 68vw 39vh #fff, 12vw 37vh #fff, 98vw 38vh #fff, 68vw 84vh #fff, 88vw 65vh #fff, 55vw 30vh #fff, 46vw 32vh #fff, 67vw 85vh #fff, 100vw 79vh #fff, 75vw 91vh #fff, 75vw 53vh #fff, 72vw 48vh #fff, 61vw 14vh #fff, 99vw 75vh #fff, 71vw 6vh #fff, 27vw 46vh #fff, 41vw 72vh #fff, 62vw 89vh #fff, 72vw 4vh #fff, 16vw 47vh #fff, 96vw 75vh #fff, 55vw 93vh #fff, 32vw 78vh #fff, 53vw 43vh #fff, 71vw 65vh #fff, 27vw 59vh #fff, 70vw 22vh #fff, 59vw 4vh #fff, 78vw 74vh #fff, 70vw 90vh #fff, 47vw 25vh #fff, 68vw 49vh #fff, 33vw 46vh #fff, 19vw 76vh #fff, 35vw 71vh #fff, 36vw 48vh #fff, 92vw 15vh #fff, 4vw 71vh #fff, 58vw 65vh #fff, 23vw 97vh #fff, 36vw 89vh #fff, 65vw 91vh #fff, 82vw 17vh #fff, 2vw 36vh #fff, 63vw 97vh #fff, 81vw 96vh #fff, 13vw 6vh #fff, 49vw 37vh #fff, 28vw 76vh #fff, 92vw 18vh #fff, 39vw 68vh #fff, 44vw 92vh #fff, 70vw 75vh #fff, 10vw 5vh #fff, 73vw 87vh #fff, 53vw 29vh #fff, 76vw 67vh #fff, 71vw 62vh #fff, 70vw 67vh #fff, 54vw 23vh #fff, 55vw 27vh #fff, 26vw 98vh #fff, 97vw 66vh #fff, 47vw 89vh #fff, 70vw 60vh #fff, 6vw 88vh #fff, 17vw 67vh #fff, 50vw 70vh #fff, 53vw 3vh #fff, 41vw 18vh #fff, 30vw 11vh #fff, 22vw 6vh #fff, 16vw 62vh #fff, 100vw 44vh #fff, 7vw 75vh #fff, 63vw 49vh #fff, 76vw 37vh #fff, 67vw 65vh #fff, 100vw 48vh #fff, 90vw 69vh #fff, 2vw 54vh #fff, 82vw 74vh #fff, 50vw 41vh #fff, 74vw 30vh #fff, 20vw 42vh #fff, 24vw 44vh #fff, 92vw 9vh #fff, 89vw 46vh #fff, 61vw 93vh #fff, 34vw 8vh #fff, 13vw 31vh #fff, 45vw 47vh #fff, 2vw 24vh #fff, 11vw 94vh #fff, 20vw 8vh #fff, 70vw 4vh #fff, 42vw 93vh #fff, 76vw 76vh #fff, 19vw 55vh #fff, 58vw 68vh #fff, 99vw 72vh #fff, 43vw 42vh #fff, 77vw 53vh #fff, 82vw 31vh #fff, 75vw 19vh #fff, 21vw 36vh #fff, 98vw 19vh #fff, 42vw 20vh #fff, 54vw 54vh #fff, 67vw 28vh #fff, 46vw 93vh #fff, 96vw 20vh #fff, 23vw 16vh #fff, 28vw 25vh #fff, 3vw 72vh #fff, 80vw 75vh #fff, 65vw 44vh #fff, 10vw 33vh #fff, 59vw 24vh #fff, 100vw 64vh #fff, 100vw 8vh #fff, 83vw 32vh #fff, 51vw 94vh #fff, 73vw 47vh #fff, 15vw 31vh #fff, 40vw 81vh #fff, 22vw 85vh #fff, 8vw 87vh #fff, 24vw 94vh #fff, 73vw 65vh #fff, 62vw 11vh #fff, 71vw 28vh #fff, 64vw 55vh #fff, 27vw 60vh #fff, 38vw 86vh #fff, 81vw 56vh #fff, 58vw 60vh #fff, 78vw 52vh #fff, 87vw 26vh #fff, 7vw 94vh #fff, 60vw 10vh #fff, 4vw 86vh #fff, 72vw 73vh #fff, 65vw 28vh #fff, 13vw 89vh #fff, 53vw 55vh #fff, 8vw 91vh #fff, 16vw 31vh #fff, 8vw 47vh #fff, 66vw 66vh #fff, 82vw 80vh #fff, 63vw 78vh #fff, 21vw 91vh #fff, 13vw 87vh #fff, 4vw 60vh #fff, 70vw 37vh #fff, 28vw 90vh #fff, 11vw 83vh #fff, 13vw 76vh #fff, 100vw 81vh #fff, 43vw 45vh #fff, 2vw 78vh #fff, 26vw 14vh #fff, 55vw 95vh #fff, 99vw 63vh #fff, 48vw 18vh #fff, 78vw 54vh #fff, 50vw 13vh #fff, 19vw 57vh #fff, 91vw 53vh #fff, 85vw 63vh #fff, 28vw 76vh #fff, 96vw 35vh #fff, 62vw 32vh #fff, 45vw 71vh #fff, 90vw 51vh #fff, 56vw 14vh #fff, 63vw 87vh #fff, 69vw 2vh #fff, 80vw 2vh #fff, 95vw 21vh #fff, 89vw 59vh #fff, 61vw 81vh #fff, 74vw 81vh #fff, 73vw 15vh #fff, 58vw 100vh #fff, 2vw 91vh #fff, 16vw 49vh #fff, 88vw 19vh #fff, 99vw 69vh #fff, 32vw 14vh #fff, 11vw 67vh #fff, 99vw 85vh #fff, 64vw 47vh #fff, 7vw 80vh #fff, 41vw 71vh #fff, 50vw 57vh #fff, 69vw 90vh #fff, 52vw 4vh #fff, 10vw 65vh #fff, 16vw 29vh #fff, 10vw 38vh #fff, 73vw 5vh #fff, 32vw 38vh #fff, 96vw 61vh #fff, 5vw 55vh #fff, 2vw 29vh #fff, 91vw 21vh #fff, 87vw 85vh #fff, 70vw 4vh #fff, 44vw 71vh #fff, 100vw 41vh #fff, 48vw 3vh #fff, 34vw 76vh #fff, 63vw 49vh #fff, 66vw 2vh #fff, 29vw 96vh #fff, 78vw 78vh #fff, 60vw 96vh #fff, 14vw 6vh #fff, 30vw 89vh #fff, 1vw 63vh #fff, 38vw 32vh #fff, 65vw 82vh #fff, 34vw 60vh #fff, 37vw 10vh #fff, 16vw 10vh #fff, 29vw 27vh #fff, 42vw 68vh #fff, 67vw 55vh #fff, 25vw 3vh #fff, 33vw 82vh #fff, 25vw 91vh #fff, 34vw 48vh #fff, 51vw 31vh #fff, 50vw 11vh #fff, 91vw 69vh #fff, 50vw 61vh #fff, 24vw 32vh #fff, 32vw 24vh #fff, 20vw 33vh #fff, 61vw 80vh #fff, 7vw 48vh #fff, 18vw 54vh #fff, 15vw 58vh #fff, 72vw 51vh #fff, 23vw 86vh #fff, 69vw 12vh #fff, 4vw 71vh #fff, 45vw 51vh #fff, 15vw 35vh #fff, 61vw 27vh #fff, 53vw 11vh #fff, 76vw 28vh #fff, 87vw 12vh #fff, 1vw 35vh #fff, 100vw 76vh #fff, 78vw 78vh #fff, 11vw 59vh #fff, 20vw 20vh #fff, 24vw 69vh #fff, 4vw 27vh #fff, 19vw 74vh #fff, 12vw 68vh #fff, 89vw 50vh #fff, 4vw 1vh #fff, 24vw 3vh #fff, 22vw 67vh #fff, 5vw 58vh #fff, 24vw 26vh #fff, 60vw 59vh #fff, 76vw 79vh #fff, 58vw 41vh #fff, 15vw 86vh #fff, 39vw 89vh #fff, 33vw 27vh #fff, 65vw 84vh #fff, 3vw 8vh #fff, 50vw 60vh #fff, 40vw 56vh #fff, 88vw 52vh #fff, 61vw 2vh #fff, 52vw 42vh #fff, 3vw 65vh #fff, 45vw 92vh #fff, 79vw 46vh #fff, 47vw 36vh #fff, 85vw 77vh #fff, 61vw 69vh #fff, 59vw 55vh #fff, 39vw 69vh #fff, 83vw 82vh #fff, 81vw 34vh #fff, 19vw 97vh #fff, 18vw 18vh #fff, 64vw 20vh #fff, 43vw 56vh #fff, 27vw 61vh #fff, 62vw 38vh #fff, 33vw 62vh #fff, 8vw 97vh #fff, 24vw 31vh #fff, 47vw 17vh #fff, 33vw 37vh #fff, 75vw 14vh #fff, 68vw 25vh #fff, 92vw 73vh #fff, 36vw 94vh #fff, 37vw 35vh #fff, 13vw 88vh #fff, 49vw 88vh #fff, 10vw 45vh #fff, 74vw 54vh #fff, 54vw 91vh #fff, 82vw 71vh #fff, 41vw 44vh #fff, 4vw 21vh #fff, 53vw 96vh #fff, 20vw 68vh #fff, 96vw 35vh #fff, 7vw 47vh #fff, 8vw 62vh #fff, 30vw 31vh #fff, 67vw 8vh #fff, 66vw 86vh #fff, 81vw 23vh #fff, 70vw 62vh #fff, 7vw 19vh #fff, 22vw 7vh #fff, 20vw 31vh #fff, 4vw 13vh #fff, 88vw 31vh #fff, 28vw 33vh #fff, 94vw 55vh #fff, 18vw 17vh #fff, 61vw 27vh #fff, 70vw 71vh #fff, 36vw 74vh #fff, 31vw 93vh #fff, 4vw 50vh #fff, 29vw 77vh #fff, 71vw 61vh #fff, 53vw 60vh #fff, 28vw 25vh #fff, 89vw 99vh #fff, 88vw 85vh #fff, 2vw 35vh #fff, 60vw 94vh #fff, 4vw 65vh #fff, 74vw 7vh #fff, 68vw 15vh #fff, 83vw 9vh #fff, 7vw 84vh #fff, 14vw 50vh #fff, 53vw 65vh #fff, 4vw 85vh #fff, 57vw 96vh #fff, 90vw 19vh #fff, 35vw 35vh #fff, 100vw 63vh #fff, 69vw 68vh #fff, 90vw 78vh #fff, 5vw 30vh #fff, 64vw 71vh #fff, 57vw 68vh #fff, 85vw 48vh #fff, 36vw 56vh #fff, 21vw 72vh #fff, 37vw 27vh #fff, 58vw 45vh #fff, 78vw 22vh #fff, 66vw 64vh #fff, 24vw 27vh #fff, 8vw 75vh #fff, 6vw 73vh #fff, 58vw 31vh #fff, 25vw 61vh #fff, 27vw 75vh #fff, 52vw 57vh #fff, 88vw 65vh #fff, 31vw 80vh #fff, 78vw 45vh #fff, 54vw 28vh #fff, 19vw 55vh #fff, 3vw 93vh #fff, 93vw 57vh #fff, 39vw 69vh #fff, 61vw 6vh #fff, 36vw 81vh #fff, 60vw 72vh #fff, 90vw 54vh #fff, 72vw 38vh #fff, 48vw 24vh #fff, 21vw 45vh #fff, 35vw 54vh #fff, 29vw 96vh #fff, 31vw 18vh #fff, 30vw 55vh #fff, 90vw 88vh #fff, 46vw 75vh #fff, 98vw 79vh #fff, 84vw 99vh #fff, 16vw 23vh #fff, 38vw 14vh #fff, 26vw 64vh #fff, 2vw 78vh #fff, 20vw 75vh #fff, 73vw 18vh #fff, 95vw 19vh #fff, 45vw 37vh #fff, 71vw 96vh #fff, 19vw 95vh #fff, 69vw 85vh #fff, 17vw 75vh #fff, 35vw 91vh #fff, 88vw 17vh #fff, 87vw 84vh #fff, 29vw 16vh #fff, 29vw 18vh #fff, 13vw 7vh #fff, 66vw 96vh #fff, 91vw 42vh #fff, 66vw 55vh #fff, 57vw 36vh #fff, 28vw 26vh #fff, 69vw 75vh #fff, 70vw 44vh #fff;
+  animation: moveUp 45s linear infinite;
+}
+.layer1::after {
+  content: "";
+  position: fixed;
+  left: 0;
+  top: 100vh;
+  width: 1px;
+  height: 1px;
+  border-radius: inherit;
+  box-shadow: inherit;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "poppins", sans-serif;
+}
+
+body {
+  background: #081b29;
+  color: #ededed;
+}
+
+/*
+=============== 
+Header
+===============
+*/
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  padding: 20px 10%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 100;
+  box-shadow: 0 5px 15px rgba(230, 217, 217, 0.1);
+}
+.header::before {
+  content: "";
+  top: 0;
+  left: 0;
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.1);
+  backdrop-filter: blur(50px);
+  z-index: -1;
+}
+.header::after {
+  content: "";
+  top: 0;
+  left: -100%;
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+  transition: 0.5s;
+}
+.header:hover::after {
+  left: 100%;
+}
+.header #check {
+  display: none;
+}
+.header .icons {
+  position: absolute;
+  display: none;
+  right: 5%;
+  font-size: 2.3rem;
+  background: linear-gradient(to top, #301c71, #6dd7d7, #e9ff7b);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  cursor: pointer;
+}
+.header .icons:hover {
+  background: linear-gradient(to top, #e9ff7b, #6dd7d7, #301c71);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+.header .icons .bx-x {
+  color: red;
+}
+.header .icons .bx-x:hover {
+  color: rgb(188, 0, 0);
+}
+.header .logo-4 {
+  position: relative;
+  font-size: 25px;
+  background: linear-gradient(to top, #690909, #d23939, #caff7b);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  text-decoration: none;
+  font-weight: 600;
+}
+.header .logo-4::before {
+  background: hsl(0, 41%, 58%);
+  content: "";
+  inset: 0;
+  position: absolute;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.4s ease-in-out;
+  z-index: -1;
+}
+.header .logo-4:hover::before {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+.header .navbar .active {
+  color: #00abf0;
+}
+.header .navbar a {
+  font-size: 18px;
+  color: #ededed;
+  text-decoration: none;
+  font-weight: 500;
+  margin-left: 35px;
+  transition: 0.3s;
+}
+.header .navbar a:hover {
+  color: #00abf0;
+}
+
+@media screen and (max-width: 576px) {
+  .header .icons {
+    display: inline-flex;
+  }
+  .header #check:checked ~ .icons #menu-icon {
+    display: none;
+  }
+  .header .icons #close-icon {
+    display: none;
+  }
+  .header #check:checked ~ .icons #close-icon {
+    display: block;
+  }
+  .header .navbar {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    height: 0;
+    background-color: rgba(0, 0, 0, 0.1);
+    backdrop-filter: blur(50px);
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    transition: 0.3s ease;
+  }
+  .header .navbar a {
+    display: block;
+    font-size: 1.1rem;
+    margin: 1.5rem 0;
+    text-align: center;
+    transform: translateY(-50px);
+    opacity: 0;
+    transition: 0.3s ease;
+  }
+  .header #check:checked ~ .navbar {
+    height: 17.7rem;
+  }
+  .header #check:checked ~ .navbar a {
+    transform: translateY(0);
+    opacity: 1;
+    transition-delay: calc(0.15s * var(--i));
+  }
+}
+@media screen and (max-width: 768px) {
+  .header {
+    padding: 1.3rem 5%;
+  }
+}
+@media screen and (max-width: 992px) {
+  .header {
+    padding: 1.3rem 5%;
+  }
+}
+/*
+=============== 
+Gallery
+===============
+*/
+.Gallery :root {
+  --offset: 1rem;
+}
+.Gallery *, .Gallery *:before, .Gallery *:after {
+  box-sizing: border-box;
+}
+@media (min-width: 40em) {
+  .Gallery body {
+    display: grid;
+    grid-template-columns: 1fr 3fr;
+  }
+}
+.Gallery img,
+.Gallery a {
+  display: block;
+  height: 100%;
+}
+.Gallery img {
+  max-width: 100%;
+  width: 100%;
+  object-fit: cover;
+}
+.Gallery .grid {
+  display: grid;
+  grid-gap: 0;
+  overflow: hidden;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  height: 100vh;
+}
+.Gallery .grid li {
+  position: relative;
+}
+.Gallery .grid li:hover ~ li:last-child:after,
+.Gallery .grid li:last-child:hover:after,
+.Gallery .grid li:hover ~ li:last-child:before,
+.Gallery .grid li:last-child:hover:before {
+  opacity: 1;
+  transition: 1s ease;
+}
+.Gallery .grid li:last-child:after,
+.Gallery .grid li:last-child:before {
+  content: "";
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  top: 0;
+  pointer-events: none;
+  clip-path: polygon(var(--offset) var(--offset), var(--offset) calc(100% - var(--offset)), calc(100% - var(--offset)) calc(100% - var(--offset)), calc(100% - var(--offset)) var(--offset));
+  -webkit-clip-path: polygon(var(--offset) var(--offset), var(--offset) calc(100% - var(--offset)), calc(100% - var(--offset)) calc(100% - var(--offset)), calc(100% - var(--offset)) var(--offset));
+  opacity: 0;
+  transition: opacity 1s, transform 1s 1s;
+}
+.Gallery .grid li:last-child:after {
+  mix-blend-mode: multiply;
+  background: #aaafc3;
+}
+.Gallery .grid li:last-child:before {
+  backdrop-filter: grayscale(100%) blur(2px);
+  -webkit-backdrop-filter: grayscale(100%) blur(2px);
+}
+.Gallery .grid li:nth-child(1):hover ~ li:last-child:after {
+  background: #3c45ac;
+}
+.Gallery .grid li:nth-child(2):hover ~ li:last-child:after {
+  background: #b5a1b7;
+}
+.Gallery .grid li:nth-child(3):hover ~ li:last-child:after {
+  background: #aaafc3;
+}
+.Gallery .grid li:nth-child(4):hover ~ li:last-child:after {
+  background: #daa384;
+}
+.Gallery .grid li:nth-child(5):hover ~ li:last-child:after {
+  background: #A5D6A7;
+}
+.Gallery .grid li:nth-child(6):hover ~ li:last-child:after {
+  background: #6c4331;
+}
+.Gallery .grid li:nth-child(7):hover ~ li:last-child:after {
+  background: #555;
+}
+.Gallery .grid li:nth-child(8):hover ~ li:last-child:after {
+  background: #a88504;
+}
+.Gallery .grid li:nth-child(9):hover ~ li:last-child:after {
+  background: rgb(240, 240, 107);
+}
+.Gallery .grid li:nth-child(10):hover ~ li:last-child:after {
+  background: rgb(128, 0, 111);
+}
+.Gallery .grid li:nth-child(11):hover ~ li:last-child:after {
+  background: rgb(125, 31, 31);
+}
+.Gallery .grid li:last-child:hover:after {
+  background: rgb(221, 255, 0);
+}
+.Gallery .grid {
+  margin-top: 7rem;
+  margin-bottom: 2rem;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(3, 33.3333333333%);
+}
+.Gallery .grid li:last-child:after,
+.Gallery .grid li:last-child:before {
+  left: 0%;
+  transform: translate3d(-150%, -100%, 0);
+}
+.Gallery .grid li:nth-child(1):hover ~ li:last-child:after,
+.Gallery .grid li:nth-child(1):hover ~ li:last-child:before {
+  transform: translate3d(-300%, -200%, 0);
+}
+.Gallery .grid li:nth-child(2):hover ~ li:last-child:after,
+.Gallery .grid li:nth-child(2):hover ~ li:last-child:before {
+  transform: translate3d(-200%, -200%, 0);
+}
+.Gallery .grid li:nth-child(3):hover ~ li:last-child:after,
+.Gallery .grid li:nth-child(3):hover ~ li:last-child:before {
+  transform: translate3d(-100%, -200%, 0);
+}
+.Gallery .grid li:nth-child(4):hover ~ li:last-child:after,
+.Gallery .grid li:nth-child(4):hover ~ li:last-child:before {
+  transform: translate3d(0%, -200%, 0);
+}
+.Gallery .grid li:nth-child(5):hover ~ li:last-child:after,
+.Gallery .grid li:nth-child(5):hover ~ li:last-child:before {
+  transform: translate3d(-300%, -100%, 0);
+}
+.Gallery .grid li:nth-child(6):hover ~ li:last-child:after,
+.Gallery .grid li:nth-child(6):hover ~ li:last-child:before {
+  transform: translate3d(-200%, -100%, 0);
+}
+.Gallery .grid li:nth-child(7):hover ~ li:last-child:after,
+.Gallery .grid li:nth-child(7):hover ~ li:last-child:before {
+  transform: translate3d(-100%, -100%, 0);
+}
+.Gallery .grid li:nth-child(8):hover ~ li:last-child:after,
+.Gallery .grid li:nth-child(8):hover ~ li:last-child:before {
+  transform: translate3d(0%, -100%, 0);
+}
+.Gallery .grid li:nth-child(9):hover ~ li:last-child:after,
+.Gallery .grid li:nth-child(9):hover ~ li:last-child:before {
+  transform: translate3d(-300%, 0%, 0);
+}
+.Gallery .grid li:nth-child(10):hover ~ li:last-child:after,
+.Gallery .grid li:nth-child(10):hover ~ li:last-child:before {
+  transform: translate3d(-200%, 0%, 0);
+}
+.Gallery .grid li:nth-child(11):hover ~ li:last-child:after,
+.Gallery .grid li:nth-child(11):hover ~ li:last-child:before {
+  transform: translate3d(-100%, 0%, 0);
+}
+.Gallery .grid li:last-child:hover:after,
+.Gallery .grid li:last-child:hover:before {
+  transform: translate3d(0%, 0%, 0);
+}
+@media (max-width: 60em) {
+  .Gallery .grid {
+    margin-top: 7rem;
+    margin-bottom: 2rem;
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(6, 16.6666666667%);
+  }
+  .Gallery .grid li:last-child:after,
+  .Gallery .grid li:last-child:before {
+    left: 0%;
+    transform: translate3d(-50%, -250%, 0);
+  }
+  .Gallery .grid li:nth-child(1):hover ~ li:last-child:after,
+  .Gallery .grid li:nth-child(1):hover ~ li:last-child:before {
+    transform: translate3d(-100%, -500%, 0);
+  }
+  .Gallery .grid li:nth-child(2):hover ~ li:last-child:after,
+  .Gallery .grid li:nth-child(2):hover ~ li:last-child:before {
+    transform: translate3d(0%, -500%, 0);
+  }
+  .Gallery .grid li:nth-child(3):hover ~ li:last-child:after,
+  .Gallery .grid li:nth-child(3):hover ~ li:last-child:before {
+    transform: translate3d(-100%, -400%, 0);
+  }
+  .Gallery .grid li:nth-child(4):hover ~ li:last-child:after,
+  .Gallery .grid li:nth-child(4):hover ~ li:last-child:before {
+    transform: translate3d(0%, -400%, 0);
+  }
+  .Gallery .grid li:nth-child(5):hover ~ li:last-child:after,
+  .Gallery .grid li:nth-child(5):hover ~ li:last-child:before {
+    transform: translate3d(-100%, -300%, 0);
+  }
+  .Gallery .grid li:nth-child(6):hover ~ li:last-child:after,
+  .Gallery .grid li:nth-child(6):hover ~ li:last-child:before {
+    transform: translate3d(0%, -300%, 0);
+  }
+  .Gallery .grid li:nth-child(7):hover ~ li:last-child:after,
+  .Gallery .grid li:nth-child(7):hover ~ li:last-child:before {
+    transform: translate3d(-100%, -200%, 0);
+  }
+  .Gallery .grid li:nth-child(8):hover ~ li:last-child:after,
+  .Gallery .grid li:nth-child(8):hover ~ li:last-child:before {
+    transform: translate3d(0%, -200%, 0);
+  }
+  .Gallery .grid li:nth-child(9):hover ~ li:last-child:after,
+  .Gallery .grid li:nth-child(9):hover ~ li:last-child:before {
+    transform: translate3d(-100%, -100%, 0);
+  }
+  .Gallery .grid li:nth-child(10):hover ~ li:last-child:after,
+  .Gallery .grid li:nth-child(10):hover ~ li:last-child:before {
+    transform: translate3d(0%, -100%, 0);
+  }
+  .Gallery .grid li:nth-child(11):hover ~ li:last-child:after,
+  .Gallery .grid li:nth-child(11):hover ~ li:last-child:before {
+    transform: translate3d(-100%, 0%, 0);
+  }
+  .Gallery .grid li:last-child:hover:after,
+  .Gallery .grid li:last-child:hover:before {
+    transform: translate3d(0%, 0%, 0);
+  }
+  .Gallery :root {
+    --offset: 0;
+  }
+}
+.Gallery .description {
+  font-family: "Unica One", sans-serif;
+  font-size: 2rem;
+  position: absolute;
+  display: block;
+  right: 2rem;
+  left: 2rem;
+  text-align: center;
+  top: 50%;
+  width: 60px;
+  margin: auto;
+  color: white;
+  z-index: 100;
+  opacity: 0;
+  transform: translate3d(0, -50%, 0);
+  transition: 0.3s 0s;
+}
+.Gallery li:hover .description {
+  opacity: 1;
+  transition: 0.6s 0.3s;
+}
+.Gallery header {
+  padding: 1rem;
+  font-family: "Courier New", monospace, serif;
+  font-size: 1em;
+}
+.Gallery h1 {
+  margin-top: 0;
+}
+.Gallery p {
+  line-height: 1.4;
+}
+
+/*
+=============== 
+Footer
+===============
+*/
+.footer {
+  background: #081b29;
+  display: grid;
+  place-items: center;
+  padding-top: 2rem;
+  padding-bottom: 2rem;
+  box-shadow: 0px -5px 10px rgba(230, 217, 217, 0.1);
+  position: relative;
+}
+.footer p {
+  text-transform: capitalize;
+  font-size: 0.75rem;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "poppins", sans-serif;
+}
+
+body {
+  background: #081b29;
+  color: #ededed;
+}
+
+/*
+=============== 
+Header
+===============
+*/
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  padding: 20px 10%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 100;
+  box-shadow: 0 5px 15px rgba(230, 217, 217, 0.1);
+}
+.header::before {
+  content: "";
+  top: 0;
+  left: 0;
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.1);
+  backdrop-filter: blur(50px);
+  z-index: -1;
+}
+.header::after {
+  content: "";
+  top: 0;
+  left: -100%;
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+  transition: 0.5s;
+}
+.header:hover::after {
+  left: 100%;
+}
+.header #check {
+  display: none;
+}
+.header .center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  position: relative;
+}
+.header .icons {
+  position: absolute;
+  display: none;
+  right: 5%;
+  font-size: 2.3rem;
+  background: linear-gradient(to top, #690909, #e5e243, #caff7b);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  cursor: pointer;
+}
+.header .icons:hover {
+  background: linear-gradient(to top, #caff7b, #e5e243, #690909);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+.header .icons .bx-x {
+  color: red;
+}
+.header .icons .bx-x:hover {
+  color: rgb(188, 0, 0);
+}
+.header .logo-3 {
+  position: relative;
+  font-size: 25px;
+  background: linear-gradient(to top, #690909, #e5e243, #caff7b);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  text-decoration: none;
+  font-weight: 600;
+}
+.header .logo-3::before {
+  background: #e5e243;
+  content: "";
+  inset: 0;
+  position: absolute;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.4s ease-in-out;
+  z-index: -1;
+}
+.header .logo-3:hover::before {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+.header .navbar .active {
+  color: #00abf0;
+}
+.header .navbar a {
+  font-size: 18px;
+  color: #ededed;
+  text-decoration: none;
+  font-weight: 500;
+  margin-left: 35px;
+  transition: 0.3s;
+}
+.header .navbar a:hover {
+  color: #00abf0;
+}
+
+@media screen and (max-width: 576px) {
+  .header .icons {
+    display: inline-flex;
+  }
+  .header #check:checked ~ .icons #menu-icon {
+    display: none;
+  }
+  .header .icons #close-icon {
+    display: none;
+  }
+  .header #check:checked ~ .icons #close-icon {
+    display: block;
+  }
+  .header .navbar {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    height: 0;
+    background-color: rgba(0, 0, 0, 0.1);
+    backdrop-filter: blur(50px);
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    transition: 0.3s ease;
+  }
+  .header .navbar a {
+    display: block;
+    font-size: 1.1rem;
+    margin: 1.5rem 0;
+    text-align: center;
+    transform: translateY(-50px);
+    opacity: 0;
+    transition: 0.3s ease;
+  }
+  .header #check:checked ~ .navbar {
+    height: 17.7rem;
+  }
+  .header #check:checked ~ .navbar a {
+    transform: translateY(0);
+    opacity: 1;
+    transition-delay: calc(0.15s * var(--i));
+  }
+}
+@media screen and (max-width: 768px) {
+  .header {
+    padding: 1.3rem 5%;
+  }
+}
+@media screen and (max-width: 992px) {
+  .header {
+    padding: 1.3rem 5%;
+  }
+}
+/*
+=============== 
+Target
+===============
+*/
+/* Mixins */
+.Learning {
+  display: flex;
+  justify-content: space-evenly;
+  align-items: center;
+  flex-wrap: wrap;
+  height: 115vh;
+}
+.Learning .box {
+  width: 300px;
+  height: 280px;
+  border-radius: 10px;
+  background-color: #081b29;
+  margin: 20px;
+  transition: 0.3s all ease-in-out;
+  position: relative;
+  box-shadow: 0px 0px 15px #ff8282;
+  /* Link */
+}
+.Learning .box .boxContent {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 15px;
+}
+.Learning .box .boxContent .title {
+  font-size: 24px;
+  color: #ff8282;
+  font-weight: bold;
+  padding: 10px;
+}
+.Learning .box .boxContent .title-1 {
+  font-size: 24px;
+  color: #baff82;
+  font-weight: bold;
+  padding: 10px;
+}
+.Learning .box .boxContent .title-2 {
+  font-size: 24px;
+  color: #f3ff49;
+  font-weight: bold;
+  padding: 5px;
+}
+.Learning .box .boxContent .title-3 {
+  font-size: 24px;
+  color: #c782ff;
+  font-weight: bold;
+  padding: 10px;
+}
+.Learning .box .boxContent .desc {
+  color: #ff8282;
+  font-size: 15px;
+  height: 20%;
+}
+.Learning .box .boxContent .desc-1 {
+  color: #baff82;
+  font-size: 15px;
+  height: 20%;
+}
+.Learning .box .boxContent .desc-2 {
+  color: #f3ff49;
+  font-size: 15px;
+  height: 20%;
+}
+.Learning .box .boxContent .desc-3 {
+  color: #c782ff;
+  font-size: 15px;
+  height: 20%;
+}
+.Learning .box .color {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  top: 0;
+  left: 0;
+}
+.Learning .box:hover {
+  background: linear-gradient(130deg, #ff5959 0%, #ff8282 100%);
+  box-shadow: none;
+}
+.Learning .box:hover .icon,
+.Learning .box:hover .title,
+.Learning .box:hover .desc {
+  color: blue;
+  transition: 0.3s all ease-in-out;
+}
+.Learning .box-1 {
+  box-shadow: 0px 0px 15px #baff82;
+}
+.Learning .box-1:hover {
+  background: linear-gradient(130deg, #9cff4b 0%, #baff82 100%);
+  box-shadow: none;
+}
+.Learning .box-1:hover .icon,
+.Learning .box-1:hover .title-1,
+.Learning .box-1:hover .desc-1 {
+  color: red;
+  transition: 0.3s all ease-in-out;
+}
+.Learning .box-2 {
+  box-shadow: 0px 0px 15px #f3ff49;
+}
+.Learning .box-2:hover {
+  background: linear-gradient(130deg, #f3ff49 0%, #f7ff82 100%);
+  box-shadow: none;
+}
+.Learning .box-2:hover .icon,
+.Learning .box-2:hover .title-2,
+.Learning .box-2:hover .desc-2 {
+  color: purple;
+  transition: 0.3s all ease-in-out;
+}
+.Learning .box-3 {
+  box-shadow: 0px 0px 15px #c782ff;
+}
+.Learning .box-3:hover {
+  background: linear-gradient(130deg, #ad49ff 0%, #c782ff 100%);
+  box-shadow: none;
+}
+.Learning .box-3:hover .icon,
+.Learning .box-3:hover .title-3,
+.Learning .box-3:hover .desc-3 {
+  color: white;
+  transition: 0.3s all ease-in-out;
+}
+
+/*
+=============== 
+Footer
+===============
+*/
+.footer {
+  background: #081b29;
+  display: grid;
+  place-items: center;
+  padding-top: 2rem;
+  padding-bottom: 2rem;
+  box-shadow: 0px -5px 10px rgba(230, 217, 217, 0.1);
+  position: relative;
+}
+.footer p {
+  text-transform: capitalize;
+  font-size: 0.75rem;
+}
+
+/*
+=============== 
+Star
+===============
+*/
+@keyframes moveUp {
+  100% {
+    transform: translateY(-100vh);
+  }
+}
+.layer1 {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  border-radius: 50%;
+  top: 0;
+  left: 0;
+  box-shadow: 38vw 62vh #fff, 37vw 16vh #fff, 93vw 92vh #fff, 48vw 90vh #fff, 78vw 16vh #fff, 60vw 3vh #fff, 20vw 90vh #fff, 31vw 19vh #fff, 81vw 5vh #fff, 17vw 4vh #fff, 2vw 44vh #fff, 52vw 39vh #fff, 29vw 85vh #fff, 30vw 82vh #fff, 41vw 66vh #fff, 15vw 50vh #fff, 26vw 71vh #fff, 76vw 49vh #fff, 62vw 48vh #fff, 37vw 75vh #fff, 65vw 25vh #fff, 17vw 49vh #fff, 26vw 60vh #fff, 14vw 17vh #fff, 29vw 49vh #fff, 46vw 58vh #fff, 61vw 88vh #fff, 44vw 76vh #fff, 53vw 96vh #fff, 23vw 39vh #fff, 82vw 50vh #fff, 38vw 32vh #fff, 60vw 80vh #fff, 70vw 99vh #fff, 49vw 47vh #fff, 92vw 77vh #fff, 76vw 58vh #fff, 46vw 39vh #fff, 63vw 93vh #fff, 88vw 65vh #fff, 41vw 2vh #fff, 12vw 19vh #fff, 96vw 56vh #fff, 74vw 21vh #fff, 35vw 80vh #fff, 48vw 51vh #fff, 2vw 91vh #fff, 29vw 30vh #fff, 55vw 86vh #fff, 72vw 92vh #fff, 45vw 92vh #fff, 1vw 15vh #fff, 4vw 62vh #fff, 78vw 74vh #fff, 100vw 82vh #fff, 87vw 56vh #fff, 35vw 54vh #fff, 53vw 41vh #fff, 79vw 82vh #fff, 45vw 21vh #fff, 7vw 56vh #fff, 18vw 47vh #fff, 44vw 99vh #fff, 49vw 63vh #fff, 8vw 91vh #fff, 47vw 79vh #fff, 42vw 60vh #fff, 42vw 41vh #fff, 6vw 12vh #fff, 1vw 58vh #fff, 38vw 33vh #fff, 83vw 86vh #fff, 73vw 84vh #fff, 45vw 89vh #fff, 83vw 48vh #fff, 89vw 4vh #fff, 95vw 37vh #fff, 36vw 42vh #fff, 92vw 62vh #fff, 58vw 72vh #fff, 76vw 13vh #fff, 18vw 80vh #fff, 95vw 98vh #fff, 69vw 34vh #fff, 41vw 10vh #fff, 80vw 42vh #fff, 54vw 72vh #fff, 91vw 62vh #fff, 76vw 14vh #fff, 65vw 47vh #fff, 11vw 33vh #fff, 53vw 31vh #fff, 54vw 12vh #fff, 88vw 14vh #fff, 12vw 44vh #fff, 11vw 69vh #fff, 55vw 86vh #fff, 20vw 60vh #fff, 69vw 62vh #fff, 36vw 100vh #fff, 3vw 88vh #fff, 27vw 2vh #fff, 63vw 73vh #fff, 33vw 13vh #fff, 45vw 13vh #fff, 21vw 95vh #fff, 51vw 57vh #fff, 3vw 76vh #fff, 65vw 81vh #fff, 60vw 17vh #fff, 57vw 16vh #fff, 99vw 93vh #fff, 37vw 56vh #fff, 50vw 83vh #fff, 28vw 35vh #fff, 78vw 36vh #fff, 54vw 46vh #fff, 19vw 25vh #fff, 81vw 27vh #fff, 50vw 9vh #fff, 31vw 40vh #fff, 65vw 22vh #fff, 23vw 99vh #fff, 12vw 89vh #fff, 84vw 16vh #fff, 35vw 49vh #fff, 29vw 29vh #fff, 59vw 34vh #fff, 36vw 29vh #fff, 51vw 100vh #fff, 59vw 71vh #fff, 60vw 46vh #fff, 85vw 2vh #fff, 22vw 41vh #fff, 1vw 83vh #fff, 43vw 20vh #fff, 12vw 75vh #fff, 55vw 44vh #fff, 36vw 9vh #fff, 53vw 13vh #fff, 61vw 56vh #fff, 64vw 81vh #fff, 81vw 81vh #fff, 5vw 1vh #fff, 23vw 26vh #fff, 63vw 17vh #fff, 32vw 6vh #fff, 35vw 63vh #fff, 82vw 95vh #fff, 82vw 42vh #fff, 49vw 70vh #fff, 61vw 51vh #fff, 52vw 53vh #fff, 53vw 87vh #fff, 86vw 1vh #fff, 48vw 11vh #fff, 19vw 61vh #fff, 26vw 27vh #fff, 83vw 70vh #fff, 41vw 23vh #fff, 68vw 6vh #fff, 63vw 1vh #fff, 86vw 38vh #fff, 7vw 46vh #fff, 13vw 46vh #fff, 8vw 90vh #fff, 7vw 14vh #fff, 89vw 10vh #fff, 73vw 92vh #fff, 97vw 77vh #fff, 23vw 94vh #fff, 9vw 51vh #fff, 72vw 16vh #fff, 85vw 3vh #fff, 31vw 55vh #fff, 85vw 21vh #fff, 63vw 94vh #fff, 31vw 41vh #fff, 58vw 7vh #fff, 81vw 52vh #fff, 21vw 10vh #fff, 54vw 86vh #fff, 41vw 47vh #fff, 59vw 74vh #fff, 70vw 13vh #fff, 41vw 4vh #fff, 42vw 49vh #fff, 21vw 61vh #fff, 74vw 47vh #fff, 31vw 90vh #fff, 65vw 75vh #fff, 45vw 5vh #fff, 81vw 38vh #fff, 85vw 10vh #fff, 83vw 88vh #fff, 91vw 66vh #fff, 84vw 42vh #fff, 61vw 3vh #fff, 52vw 50vh #fff, 51vw 34vh #fff, 80vw 39vh #fff, 66vw 100vh #fff, 75vw 85vh #fff, 9vw 100vh #fff, 15vw 45vh #fff, 59vw 71vh #fff, 26vw 84vh #fff, 50vw 88vh #fff, 30vw 59vh #fff, 63vw 66vh #fff, 48vw 47vh #fff, 100vw 45vh #fff, 78vw 39vh #fff, 26vw 6vh #fff, 46vw 85vh #fff, 87vw 10vh #fff, 70vw 77vh #fff, 46vw 16vh #fff, 40vw 61vh #fff, 26vw 60vh #fff, 10vw 93vh #fff, 3vw 28vh #fff, 2vw 91vh #fff, 63vw 48vh #fff, 1vw 90vh #fff, 14vw 25vh #fff, 76vw 37vh #fff, 33vw 27vh #fff, 81vw 7vh #fff, 28vw 62vh #fff, 39vw 67vh #fff, 87vw 39vh #fff, 5vw 7vh #fff, 2vw 42vh #fff, 3vw 36vh #fff, 100vw 99vh #fff, 4vw 9vh #fff, 46vw 10vh #fff, 5vw 37vh #fff, 48vw 10vh #fff, 48vw 11vh #fff, 61vw 10vh #fff, 90vw 21vh #fff, 13vw 31vh #fff, 89vw 37vh #fff, 23vw 45vh #fff, 19vw 81vh #fff, 80vw 56vh #fff, 85vw 86vh #fff, 52vw 38vh #fff, 9vw 30vh #fff, 68vw 40vh #fff, 80vw 35vh #fff, 91vw 98vh #fff, 90vw 60vh #fff, 93vw 99vh #fff, 38vw 20vh #fff, 79vw 69vh #fff, 49vw 66vh #fff, 29vw 92vh #fff, 93vw 52vh #fff, 52vw 94vh #fff, 86vw 8vh #fff, 57vw 40vh #fff, 19vw 52vh #fff, 61vw 22vh #fff, 4vw 83vh #fff, 93vw 96vh #fff, 81vw 98vh #fff, 23vw 85vh #fff, 3vw 86vh #fff, 29vw 33vh #fff, 48vw 85vh #fff, 41vw 78vh #fff, 33vw 98vh #fff, 27vw 85vh #fff, 26vw 61vh #fff, 95vw 94vh #fff, 42vw 87vh #fff, 28vw 93vh #fff, 69vw 75vh #fff, 51vw 32vh #fff, 55vw 55vh #fff, 2vw 57vh #fff, 95vw 93vh #fff, 11vw 44vh #fff, 98vw 75vh #fff, 27vw 66vh #fff, 55vw 59vh #fff, 68vw 98vh #fff, 88vw 48vh #fff, 26vw 1vh #fff, 4vw 33vh #fff, 65vw 65vh #fff, 63vw 68vh #fff, 91vw 51vh #fff, 100vw 91vh #fff, 19vw 84vh #fff, 19vw 52vh #fff, 83vw 77vh #fff, 62vw 32vh #fff, 100vw 62vh #fff, 2vw 6vh #fff, 30vw 16vh #fff, 53vw 24vh #fff, 53vw 87vh #fff, 70vw 33vh #fff, 32vw 91vh #fff, 6vw 87vh #fff, 2vw 19vh #fff, 85vw 31vh #fff, 8vw 30vh #fff, 34vw 62vh #fff, 1vw 14vh #fff, 53vw 63vh #fff, 47vw 4vh #fff, 84vw 5vh #fff, 66vw 94vh #fff, 20vw 18vh #fff, 3vw 24vh #fff, 66vw 83vh #fff, 16vw 34vh #fff, 45vw 87vh #fff, 10vw 82vh #fff, 90vw 83vh #fff, 97vw 97vh #fff, 70vw 16vh #fff, 38vw 9vh #fff, 33vw 82vh #fff, 100vw 20vh #fff, 65vw 89vh #fff, 69vw 56vh #fff, 39vw 82vh #fff, 35vw 22vh #fff, 82vw 44vh #fff, 64vw 62vh #fff, 93vw 18vh #fff, 49vw 65vh #fff, 23vw 49vh #fff, 56vw 68vh #fff, 28vw 9vh #fff, 98vw 17vh #fff, 64vw 27vh #fff, 58vw 88vh #fff, 20vw 70vh #fff, 43vw 37vh #fff, 71vw 57vh #fff, 32vw 92vh #fff, 5vw 98vh #fff, 46vw 28vh #fff, 19vw 71vh #fff, 41vw 92vh #fff, 30vw 61vh #fff, 88vw 81vh #fff, 20vw 15vh #fff, 89vw 30vh #fff, 29vw 77vh #fff, 81vw 83vh #fff, 39vw 45vh #fff, 37vw 90vh #fff, 18vw 61vh #fff, 61vw 77vh #fff, 11vw 2vh #fff, 66vw 63vh #fff, 37vw 97vh #fff, 25vw 74vh #fff, 44vw 44vh #fff, 3vw 66vh #fff, 62vw 6vh #fff, 35vw 70vh #fff, 19vw 69vh #fff, 99vw 92vh #fff, 49vw 18vh #fff, 90vw 97vh #fff, 47vw 32vh #fff, 97vw 88vh #fff, 84vw 40vh #fff, 94vw 70vh #fff, 56vw 74vh #fff, 74vw 63vh #fff, 55vw 68vh #fff, 21vw 28vh #fff, 72vw 76vh #fff, 39vw 24vh #fff, 73vw 36vh #fff, 45vw 62vh #fff, 90vw 53vh #fff, 71vw 74vh #fff, 14vw 19vh #fff, 79vw 37vh #fff, 81vw 37vh #fff, 100vw 56vh #fff, 67vw 41vh #fff, 89vw 77vh #fff, 78vw 12vh #fff, 60vw 74vh #fff, 44vw 93vh #fff, 34vw 58vh #fff, 65vw 19vh #fff, 84vw 93vh #fff, 41vw 90vh #fff, 38vw 21vh #fff, 86vw 1vh #fff, 98vw 25vh #fff, 71vw 11vh #fff, 2vw 51vh #fff, 42vw 29vh #fff, 22vw 56vh #fff, 79vw 94vh #fff, 22vw 93vh #fff, 61vw 67vh #fff, 28vw 61vh #fff, 4vw 9vh #fff, 72vw 39vh #fff, 56vw 80vh #fff, 7vw 12vh #fff, 40vw 30vh #fff, 44vw 73vh #fff, 56vw 80vh #fff, 54vw 65vh #fff, 77vw 58vh #fff, 70vw 50vh #fff, 88vw 81vh #fff, 7vw 35vh #fff, 62vw 27vh #fff, 27vw 53vh #fff, 70vw 17vh #fff, 84vw 89vh #fff, 67vw 94vh #fff, 19vw 59vh #fff, 2vw 64vh #fff, 74vw 10vh #fff, 56vw 76vh #fff, 18vw 28vh #fff, 92vw 9vh #fff, 31vw 29vh #fff, 56vw 24vh #fff, 39vw 22vh #fff, 26vw 47vh #fff, 36vw 60vh #fff, 4vw 56vh #fff, 76vw 60vh #fff, 7vw 86vh #fff, 67vw 96vh #fff, 64vw 62vh #fff, 75vw 57vh #fff, 4vw 61vh #fff, 13vw 22vh #fff, 88vw 33vh #fff, 88vw 68vh #fff, 41vw 41vh #fff, 18vw 22vh #fff, 76vw 33vh #fff, 68vw 8vh #fff, 83vw 17vh #fff, 68vw 50vh #fff, 65vw 69vh #fff, 57vw 71vh #fff, 34vw 13vh #fff, 5vw 67vh #fff, 71vw 8vh #fff, 86vw 65vh #fff, 67vw 66vh #fff, 68vw 55vh #fff, 39vw 50vh #fff, 99vw 81vh #fff, 82vw 2vh #fff, 28vw 74vh #fff, 34vw 25vh #fff, 25vw 98vh #fff, 67vw 26vh #fff, 72vw 24vh #fff, 26vw 15vh #fff, 74vw 57vh #fff, 24vw 97vh #fff, 46vw 57vh #fff, 76vw 20vh #fff, 5vw 37vh #fff, 76vw 90vh #fff, 79vw 21vh #fff, 94vw 43vh #fff, 83vw 90vh #fff, 53vw 2vh #fff, 86vw 72vh #fff, 83vw 2vh #fff, 76vw 54vh #fff, 60vw 81vh #fff, 51vw 48vh #fff, 92vw 8vh #fff, 84vw 90vh #fff, 89vw 17vh #fff, 89vw 83vh #fff, 20vw 61vh #fff, 7vw 44vh #fff, 25vw 7vh #fff, 50vw 54vh #fff, 84vw 50vh #fff, 29vw 86vh #fff, 93vw 73vh #fff, 61vw 36vh #fff, 54vw 61vh #fff, 4vw 8vh #fff, 87vw 72vh #fff, 2vw 4vh #fff, 21vw 96vh #fff, 43vw 72vh #fff, 94vw 72vh #fff, 89vw 85vh #fff, 80vw 20vh #fff, 49vw 21vh #fff, 61vw 88vh #fff, 91vw 4vh #fff, 28vw 51vh #fff, 38vw 48vh #fff, 94vw 64vh #fff, 61vw 29vh #fff, 29vw 10vh #fff, 73vw 62vh #fff, 8vw 55vh #fff, 7vw 46vh #fff, 80vw 22vh #fff, 4vw 70vh #fff, 38vw 31vh #fff, 78vw 55vh #fff, 67vw 34vh #fff, 76vw 72vh #fff, 40vw 30vh #fff, 50vw 81vh #fff, 13vw 7vh #fff, 99vw 11vh #fff, 75vw 100vh #fff, 17vw 87vh #fff, 45vw 26vh #fff, 57vw 57vh #fff, 89vw 82vh #fff, 82vw 11vh #fff, 2vw 20vh #fff, 60vw 88vh #fff, 51vw 59vh #fff, 51vw 27vh #fff, 3vw 89vh #fff, 25vw 87vh #fff, 6vw 53vh #fff, 9vw 52vh #fff, 90vw 84vh #fff, 67vw 92vh #fff, 74vw 78vh #fff, 22vw 2vh #fff, 77vw 62vh #fff, 49vw 13vh #fff, 4vw 1vh #fff, 58vw 56vh #fff, 93vw 71vh #fff, 55vw 25vh #fff, 37vw 40vh #fff, 23vw 43vh #fff, 100vw 25vh #fff, 86vw 95vh #fff, 79vw 53vh #fff, 44vw 40vh #fff, 65vw 4vh #fff, 8vw 96vh #fff, 11vw 96vh #fff, 92vw 7vh #fff, 10vw 47vh #fff, 47vw 58vh #fff, 30vw 63vh #fff, 5vw 61vh #fff, 72vw 64vh #fff, 93vw 36vh #fff, 82vw 5vh #fff, 29vw 77vh #fff, 82vw 46vh #fff, 77vw 69vh #fff, 22vw 78vh #fff, 62vw 80vh #fff, 22vw 82vh #fff, 24vw 16vh #fff, 1vw 89vh #fff, 62vw 28vh #fff, 91vw 76vh #fff, 39vw 68vh #fff, 58vw 30vh #fff, 9vw 21vh #fff, 31vw 86vh #fff, 89vw 92vh #fff, 97vw 32vh #fff, 39vw 54vh #fff, 6vw 89vh #fff, 35vw 1vh #fff, 55vw 47vh #fff, 86vw 62vh #fff, 80vw 67vh #fff, 74vw 56vh #fff, 91vw 3vh #fff, 21vw 12vh #fff, 31vw 34vh #fff, 50vw 98vh #fff, 51vw 65vh #fff, 81vw 41vh #fff, 12vw 3vh #fff, 28vw 23vh #fff, 73vw 39vh #fff, 29vw 74vh #fff, 77vw 40vh #fff, 81vw 75vh #fff, 85vw 98vh #fff, 24vw 12vh #fff, 36vw 48vh #fff, 100vw 21vh #fff, 92vw 9vh #fff, 60vw 76vh #fff, 67vw 64vh #fff, 82vw 81vh #fff, 65vw 98vh #fff, 89vw 48vh #fff, 27vw 85vh #fff, 72vw 75vh #fff, 3vw 19vh #fff, 20vw 20vh #fff, 27vw 35vh #fff, 65vw 52vh #fff, 3vw 97vh #fff, 85vw 43vh #fff, 51vw 79vh #fff, 37vw 76vh #fff, 5vw 84vh #fff, 78vw 52vh #fff, 99vw 13vh #fff, 71vw 96vh #fff, 59vw 47vh #fff, 76vw 92vh #fff, 40vw 41vh #fff, 86vw 72vh #fff, 61vw 84vh #fff, 41vw 81vh #fff, 10vw 27vh #fff, 34vw 89vh #fff, 44vw 22vh #fff, 85vw 75vh #fff, 36vw 29vh #fff, 13vw 81vh #fff, 66vw 56vh #fff, 54vw 82vh #fff, 10vw 43vh #fff, 33vw 54vh #fff, 20vw 78vh #fff, 74vw 2vh #fff, 72vw 100vh #fff, 59vw 97vh #fff, 94vw 23vh #fff, 88vw 75vh #fff, 61vw 80vh #fff, 89vw 87vh #fff, 42vw 72vh #fff, 61vw 95vh #fff, 86vw 82vh #fff, 38vw 92vh #fff, 89vw 65vh #fff, 80vw 45vh #fff, 82vw 49vh #fff, 72vw 33vh #fff, 35vw 68vh #fff, 70vw 88vh #fff, 53vw 100vh #fff, 94vw 14vh #fff, 16vw 22vh #fff, 44vw 31vh #fff, 12vw 98vh #fff, 88vw 59vh #fff, 83vw 10vh #fff, 63vw 73vh #fff, 42vw 32vh #fff, 70vw 88vh #fff, 27vw 76vh #fff, 76vw 54vh #fff, 78vw 52vh #fff, 31vw 100vh #fff, 19vw 37vh #fff, 31vw 81vh #fff, 94vw 85vh #fff, 88vw 71vh #fff, 82vw 28vh #fff, 41vw 97vh #fff, 74vw 69vh #fff, 46vw 24vh #fff, 87vw 70vh #fff, 40vw 86vh #fff, 7vw 38vh #fff, 57vw 27vh #fff, 51vw 23vh #fff, 69vw 23vh #fff, 58vw 76vh #fff, 26vw 92vh #fff, 71vw 39vh #fff, 63vw 48vh #fff, 68vw 87vh #fff, 7vw 18vh #fff, 25vw 14vh #fff, 33vw 63vh #fff, 10vw 56vh #fff, 99vw 29vh #fff, 56vw 51vh #fff, 34vw 28vh #fff, 61vw 60vh #fff, 43vw 22vh #fff, 6vw 81vh #fff, 68vw 42vh #fff, 83vw 6vh #fff, 75vw 71vh #fff, 60vw 98vh #fff, 37vw 59vh #fff, 26vw 45vh #fff, 46vw 97vh #fff, 75vw 26vh #fff, 60vw 30vh #fff, 76vw 23vh #fff, 50vw 57vh #fff, 82vw 16vh #fff, 28vw 86vh #fff, 58vw 87vh #fff, 7vw 12vh #fff, 11vw 97vh #fff, 37vw 12vh #fff, 92vw 14vh #fff, 1vw 95vh #fff, 38vw 30vh #fff, 96vw 90vh #fff, 21vw 70vh #fff, 62vw 37vh #fff, 37vw 34vh #fff, 9vw 29vh #fff, 95vw 86vh #fff, 49vw 85vh #fff, 95vw 57vh #fff, 31vw 82vh #fff, 76vw 68vh #fff, 79vw 90vh #fff, 27vw 45vh #fff, 94vw 43vh #fff, 66vw 74vh #fff, 67vw 6vh #fff, 33vw 92vh #fff, 17vw 4vh #fff, 29vw 42vh #fff, 77vw 68vh #fff, 37vw 11vh #fff, 95vw 26vh #fff, 41vw 51vh #fff, 38vw 46vh #fff, 40vw 24vh #fff, 86vw 6vh #fff, 21vw 1vh #fff, 20vw 96vh #fff, 68vw 71vh #fff, 65vw 51vh #fff, 6vw 27vh #fff, 84vw 68vh #fff, 76vw 86vh #fff, 11vw 74vh #fff, 7vw 95vh #fff, 55vw 39vh #fff, 24vw 54vh #fff, 58vw 61vh #fff, 22vw 59vh #fff, 64vw 71vh #fff, 100vw 21vh #fff, 24vw 96vh #fff, 72vw 85vh #fff, 53vw 85vh #fff, 78vw 56vh #fff, 68vw 46vh #fff, 8vw 38vh #fff, 12vw 5vh #fff, 70vw 67vh #fff, 76vw 66vh #fff, 5vw 48vh #fff, 87vw 27vh #fff, 32vw 22vh #fff, 48vw 88vh #fff, 44vw 92vh #fff, 18vw 54vh #fff, 30vw 72vh #fff, 79vw 63vh #fff, 56vw 48vh #fff, 61vw 22vh #fff, 56vw 44vh #fff, 35vw 66vh #fff, 97vw 100vh #fff, 62vw 81vh #fff, 14vw 43vh #fff, 13vw 13vh #fff, 26vw 11vh #fff, 89vw 47vh #fff, 43vw 86vh #fff, 48vw 3vh #fff, 75vw 27vh #fff, 39vw 12vh #fff, 37vw 70vh #fff, 14vw 66vh #fff, 5vw 46vh #fff, 17vw 88vh #fff, 15vw 80vh #fff, 12vw 39vh #fff, 70vw 62vh #fff, 96vw 14vh #fff, 20vw 35vh #fff, 98vw 84vh #fff, 17vw 91vh #fff, 25vw 57vh #fff, 57vw 39vh #fff, 62vw 87vh #fff, 9vw 2vh #fff, 31vw 43vh #fff, 31vw 44vh #fff, 27vw 39vh #fff, 60vw 18vh #fff, 34vw 6vh #fff, 13vw 36vh #fff, 36vw 2vh #fff, 45vw 28vh #fff, 85vw 32vh #fff, 70vw 61vh #fff, 78vw 56vh #fff, 9vw 48vh #fff, 81vw 48vh #fff, 4vw 71vh #fff, 3vw 73vh #fff, 84vw 25vh #fff, 58vw 30vh #fff, 81vw 44vh #fff, 71vw 48vh #fff, 56vw 78vh #fff, 97vw 54vh #fff, 79vw 97vh #fff, 60vw 27vh #fff, 1vw 35vh #fff, 72vw 14vh #fff, 11vw 12vh #fff, 12vw 97vh #fff, 56vw 32vh #fff, 56vw 95vh #fff, 41vw 86vh #fff, 83vw 59vh #fff, 48vw 13vh #fff, 66vw 32vh #fff, 62vw 37vh #fff, 86vw 19vh #fff, 84vw 41vh #fff, 97vw 53vh #fff, 63vw 80vh #fff, 52vw 14vh #fff, 54vw 57vh #fff, 82vw 69vh #fff, 64vw 91vh #fff, 55vw 62vh #fff, 77vw 30vh #fff, 32vw 88vh #fff, 83vw 92vh #fff, 11vw 14vh #fff, 35vw 80vh #fff, 2vw 19vh #fff, 85vw 38vh #fff, 84vw 62vh #fff, 4vw 97vh #fff, 38vw 60vh #fff, 51vw 79vh #fff, 74vw 29vh #fff, 54vw 61vh #fff, 71vw 14vh #fff, 23vw 80vh #fff, 12vw 25vh #fff, 59vw 100vh #fff, 27vw 99vh #fff, 69vw 17vh #fff, 15vw 7vh #fff, 13vw 90vh #fff, 40vw 59vh #fff, 41vw 29vh #fff, 53vw 86vh #fff, 28vw 15vh #fff, 24vw 43vh #fff, 13vw 87vh #fff, 39vw 3vh #fff, 33vw 23vh #fff, 45vw 52vh #fff, 71vw 94vh #fff, 35vw 16vh #fff, 46vw 81vh #fff, 92vw 84vh #fff, 77vw 17vh #fff, 27vw 65vh #fff, 18vw 64vh #fff, 12vw 56vh #fff, 52vw 58vh #fff, 24vw 66vh #fff, 49vw 37vh #fff, 82vw 41vh #fff, 89vw 46vh #fff, 99vw 48vh #fff, 53vw 97vh #fff, 20vw 91vh #fff, 5vw 10vh #fff, 36vw 73vh #fff, 10vw 59vh #fff, 33vw 84vh #fff, 15vw 62vh #fff, 18vw 34vh #fff, 54vw 47vh #fff, 58vw 91vh #fff, 86vw 79vh #fff, 21vw 96vh #fff, 29vw 42vh #fff, 42vw 58vh #fff, 94vw 60vh #fff, 25vw 15vh #fff, 61vw 34vh #fff, 98vw 17vh #fff, 44vw 6vh #fff, 27vw 80vh #fff, 61vw 52vh #fff, 77vw 43vh #fff, 67vw 25vh #fff, 75vw 49vh #fff, 77vw 67vh #fff, 46vw 26vh #fff, 22vw 29vh #fff, 98vw 33vh #fff, 88vw 24vh #fff, 15vw 68vh #fff, 67vw 48vh #fff, 77vw 47vh #fff, 14vw 32vh #fff, 7vw 91vh #fff, 75vw 56vh #fff, 42vw 92vh #fff, 84vw 35vh #fff, 72vw 45vh #fff, 95vw 59vh #fff, 19vw 54vh #fff, 53vw 54vh #fff, 30vw 43vh #fff, 40vw 69vh #fff, 42vw 73vh #fff, 99vw 36vh #fff, 31vw 31vh #fff, 68vw 68vh #fff, 26vw 2vh #fff, 33vw 41vh #fff, 12vw 12vh #fff, 7vw 78vh #fff, 3vw 28vh #fff, 32vw 17vh #fff, 10vw 32vh #fff, 22vw 8vh #fff, 95vw 31vh #fff, 33vw 29vh #fff, 37vw 81vh #fff, 1vw 42vh #fff, 52vw 88vh #fff, 59vw 90vh #fff, 73vw 69vh #fff, 19vw 82vh #fff, 83vw 45vh #fff, 89vw 98vh #fff, 39vw 90vh #fff, 21vw 80vh #fff, 96vw 2vh #fff, 5vw 28vh #fff, 56vw 9vh #fff, 18vw 56vh #fff, 82vw 16vh #fff, 56vw 49vh #fff, 33vw 25vh #fff, 7vw 77vh #fff, 4vw 26vh #fff, 47vw 81vh #fff, 64vw 28vh #fff, 2vw 64vh #fff, 54vw 83vh #fff, 6vw 37vh #fff, 71vw 60vh #fff, 44vw 20vh #fff, 46vw 64vh #fff, 48vw 68vh #fff, 6vw 95vh #fff, 76vw 78vh #fff, 38vw 59vh #fff, 93vw 13vh #fff, 2vw 35vh #fff, 75vw 17vh #fff, 24vw 2vh #fff, 25vw 61vh #fff, 42vw 93vh #fff, 16vw 3vh #fff, 15vw 84vh #fff, 39vw 81vh #fff, 10vw 56vh #fff, 84vw 19vh #fff, 57vw 97vh #fff;
+  animation: moveUp 45s linear infinite;
+}
+.layer1::after {
+  content: "";
+  position: fixed;
+  left: 0;
+  top: 100vh;
+  width: 1px;
+  height: 1px;
+  border-radius: inherit;
+  box-shadow: inherit;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "poppins", sans-serif;
+}
+
+body {
+  background: #081b29;
+  color: #ededed;
+}
+
+/*
+=============== 
+Header
+===============
+*/
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  padding: 20px 10%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 100;
+  box-shadow: 0 5px 15px rgba(230, 217, 217, 0.1);
+}
+.header::before {
+  content: "";
+  top: 0;
+  left: 0;
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.1);
+  backdrop-filter: blur(50px);
+  z-index: -1;
+}
+.header::after {
+  content: "";
+  top: 0;
+  left: -100%;
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+  transition: 0.5s;
+}
+.header:hover::after {
+  left: 100%;
+}
+.header #check {
+  display: none;
+}
+.header .icons {
+  position: absolute;
+  display: none;
+  right: 5%;
+  font-size: 2.3rem;
+  background: linear-gradient(to top, #301c71, #6dd7d7, #e9ff7b);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  cursor: pointer;
+}
+.header .icons:hover {
+  background: linear-gradient(to top, #e9ff7b, #6dd7d7, #301c71);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+.header .icons .bx-x {
+  color: red;
+}
+.header .icons .bx-x:hover {
+  color: rgb(188, 0, 0);
+}
+.header .logo {
+  position: relative;
+  font-size: 25px;
+  background: linear-gradient(to top, #301c71, #6dd7d7, #e9ff7b);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  text-decoration: none;
+  font-weight: 600;
+}
+.header .logo::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 100%;
+  height: 100%;
+  background-color: #081b29;
+  animation: showRight 1s ease forwards;
+  animation-delay: 0.4s;
+}
+.header .navbar .active {
+  color: #00abf0;
+}
+.header .navbar li {
+  list-style: none;
+}
+.header .navbar li .show-classdemo {
+  width: 100%;
+  height: 100vh;
+  background-color: antiquewhite;
+  margin-top: 5rem;
+}
+.header .navbar li a {
+  font-size: 18px;
+  color: #ededed;
+  text-decoration: none;
+  font-weight: 500;
+  margin-left: 35px;
+  transition: 0.3s;
+}
+.header .navbar li a:hover {
+  color: #00abf0;
+}
+
+@media screen and (max-width: 576px) {
+  .header .icons {
+    display: inline-flex;
+  }
+  .header #check:checked ~ .icons #menu-icon {
+    display: none;
+  }
+  .header .icons #close-icon {
+    display: none;
+  }
+  .header #check:checked ~ .icons #close-icon {
+    display: block;
+  }
+  .header .navbar {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    height: 0;
+    background-color: rgba(0, 0, 0, 0.1);
+    backdrop-filter: blur(50px);
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    transition: 0.3s ease;
+  }
+  .header .navbar a {
+    display: block;
+    font-size: 1.1rem;
+    margin: 1.5rem 0;
+    text-align: center;
+    transform: translateY(-50px);
+    opacity: 0;
+    transition: 0.3s ease;
+  }
+  .header #check:checked ~ .navbar {
+    height: 17.7rem;
+  }
+  .header #check:checked ~ .navbar a {
+    transform: translateY(0);
+    opacity: 1;
+    transition-delay: calc(0.15s * var(--i));
+  }
+}
+@media screen and (max-width: 768px) {
+  .header {
+    padding: 1.3rem 5%;
+  }
+}
+@media screen and (max-width: 992px) {
+  .header {
+    padding: 1.3rem 5%;
+  }
+}
+/*
+=============== 
+Footer
+===============
+*/
+.footer {
+  background: #081b29;
+  padding-top: 2rem;
+  padding-bottom: 2rem;
+  box-shadow: 0px -5px 10px rgba(230, 217, 217, 0.1);
+}
+.footer .school {
+  text-align: left;
+}
+.footer p {
+  position: relative;
+  text-transform: capitalize;
+  font-size: 1rem;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "poppins", sans-serif;
+}
+
+body {
+  background: #081b29;
+  color: #ededed;
+}
+
+/*
+=============== 
+Header
+===============
+*/
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  padding: 20px 10%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 100;
+  box-shadow: 0 5px 15px rgba(230, 217, 217, 0.1);
+}
+.header::before {
+  content: "";
+  top: 0;
+  left: 0;
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.1);
+  backdrop-filter: blur(50px);
+  z-index: -1;
+}
+.header::after {
+  content: "";
+  top: 0;
+  left: -100%;
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+  transition: 0.5s;
+}
+.header:hover::after {
+  left: 100%;
+}
+.header #check {
+  display: none;
+}
+.header .icons {
+  position: absolute;
+  display: none;
+  right: 5%;
+  font-size: 2.3rem;
+  background: linear-gradient(to top, #301c71, #6dd7d7, #e9ff7b);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  cursor: pointer;
+}
+.header .icons:hover {
+  background: linear-gradient(to top, #e9ff7b, #6dd7d7, #301c71);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+.header .icons .bx-x {
+  color: red;
+}
+.header .icons .bx-x:hover {
+  color: rgb(188, 0, 0);
+}
+.header .logo {
+  position: relative;
+  font-size: 25px;
+  background: linear-gradient(to top, #301c71, #6dd7d7, #e9ff7b);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  text-decoration: none;
+  font-weight: 600;
+}
+.header .logo::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 100%;
+  height: 100%;
+  background-color: #081b29;
+  animation: showRight 1s ease forwards;
+  animation-delay: 0.4s;
+}
+.header .navbar .active {
+  color: #00abf0;
+}
+.header .navbar a {
+  font-size: 18px;
+  color: #ededed;
+  text-decoration: none;
+  font-weight: 500;
+  margin-left: 35px;
+  transition: 0.3s;
+}
+.header .navbar a:hover {
+  color: #00abf0;
+}
+
+@media screen and (max-width: 576px) {
+  .header .icons {
+    display: inline-flex;
+  }
+  .header #check:checked ~ .icons #menu-icon {
+    display: none;
+  }
+  .header .icons #close-icon {
+    display: none;
+  }
+  .header #check:checked ~ .icons #close-icon {
+    display: block;
+  }
+  .header .navbar {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    height: 0;
+    background-color: rgba(0, 0, 0, 0.1);
+    backdrop-filter: blur(50px);
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    transition: 0.3s ease;
+  }
+  .header .navbar a {
+    display: block;
+    font-size: 1.1rem;
+    margin: 1.5rem 0;
+    text-align: center;
+    transform: translateY(-50px);
+    opacity: 0;
+    transition: 0.3s ease;
+  }
+  .header #check:checked ~ .navbar {
+    height: 17.7rem;
+  }
+  .header #check:checked ~ .navbar a {
+    transform: translateY(0);
+    opacity: 1;
+    transition-delay: calc(0.15s * var(--i));
+  }
+}
+@media screen and (max-width: 768px) {
+  .header {
+    padding: 1.3rem 5%;
+  }
+}
+@media screen and (max-width: 992px) {
+  .header {
+    padding: 1.3rem 5%;
+  }
+}
+/*
+=============== 
+Home
+===============
+*/
+.home {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: 100vh;
+  background-size: cover;
+  background-position: center;
+  align-items: center;
+  padding: 0 10%;
+}
+.home-content {
+  max-width: 600px;
+}
+.home-content h1 {
+  position: relative;
+  font-size: 56px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.home-content h1::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 100%;
+  height: 100%;
+  background-color: #081b29;
+  animation: showRight 1s ease forwards;
+  animation-delay: 1s;
+  z-index: 2;
+}
+.home-content h3 {
+  position: relative;
+  font-size: 32px;
+  font-weight: 700;
+  color: #00abf0;
+}
+.home-content h3::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 100%;
+  height: 100%;
+  background-color: #081b29;
+  animation: showRight 1s ease forwards;
+  animation-delay: 1.3s;
+  z-index: 2;
+}
+.home-content p {
+  position: relative;
+  font-size: 16px;
+  margin: 20px 0 40px;
+}
+.home-content p::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 100%;
+  height: 100%;
+  background-color: #081b29;
+  animation: showRight 1s ease forwards;
+  animation-delay: 1.6s;
+  z-index: 2;
+}
+.home .btn-box {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  width: 345px;
+  height: 50px;
+}
+.home .btn-box::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 100%;
+  height: 100%;
+  background-color: #081b29;
+  animation: showRight 1s ease forwards;
+  animation-delay: 1.9s;
+  z-index: 2;
+}
+.home .btn-box a {
+  position: relative;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  width: 150px;
+  height: 100%;
+  background-color: #00abf0;
+  border: 2px solid #00abf0;
+  border-radius: 8px;
+  font-size: 19px;
+  color: #081b29;
+  text-decoration: none;
+  font-weight: 600;
+  letter-spacing: 1px;
+  z-index: 1;
+  overflow: hidden;
+  transition: 0.5s;
+}
+.home .btn-box a:hover {
+  color: #00abf0;
+}
+.home .btn-box a::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 100%;
+  background: #081b29;
+  z-index: -1;
+  transition: 0.5s;
+}
+.home .btn-box a:hover::before {
+  width: 100%;
+}
+.home-sci {
+  position: absolute;
+  bottom: 40px;
+  width: 170px;
+  display: flex;
+  justify-content: space-between;
+}
+.home-sci::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 100%;
+  height: 100%;
+  background-color: #081b29;
+  animation: showRight 1s ease forwards;
+  animation-delay: 2.5s;
+  z-index: 2;
+}
+.home-sci a {
+  position: relative;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  width: 40px;
+  height: 40px;
+  background: transparent;
+  border: 2px solid #00abf0;
+  border-radius: 50%;
+  font-size: 20px;
+  color: #00abf0;
+  text-decoration: none;
+  z-index: 1;
+  overflow: hidden;
+  transition: 0.5s;
+}
+.home-sci a:hover {
+  color: #081b29;
+}
+.home-sci a::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 100%;
+  background-color: #00abf0;
+  z-index: -1;
+  transition: 0.5s;
+}
+.home-sci a:hover::before {
+  width: 100%;
+}
+.home img {
+  display: none;
+}
+
+@keyframes showRight {
+  100% {
+    width: 0;
+  }
+}
+@media screen and (min-width: 768px) {
+  .home {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    height: 110vh;
+    background-size: cover;
+    background-position: center;
+    align-items: center;
+    padding: 0 10%;
+    gap: 1rem;
+  }
+  .home img {
+    display: flex;
+    justify-content: end;
+    left: 5rem;
+    margin-top: 7rem;
+    max-width: 35rem;
+    max-height: 37rem;
+    object-fit: cover;
+    border-radius: var(--radius);
+    position: relative;
+    --color: #8A9B0F; /* the border color */
+    --border: 10px; /* the border thickness*/
+    --offset: 20px; /* control the offset*/
+    --gap: 5px; /* the gap on hover */
+    --_c: var(--color) var(--border), #0000 0 calc(100% - var(--border)),var(--color) 0;
+    --_o: calc(3*var(--offset));
+    padding: calc(var(--gap) + var(--border)) calc(var(--gap) + var(--border) + var(--offset)) calc(var(--gap) + var(--border) + var(--offset)) calc(var(--gap) + var(--border));
+    background: linear-gradient(var(--_c)) var(--_o) var(--_o), linear-gradient(90deg, var(--_c)) var(--_o) var(--_o);
+    background-size: calc(100% - var(--_o)) calc(100% - var(--_o));
+    background-repeat: no-repeat;
+    filter: grayscale(0.4);
+    transition: 0.5s;
+    cursor: pointer;
+  }
+  .home img:hover {
+    background-position: 0px 0px;
+    background-size: calc(100% - var(--offset)) calc(100% - var(--offset));
+    filter: grayscale(0);
+  }
+}
+@media screen and (min-width: 992px) {
+  .home .homeimgHover {
+    position: absolute;
+    top: 0;
+    right: 10rem;
+    width: 470px;
+    height: 100%;
+    background-color: transparent;
+    transition: 3s;
+  }
+  .home .homeimgHover:hover {
+    background-color: #081b29;
+    opacity: 0.8;
+  }
+  .home .homeimgHover::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 8rem;
+    width: 100%;
+    height: 100%;
+    background-color: #081b29;
+    animation: showRight 1s ease forwards;
+    animation-delay: 3s;
+    z-index: 2;
+  }
+}
+/*
+=============== 
+Footer
+===============
+*/
+.footer {
+  background: #081b29;
+  padding-top: 2rem;
+  padding-bottom: 2rem;
+  box-shadow: 0px -5px 10px rgba(230, 217, 217, 0.1);
+}
+.footer .school {
+  text-align: left;
+}
+.footer p {
+  position: relative;
+  text-transform: capitalize;
+  font-size: 1rem;
+}
+
+/*
+=============== 
+Star
+===============
+*/
+@keyframes moveUp {
+  100% {
+    transform: translateY(-100vh);
+  }
+}
+.layer1 {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  border-radius: 50%;
+  top: 0;
+  left: 0;
+  box-shadow: 99vw 23vh #fff, 14vw 66vh #fff, 58vw 43vh #fff, 77vw 24vh #fff, 85vw 37vh #fff, 17vw 24vh #fff, 85vw 68vh #fff, 63vw 97vh #fff, 48vw 24vh #fff, 81vw 98vh #fff, 29vw 76vh #fff, 10vw 28vh #fff, 67vw 19vh #fff, 23vw 42vh #fff, 28vw 34vh #fff, 99vw 3vh #fff, 2vw 22vh #fff, 84vw 6vh #fff, 97vw 73vh #fff, 99vw 100vh #fff, 13vw 18vh #fff, 77vw 100vh #fff, 75vw 84vh #fff, 30vw 79vh #fff, 42vw 15vh #fff, 68vw 46vh #fff, 5vw 43vh #fff, 25vw 52vh #fff, 58vw 55vh #fff, 56vw 81vh #fff, 35vw 27vh #fff, 88vw 60vh #fff, 99vw 8vh #fff, 22vw 67vh #fff, 34vw 18vh #fff, 18vw 82vh #fff, 91vw 5vh #fff, 96vw 40vh #fff, 91vw 3vh #fff, 37vw 82vh #fff, 79vw 65vh #fff, 47vw 62vh #fff, 97vw 17vh #fff, 49vw 91vh #fff, 80vw 46vh #fff, 71vw 46vh #fff, 94vw 65vh #fff, 60vw 92vh #fff, 24vw 43vh #fff, 53vw 70vh #fff, 57vw 89vh #fff, 85vw 86vh #fff, 85vw 33vh #fff, 1vw 85vh #fff, 96vw 33vh #fff, 51vw 79vh #fff, 86vw 49vh #fff, 76vw 50vh #fff, 86vw 52vh #fff, 92vw 52vh #fff, 93vw 39vh #fff, 10vw 51vh #fff, 61vw 69vh #fff, 16vw 93vh #fff, 49vw 41vh #fff, 41vw 53vh #fff, 20vw 15vh #fff, 18vw 57vh #fff, 9vw 95vh #fff, 19vw 16vh #fff, 73vw 42vh #fff, 56vw 83vh #fff, 40vw 21vh #fff, 75vw 44vh #fff, 40vw 18vh #fff, 70vw 48vh #fff, 60vw 86vh #fff, 42vw 98vh #fff, 49vw 99vh #fff, 47vw 67vh #fff, 88vw 84vh #fff, 9vw 18vh #fff, 29vw 30vh #fff, 28vw 1vh #fff, 23vw 29vh #fff, 24vw 70vh #fff, 53vw 21vh #fff, 58vw 43vh #fff, 63vw 68vh #fff, 28vw 19vh #fff, 29vw 93vh #fff, 87vw 92vh #fff, 61vw 60vh #fff, 8vw 47vh #fff, 29vw 92vh #fff, 67vw 66vh #fff, 59vw 95vh #fff, 95vw 46vh #fff, 100vw 18vh #fff, 95vw 54vh #fff, 73vw 74vh #fff, 5vw 84vh #fff, 5vw 62vh #fff, 99vw 61vh #fff, 41vw 3vh #fff, 1vw 36vh #fff, 4vw 25vh #fff, 35vw 5vh #fff, 4vw 24vh #fff, 86vw 28vh #fff, 7vw 80vh #fff, 98vw 8vh #fff, 25vw 46vh #fff, 53vw 13vh #fff, 81vw 68vh #fff, 81vw 90vh #fff, 74vw 46vh #fff, 26vw 62vh #fff, 66vw 98vh #fff, 9vw 79vh #fff, 52vw 66vh #fff, 88vw 91vh #fff, 53vw 40vh #fff, 94vw 49vh #fff, 24vw 11vh #fff, 52vw 39vh #fff, 74vw 72vh #fff, 20vw 88vh #fff, 67vw 66vh #fff, 87vw 93vh #fff, 66vw 31vh #fff, 74vw 5vh #fff, 39vw 71vh #fff, 53vw 92vh #fff, 42vw 20vh #fff, 45vw 75vh #fff, 15vw 97vh #fff, 92vw 45vh #fff, 84vw 91vh #fff, 55vw 88vh #fff, 42vw 88vh #fff, 65vw 45vh #fff, 4vw 88vh #fff, 99vw 36vh #fff, 15vw 52vh #fff, 57vw 31vh #fff, 24vw 13vh #fff, 3vw 37vh #fff, 10vw 77vh #fff, 36vw 37vh #fff, 7vw 38vh #fff, 73vw 38vh #fff, 18vw 9vh #fff, 73vw 83vh #fff, 12vw 7vh #fff, 24vw 38vh #fff, 35vw 31vh #fff, 84vw 44vh #fff, 73vw 6vh #fff, 22vw 11vh #fff, 70vw 43vh #fff, 74vw 6vh #fff, 13vw 94vh #fff, 27vw 92vh #fff, 92vw 16vh #fff, 1vw 30vh #fff, 35vw 6vh #fff, 97vw 48vh #fff, 100vw 63vh #fff, 28vw 76vh #fff, 85vw 25vh #fff, 32vw 81vh #fff, 61vw 4vh #fff, 36vw 53vh #fff, 72vw 94vh #fff, 43vw 100vh #fff, 78vw 45vh #fff, 89vw 2vh #fff, 49vw 52vh #fff, 93vw 7vh #fff, 66vw 60vh #fff, 47vw 91vh #fff, 65vw 39vh #fff, 26vw 31vh #fff, 60vw 58vh #fff, 61vw 17vh #fff, 76vw 2vh #fff, 33vw 67vh #fff, 21vw 69vh #fff, 35vw 71vh #fff, 61vw 6vh #fff, 2vw 69vh #fff, 97vw 31vh #fff, 18vw 61vh #fff, 6vw 4vh #fff, 40vw 17vh #fff, 87vw 54vh #fff, 35vw 73vh #fff, 37vw 74vh #fff, 60vw 3vh #fff, 90vw 49vh #fff, 38vw 28vh #fff, 62vw 87vh #fff, 43vw 60vh #fff, 57vw 90vh #fff, 91vw 86vh #fff, 4vw 93vh #fff, 44vw 27vh #fff, 85vw 65vh #fff, 25vw 35vh #fff, 39vw 80vh #fff, 15vw 75vh #fff, 35vw 39vh #fff, 41vw 96vh #fff, 94vw 56vh #fff, 53vw 43vh #fff, 54vw 54vh #fff, 29vw 53vh #fff, 37vw 4vh #fff, 64vw 31vh #fff, 44vw 23vh #fff, 72vw 63vh #fff, 83vw 36vh #fff, 38vw 8vh #fff, 94vw 20vh #fff, 51vw 62vh #fff, 43vw 55vh #fff, 39vw 5vh #fff, 38vw 9vh #fff, 39vw 31vh #fff, 60vw 51vh #fff, 12vw 30vh #fff, 6vw 3vh #fff, 16vw 27vh #fff, 2vw 30vh #fff, 68vw 67vh #fff, 97vw 38vh #fff, 76vw 71vh #fff, 92vw 30vh #fff, 81vw 74vh #fff, 1vw 23vh #fff, 16vw 61vh #fff, 36vw 57vh #fff, 48vw 60vh #fff, 20vw 68vh #fff, 99vw 22vh #fff, 78vw 25vh #fff, 86vw 15vh #fff, 73vw 75vh #fff, 40vw 44vh #fff, 64vw 97vh #fff, 45vw 78vh #fff, 30vw 45vh #fff, 92vw 2vh #fff, 12vw 76vh #fff, 67vw 10vh #fff, 76vw 23vh #fff, 76vw 92vh #fff, 57vw 93vh #fff, 27vw 5vh #fff, 23vw 49vh #fff, 14vw 7vh #fff, 60vw 62vh #fff, 84vw 97vh #fff, 72vw 85vh #fff, 87vw 24vh #fff, 16vw 91vh #fff, 98vw 32vh #fff, 38vw 31vh #fff, 30vw 3vh #fff, 31vw 97vh #fff, 99vw 72vh #fff, 35vw 68vh #fff, 45vw 4vh #fff, 76vw 4vh #fff, 83vw 57vh #fff, 53vw 43vh #fff, 33vw 81vh #fff, 24vw 86vh #fff, 94vw 33vh #fff, 99vw 82vh #fff, 16vw 48vh #fff, 67vw 11vh #fff, 14vw 61vh #fff, 17vw 34vh #fff, 7vw 20vh #fff, 8vw 35vh #fff, 79vw 19vh #fff, 58vw 77vh #fff, 18vw 91vh #fff, 96vw 42vh #fff, 76vw 49vh #fff, 94vw 40vh #fff, 34vw 26vh #fff, 95vw 66vh #fff, 26vw 95vh #fff, 68vw 91vh #fff, 49vw 63vh #fff, 25vw 6vh #fff, 44vw 6vh #fff, 87vw 64vh #fff, 10vw 64vh #fff, 73vw 82vh #fff, 50vw 74vh #fff, 28vw 73vh #fff, 100vw 67vh #fff, 16vw 32vh #fff, 69vw 87vh #fff, 80vw 94vh #fff, 15vw 41vh #fff, 13vw 64vh #fff, 38vw 15vh #fff, 37vw 47vh #fff, 34vw 22vh #fff, 99vw 86vh #fff, 87vw 66vh #fff, 48vw 27vh #fff, 59vw 70vh #fff, 61vw 22vh #fff, 95vw 17vh #fff, 41vw 68vh #fff, 4vw 96vh #fff, 55vw 51vh #fff, 26vw 63vh #fff, 98vw 46vh #fff, 86vw 15vh #fff, 76vw 62vh #fff, 88vw 33vh #fff, 13vw 92vh #fff, 23vw 30vh #fff, 14vw 19vh #fff, 67vw 21vh #fff, 55vw 46vh #fff, 29vw 90vh #fff, 77vw 80vh #fff, 75vw 30vh #fff, 50vw 32vh #fff, 19vw 48vh #fff, 70vw 92vh #fff, 38vw 24vh #fff, 66vw 93vh #fff, 62vw 32vh #fff, 81vw 30vh #fff, 86vw 62vh #fff, 60vw 95vh #fff, 21vw 32vh #fff, 94vw 81vh #fff, 30vw 90vh #fff, 26vw 98vh #fff, 37vw 69vh #fff, 3vw 72vh #fff, 72vw 24vh #fff, 85vw 75vh #fff, 23vw 81vh #fff, 53vw 54vh #fff, 51vw 13vh #fff, 23vw 16vh #fff, 82vw 56vh #fff, 56vw 37vh #fff, 64vw 59vh #fff, 73vw 90vh #fff, 14vw 63vh #fff, 58vw 14vh #fff, 15vw 96vh #fff, 10vw 79vh #fff, 68vw 24vh #fff, 80vw 61vh #fff, 98vw 77vh #fff, 99vw 61vh #fff, 23vw 61vh #fff, 41vw 49vh #fff, 14vw 18vh #fff, 60vw 43vh #fff, 94vw 45vh #fff, 81vw 79vh #fff, 84vw 33vh #fff, 73vw 71vh #fff, 9vw 49vh #fff, 58vw 43vh #fff, 50vw 99vh #fff, 20vw 65vh #fff, 29vw 18vh #fff, 92vw 2vh #fff, 8vw 88vh #fff, 95vw 78vh #fff, 2vw 20vh #fff, 53vw 59vh #fff, 29vw 30vh #fff, 73vw 12vh #fff, 58vw 97vh #fff, 10vw 28vh #fff, 47vw 32vh #fff, 74vw 85vh #fff, 98vw 99vh #fff, 100vw 61vh #fff, 23vw 97vh #fff, 95vw 94vh #fff, 34vw 72vh #fff, 16vw 17vh #fff, 57vw 73vh #fff, 12vw 39vh #fff, 50vw 74vh #fff, 71vw 18vh #fff, 74vw 4vh #fff, 1vw 12vh #fff, 74vw 69vh #fff, 46vw 16vh #fff, 2vw 32vh #fff, 18vw 23vh #fff, 35vw 29vh #fff, 12vw 14vh #fff, 80vw 50vh #fff, 29vw 75vh #fff, 53vw 93vh #fff, 41vw 49vh #fff, 14vw 33vh #fff, 36vw 22vh #fff, 35vw 24vh #fff, 26vw 42vh #fff, 45vw 64vh #fff, 45vw 10vh #fff, 94vw 76vh #fff, 99vw 23vh #fff, 78vw 74vh #fff, 39vw 98vh #fff, 38vw 36vh #fff, 92vw 79vh #fff, 36vw 32vh #fff, 29vw 37vh #fff, 55vw 13vh #fff, 51vw 33vh #fff, 56vw 6vh #fff, 23vw 64vh #fff, 41vw 86vh #fff, 26vw 93vh #fff, 16vw 22vh #fff, 5vw 17vh #fff, 83vw 77vh #fff, 52vw 27vh #fff, 40vw 28vh #fff, 25vw 9vh #fff, 68vw 6vh #fff, 5vw 89vh #fff, 89vw 77vh #fff, 98vw 14vh #fff, 45vw 62vh #fff, 33vw 89vh #fff, 85vw 19vh #fff, 55vw 90vh #fff, 88vw 34vh #fff, 66vw 44vh #fff, 11vw 26vh #fff, 21vw 46vh #fff, 20vw 18vh #fff, 32vw 60vh #fff, 19vw 33vh #fff, 71vw 69vh #fff, 6vw 43vh #fff, 43vw 37vh #fff, 85vw 15vh #fff, 55vw 68vh #fff, 14vw 36vh #fff, 99vw 68vh #fff, 96vw 69vh #fff, 29vw 73vh #fff, 97vw 74vh #fff, 98vw 60vh #fff, 63vw 44vh #fff, 63vw 31vh #fff, 51vw 82vh #fff, 9vw 6vh #fff, 78vw 73vh #fff, 75vw 12vh #fff, 16vw 69vh #fff, 7vw 73vh #fff, 100vw 93vh #fff, 80vw 98vh #fff, 64vw 81vh #fff, 23vw 1vh #fff, 73vw 40vh #fff, 11vw 59vh #fff, 29vw 21vh #fff, 43vw 13vh #fff, 20vw 10vh #fff, 36vw 63vh #fff, 31vw 10vh #fff, 8vw 56vh #fff, 42vw 100vh #fff, 61vw 5vh #fff, 91vw 32vh #fff, 100vw 25vh #fff, 43vw 35vh #fff, 77vw 100vh #fff, 76vw 76vh #fff, 34vw 62vh #fff, 13vw 97vh #fff, 59vw 21vh #fff, 45vw 97vh #fff, 63vw 90vh #fff, 58vw 72vh #fff, 15vw 63vh #fff, 1vw 14vh #fff, 55vw 89vh #fff, 6vw 35vh #fff, 66vw 48vh #fff, 24vw 72vh #fff, 59vw 86vh #fff, 88vw 14vh #fff, 78vw 66vh #fff, 15vw 100vh #fff, 61vw 28vh #fff, 36vw 52vh #fff, 62vw 10vh #fff, 77vw 62vh #fff, 58vw 91vh #fff, 10vw 18vh #fff, 54vw 42vh #fff, 44vw 99vh #fff, 90vw 95vh #fff, 10vw 46vh #fff, 34vw 24vh #fff, 16vw 13vh #fff, 92vw 2vh #fff, 82vw 72vh #fff, 35vw 16vh #fff, 21vw 18vh #fff, 42vw 62vh #fff, 51vw 24vh #fff, 23vw 86vh #fff, 99vw 1vh #fff, 66vw 35vh #fff, 36vw 92vh #fff, 64vw 39vh #fff, 91vw 30vh #fff, 60vw 4vh #fff, 1vw 14vh #fff, 88vw 9vh #fff, 28vw 32vh #fff, 75vw 15vh #fff, 9vw 1vh #fff, 19vw 42vh #fff, 79vw 45vh #fff, 30vw 63vh #fff, 68vw 94vh #fff, 37vw 32vh #fff, 56vw 12vh #fff, 93vw 65vh #fff, 85vw 22vh #fff, 98vw 6vh #fff, 31vw 89vh #fff, 90vw 4vh #fff, 14vw 77vh #fff, 7vw 29vh #fff, 68vw 75vh #fff, 21vw 25vh #fff, 67vw 44vh #fff, 10vw 61vh #fff, 25vw 26vh #fff, 18vw 60vh #fff, 73vw 30vh #fff, 21vw 56vh #fff, 45vw 16vh #fff, 55vw 35vh #fff, 20vw 15vh #fff, 70vw 49vh #fff, 70vw 43vh #fff, 33vw 25vh #fff, 65vw 40vh #fff, 37vw 21vh #fff, 87vw 89vh #fff, 8vw 10vh #fff, 50vw 57vh #fff, 90vw 51vh #fff, 41vw 88vh #fff, 96vw 26vh #fff, 95vw 20vh #fff, 28vw 29vh #fff, 44vw 75vh #fff, 63vw 6vh #fff, 73vw 43vh #fff, 90vw 97vh #fff, 40vw 89vh #fff, 9vw 38vh #fff, 53vw 98vh #fff, 77vw 74vh #fff, 73vw 26vh #fff, 29vw 85vh #fff, 100vw 43vh #fff, 43vw 49vh #fff, 82vw 71vh #fff, 97vw 4vh #fff, 66vw 13vh #fff, 92vw 100vh #fff, 61vw 2vh #fff, 100vw 30vh #fff, 42vw 45vh #fff, 58vw 88vh #fff, 30vw 20vh #fff, 53vw 16vh #fff, 36vw 20vh #fff, 68vw 36vh #fff, 70vw 93vh #fff, 57vw 25vh #fff, 99vw 7vh #fff, 15vw 91vh #fff, 11vw 8vh #fff, 64vw 36vh #fff, 27vw 39vh #fff, 9vw 47vh #fff, 12vw 17vh #fff, 57vw 61vh #fff, 92vw 90vh #fff, 44vw 20vh #fff, 1vw 36vh #fff, 6vw 6vh #fff, 13vw 83vh #fff, 89vw 39vh #fff, 71vw 68vh #fff, 61vw 64vh #fff, 15vw 44vh #fff, 55vw 98vh #fff, 12vw 17vh #fff, 97vw 79vh #fff, 61vw 92vh #fff, 74vw 93vh #fff, 82vw 4vh #fff, 25vw 11vh #fff, 90vw 9vh #fff, 61vw 1vh #fff, 83vw 69vh #fff, 56vw 12vh #fff, 39vw 90vh #fff, 51vw 69vh #fff, 20vw 11vh #fff, 16vw 4vh #fff, 70vw 95vh #fff, 99vw 94vh #fff, 68vw 99vh #fff, 77vw 77vh #fff, 76vw 51vh #fff, 98vw 55vh #fff, 3vw 33vh #fff, 86vw 69vh #fff, 88vw 48vh #fff, 47vw 32vh #fff, 89vw 91vh #fff, 36vw 44vh #fff, 58vw 44vh #fff, 46vw 4vh #fff, 55vw 5vh #fff, 44vw 9vh #fff, 64vw 35vh #fff, 19vw 6vh #fff, 4vw 3vh #fff, 46vw 55vh #fff, 21vw 42vh #fff, 97vw 21vh #fff, 37vw 40vh #fff, 69vw 7vh #fff, 41vw 13vh #fff, 79vw 84vh #fff, 85vw 24vh #fff, 89vw 62vh #fff, 35vw 86vh #fff, 75vw 44vh #fff, 20vw 71vh #fff, 66vw 93vh #fff, 60vw 35vh #fff, 53vw 10vh #fff, 46vw 11vh #fff, 71vw 16vh #fff, 14vw 11vh #fff, 64vw 40vh #fff, 21vw 45vh #fff, 51vw 39vh #fff, 63vw 34vh #fff, 69vw 55vh #fff, 5vw 77vh #fff, 1vw 69vh #fff, 37vw 81vh #fff, 66vw 40vh #fff, 99vw 84vh #fff, 34vw 16vh #fff, 22vw 9vh #fff, 17vw 34vh #fff, 11vw 89vh #fff, 57vw 47vh #fff, 20vw 48vh #fff, 53vw 48vh #fff, 83vw 32vh #fff, 11vw 83vh #fff, 42vw 67vh #fff, 80vw 66vh #fff, 35vw 84vh #fff, 15vw 9vh #fff, 93vw 87vh #fff, 94vw 36vh #fff, 16vw 100vh #fff, 12vw 94vh #fff, 5vw 23vh #fff, 15vw 58vh #fff, 12vw 43vh #fff, 35vw 39vh #fff, 18vw 95vh #fff, 58vw 6vh #fff, 32vw 94vh #fff, 54vw 23vh #fff, 40vw 3vh #fff, 46vw 38vh #fff, 15vw 26vh #fff, 31vw 19vh #fff, 94vw 87vh #fff, 94vw 9vh #fff, 77vw 83vh #fff, 16vw 71vh #fff, 82vw 16vh #fff, 96vw 63vh #fff, 51vw 97vh #fff, 57vw 88vh #fff, 41vw 18vh #fff, 25vw 76vh #fff, 23vw 96vh #fff, 80vw 47vh #fff, 17vw 10vh #fff, 74vw 21vh #fff, 12vw 55vh #fff, 16vw 78vh #fff, 57vw 45vh #fff, 56vw 16vh #fff, 94vw 10vh #fff, 64vw 64vh #fff, 78vw 15vh #fff, 90vw 6vh #fff, 53vw 80vh #fff, 79vw 63vh #fff, 81vw 90vh #fff, 65vw 34vh #fff, 4vw 91vh #fff, 45vw 64vh #fff, 78vw 24vh #fff, 75vw 26vh #fff, 87vw 14vh #fff, 48vw 71vh #fff, 77vw 54vh #fff, 23vw 41vh #fff, 80vw 51vh #fff, 13vw 13vh #fff, 5vw 3vh #fff, 88vw 4vh #fff, 88vw 98vh #fff, 45vw 96vh #fff, 45vw 31vh #fff, 74vw 90vh #fff, 1vw 14vh #fff, 98vw 43vh #fff, 80vw 68vh #fff, 26vw 34vh #fff, 92vw 81vh #fff, 17vw 77vh #fff, 57vw 53vh #fff, 24vw 51vh #fff, 54vw 63vh #fff, 91vw 86vh #fff, 70vw 81vh #fff, 89vw 26vh #fff, 10vw 39vh #fff, 80vw 99vh #fff, 59vw 73vh #fff, 29vw 71vh #fff, 52vw 29vh #fff, 34vw 36vh #fff, 9vw 5vh #fff, 80vw 6vh #fff, 90vw 68vh #fff, 48vw 32vh #fff, 39vw 71vh #fff, 52vw 79vh #fff, 97vw 91vh #fff, 40vw 18vh #fff, 72vw 49vh #fff, 1vw 64vh #fff, 38vw 82vh #fff, 66vw 55vh #fff, 91vw 55vh #fff, 40vw 21vh #fff, 52vw 26vh #fff, 24vw 100vh #fff, 60vw 62vh #fff, 66vw 93vh #fff, 22vw 45vh #fff, 23vw 74vh #fff, 25vw 5vh #fff, 9vw 92vh #fff, 17vw 37vh #fff, 32vw 60vh #fff, 39vw 81vh #fff, 52vw 33vh #fff, 38vw 29vh #fff, 58vw 27vh #fff, 40vw 66vh #fff, 52vw 89vh #fff, 28vw 50vh #fff, 7vw 95vh #fff, 87vw 6vh #fff, 1vw 45vh #fff, 94vw 61vh #fff, 49vw 76vh #fff, 33vw 87vh #fff, 43vw 67vh #fff, 47vw 45vh #fff, 24vw 60vh #fff, 2vw 30vh #fff, 78vw 47vh #fff, 69vw 92vh #fff, 17vw 60vh #fff, 5vw 3vh #fff, 11vw 71vh #fff, 38vw 13vh #fff, 90vw 34vh #fff, 2vw 9vh #fff, 49vw 47vh #fff, 9vw 40vh #fff, 44vw 100vh #fff, 57vw 97vh #fff, 95vw 69vh #fff, 73vw 72vh #fff, 59vw 45vh #fff, 88vw 25vh #fff, 96vw 95vh #fff, 26vw 73vh #fff, 94vw 90vh #fff, 85vw 81vh #fff, 31vw 52vh #fff, 82vw 5vh #fff, 2vw 94vh #fff, 21vw 9vh #fff, 78vw 48vh #fff, 49vw 98vh #fff, 94vw 17vh #fff, 96vw 58vh #fff, 19vw 60vh #fff, 16vw 78vh #fff, 74vw 2vh #fff, 68vw 29vh #fff, 23vw 86vh #fff, 95vw 25vh #fff, 41vw 30vh #fff, 73vw 23vh #fff, 38vw 20vh #fff, 44vw 62vh #fff, 38vw 6vh #fff, 15vw 53vh #fff, 3vw 30vh #fff, 72vw 46vh #fff, 77vw 55vh #fff, 52vw 4vh #fff, 12vw 84vh #fff, 84vw 4vh #fff, 38vw 85vh #fff, 65vw 98vh #fff, 43vw 78vh #fff, 96vw 28vh #fff, 14vw 82vh #fff, 86vw 21vh #fff, 61vw 45vh #fff, 57vw 93vh #fff, 48vw 97vh #fff, 44vw 9vh #fff, 57vw 90vh #fff, 73vw 25vh #fff, 44vw 35vh #fff, 79vw 49vh #fff, 73vw 96vh #fff, 55vw 100vh #fff, 98vw 80vh #fff, 35vw 69vh #fff, 29vw 22vh #fff, 14vw 77vh #fff, 49vw 31vh #fff, 14vw 83vh #fff, 10vw 77vh #fff, 55vw 99vh #fff, 57vw 30vh #fff, 31vw 99vh #fff, 21vw 32vh #fff, 93vw 32vh #fff, 13vw 39vh #fff, 71vw 89vh #fff, 44vw 26vh #fff, 66vw 68vh #fff, 84vw 89vh #fff, 65vw 15vh #fff, 37vw 23vh #fff, 48vw 80vh #fff, 20vw 37vh #fff, 84vw 50vh #fff, 96vw 11vh #fff, 80vw 54vh #fff, 67vw 88vh #fff, 33vw 1vh #fff, 91vw 59vh #fff, 46vw 70vh #fff, 70vw 50vh #fff, 90vw 80vh #fff, 49vw 42vh #fff, 19vw 24vh #fff, 57vw 83vh #fff, 39vw 4vh #fff, 54vw 21vh #fff, 25vw 78vh #fff, 91vw 89vh #fff, 10vw 57vh #fff, 28vw 79vh #fff, 63vw 49vh #fff, 19vw 40vh #fff, 91vw 10vh #fff, 66vw 39vh #fff, 94vw 79vh #fff, 55vw 27vh #fff, 62vw 76vh #fff, 5vw 28vh #fff, 40vw 6vh #fff, 42vw 1vh #fff, 73vw 10vh #fff, 96vw 86vh #fff, 32vw 8vh #fff, 51vw 36vh #fff, 10vw 89vh #fff, 20vw 92vh #fff, 18vw 59vh #fff, 45vw 13vh #fff, 96vw 35vh #fff, 57vw 74vh #fff, 62vw 97vh #fff, 80vw 35vh #fff, 58vw 4vh #fff, 55vw 24vh #fff, 31vw 58vh #fff, 29vw 60vh #fff, 46vw 63vh #fff, 76vw 64vh #fff, 54vw 60vh #fff, 79vw 60vh #fff, 59vw 49vh #fff, 23vw 97vh #fff, 34vw 59vh #fff, 80vw 22vh #fff, 1vw 29vh #fff, 8vw 82vh #fff, 100vw 100vh #fff, 81vw 31vh #fff, 31vw 52vh #fff, 4vw 11vh #fff, 86vw 11vh #fff, 50vw 67vh #fff, 78vw 88vh #fff, 1vw 100vh #fff, 96vw 56vh #fff, 88vw 67vh #fff, 19vw 27vh #fff, 68vw 4vh #fff, 39vw 66vh #fff, 95vw 73vh #fff, 76vw 99vh #fff, 32vw 99vh #fff, 98vw 74vh #fff, 49vw 33vh #fff, 84vw 67vh #fff, 31vw 3vh #fff, 11vw 8vh #fff, 95vw 5vh #fff, 3vw 93vh #fff, 84vw 79vh #fff, 44vw 56vh #fff, 15vw 39vh #fff, 92vw 95vh #fff, 93vw 69vh #fff, 66vw 20vh #fff, 21vw 41vh #fff, 27vw 32vh #fff, 44vw 98vh #fff, 34vw 46vh #fff, 78vw 96vh #fff, 84vw 25vh #fff, 85vw 84vh #fff, 91vw 64vh #fff, 11vw 69vh #fff, 70vw 55vh #fff, 21vw 95vh #fff, 20vw 72vh #fff, 75vw 97vh #fff, 4vw 48vh #fff, 91vw 33vh #fff, 15vw 98vh #fff, 77vw 15vh #fff, 91vw 38vh #fff, 73vw 86vh #fff, 50vw 37vh #fff, 38vw 52vh #fff, 9vw 58vh #fff;
+  animation: moveUp 45s linear infinite;
+}
+.layer1::after {
+  content: "";
+  position: fixed;
+  left: 0;
+  top: 100vh;
+  width: 1px;
+  height: 1px;
+  border-radius: inherit;
+  box-shadow: inherit;
+}
+
+/*# sourceMappingURL=style_19.css.map */
