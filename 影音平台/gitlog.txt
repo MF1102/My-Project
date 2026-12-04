@@ -1,0 +1,51 @@
+8b65c79	Lyx1814	Thu Apr 18 15:16:29 2024 +0800	add text
+3d93176	Lyx1814	Thu Apr 18 15:11:06 2024 +0800	add text
+5c22411	Lyx1814	Wed Apr 10 22:39:03 2024 +0800	add test
+fd77fe2	Lyx1814	Fri Mar 29 00:01:46 2024 +0800	end of week
+381c89f	Lyx1814	Thu Mar 28 23:52:15 2024 +0800	W06-P6: git logs
+5518ed6	Lyx1814	Thu Mar 28 23:47:46 2024 +0800	W06-P5: implement close modals
+7c88176	Lyx1814~	Thu Mar 28 22:31:09 2024 +0800	a
+94f7d6c	Lyx1814~	Thu Mar 28 21:37:35 2024 +0800	add close modals
+40073b0	Lyx1814~	Thu Mar 28 21:26:53 2024 +0800	W06-P4: implement open modals
+b2a7bf3	Lyx1814~	Thu Mar 28 20:55:51 2024 +0800	W06-P3: implement filter buttons
+c51ff98	Lyx1814~	Thu Mar 28 20:16:38 2024 +0800	W06-P2: Display Menu buttons from categories array
+6b8371a	Lyx1814~	Thu Mar 28 19:52:12 2024 +0800	W06-P1: Create categories dynamically from data_xx.js
+7651f54	Lyx1814	Thu Mar 21 21:19:33 2024 +0800	end
+b178b86	Lyx1814	Thu Mar 21 21:15:20 2024 +0800	W05-P5: git logs
+308dccb	Lyx1814	Thu Mar 21 21:11:42 2024 +0800	W05-P4: Display Menu buttons from categories array (do it by yourself)
+a51d512	Lyx1814	Thu Mar 21 20:45:23 2024 +0800	W05-P3: Display Menu Items from menu json array on both local and Vercel
+64a8943	Lyx1814	Thu Mar 21 20:39:51 2024 +0800	add vercel
+62da175	Lyx1814	Thu Mar 21 20:10:38 2024 +0800	W05-P2: Show W05-P1 in Vercel, add github and globe icons for Github and Vercel
+22140ea	Lyx1814	Thu Mar 21 19:59:23 2024 +0800	add link
+dc26890	Lyx1814	Thu Mar 21 19:56:53 2024 +0800	ad
+d454682	Lyx1814	Thu Mar 21 19:35:23 2024 +0800	add
+8ea5f98	Lyx1814	Thu Mar 21 19:22:01 2024 +0800	add icon
+490b1a0	Lyx1814	Thu Mar 21 18:59:38 2024 +0800	W05-P1: Use megamenu to show class demo w1~W4 locally
+f8e6b17	Lyx1814	Thu Mar 14 21:19:04 2024 +0800	end of week
+be0b46e	Lyx1814	Thu Mar 14 21:17:25 2024 +0800	W03-P5: git logs
+e40f613	Lyx1814	Thu Mar 14 21:14:58 2024 +0800	W04-P4: P6_xx -- BMI Compute with Suggestion
+c73dd07	Lyx1814	Thu Mar 14 20:14:34 2024 +0800	W04-P3: P5_xx -- Display 5 tours from data_xx.js (json array)
+af76374	Lyx1814	Thu Mar 14 19:54:53 2024 +0800	W04-P2: P5_xx -- Tours display two fixed data
+3dd0c55	Lyx1814	Thu Mar 14 19:06:07 2024 +0800	W04-P1: P4_xx -- Counter Demo
+c86cbf1	Lyx1814	Thu Mar 7 20:56:47 2024 +0800	end of week
+f2ff1d1	Lyx1814	Thu Mar 7 20:54:46 2024 +0800	W03-P5: git logs
+f25482c	Lyx1814	Thu Mar 7 20:52:55 2024 +0800	W03-P4: Compute highest and lowest score of sdata and students2
+d11bfeb	Lyx1814	Thu Mar 7 20:16:49 2024 +0800	W03-P3: import sdata and students data from data_xx.js
+a8a5330	Lyx1814	Thu Mar 7 19:40:22 2024 +0800	W03-P2: P2_xx temperature convert using Web
+8cb7a68	Lyx1814	Thu Mar 7 19:15:07 2024 +0800	W03-P1: P1_xx temperature convert
+cff4ab2	Lyx1814	Thu Feb 29 21:01:56 2024 +0800	end of week
+666018a	Lyx1814	Thu Feb 29 20:59:28 2024 +0800	end of week
+6fc2401	Lyx1814	Thu Feb 29 20:58:17 2024 +0800	W02-P4: git logs for W02
+d4712ee	Lyx1814	Thu Feb 29 20:57:13 2024 +0800	W02-P4: git logs for W01
+a44b5a1	Lyx1814	Thu Feb 29 20:55:24 2024 +0800	W02-P3: implment checkWin(player), and winMessage(player)
+5ad37d5	Lyx1814	Thu Feb 29 19:56:55 2024 +0800	W02-P2: implement reset button
+d8f9709	Lyx1814	Thu Feb 29 19:00:48 2024 +0800	W02-P1: Show Tictactoe css
+b08af78	Lyx1814	Thu Feb 22 21:26:07 2024 +0800	end of week
+006ee4b	Lyx1814	Thu Feb 22 21:23:43 2024 +0800	end of week
+61efd1c	Lyx1814	Thu Feb 22 21:22:16 2024 +0800	W01-P6: git logs for W01
+7bc8114	Lyx1814	Thu Feb 22 21:20:36 2024 +0800	W01-P5: implement divide function
+f525c28	Lyx1814	Thu Feb 22 21:19:44 2024 +0800	W01-P4: implement multiply function
+1d3dd93	Lyx1814	Thu Feb 22 21:18:37 2024 +0800	W01-P3: implement subtract function
+d6ffe5a	Lyx1814	Thu Feb 22 21:15:39 2024 +0800	W01-P2: implement add function
+af66137	Lyx1814	Thu Feb 22 19:38:50 2024 +0800	W01-P1: Show the w01-dom title
+fe54dab	Lyx1814	Thu Feb 22 19:06:17 2024 +0800	add folder and file

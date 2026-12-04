@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="author" content="Syahrizaldev" />
+    <title>Responsive Mega Menu Example</title>
+    <link rel="stylesheet" type="text/css" href="./css/reset.min_19.css" />
+    <link rel="stylesheet" type="text/css" href="./css/megamenu_19.css" />
+    <link
+      rel="stylesheet"
+      type="text/css"
+      href="https://cdnjs.cloudflare.com/ajax/libs/ionicons/4.6.3/css/ionicons.min.css"
+    />
+    <link rel="stylesheet" href="./css/style_demo_19.css" />
+  </head>
+
+  <body>
+    <!-- Section: Header -->
+    <header class="header">
+      <div class="container">
+        <div class="wrapper">
+          <div class="header-item-left">
+            <h1><a href="./index.html" class="brand">李沅羲_19</a></h1>
+          </div>
+          <!-- Section: Navbar Menu -->
+          <div class="header-item-center">
+            <div class="overlay"></div>
+            <nav class="menu">
+              <div class="menu-mobile-header">
+                <button type="button" class="menu-mobile-arrow">
+                  <i class="ion ion-ios-arrow-back"></i>
+                </button>
+                <div class="menu-mobile-title"></div>
+                <button type="button" class="menu-mobile-close">
+                  <i class="ion ion-ios-close"></i>
+                </button>
+              </div>
+              <ul class="menu-section">
+                <li onclick="showdemo('project')"><a href="#">Project</a></li>
+                <li class="menu-item-has-children">
+                  <a href="#"
+                    >Projects <i class="ion ion-ios-arrow-down"> </i
+                  ></a>
+                  <div class="menu-subs menu-mega menu-column-4">
+                    
+                      <div class="list-item text-center" onclick="showdemo('project')">
+                        <a href="#">
+                          <img
+                            src="./final_exam/images/disney.PNG"
+                            class="responsive"
+                            alt="New Product"
+                          />
+                          <h4 class="title">Project</h4>
+                        </a>
+                      </div>
+                  </div>
+                </li>
+              </li>
+                <li class="menu-item-has-children">
+                  <a href="#"
+                    >Class Demo <i class="ion ion-ios-arrow-down"></i
+                  ></a>
+                  <div class="menu-subs menu-mega menu-column-4">
+                    <div class="list-item">
+                      <h4 class="title">Week 1 ~ 2</h4>
+                      <ul>
+                        <li onclick="showdemo('w1')">
+                          <a href="#">w1-dom Demo</a>
+                        </li>
+                        <li onclick="showdemo('w2')">
+                          <a href="#">w2-tictactoe Game</a>
+                        </li>
+                      </ul>
+                      <h4 class="title">Week 3 - Basics</h4>
+                      <ul>
+                        <li onclick="showdemo('w3-1')">
+                          <a href="#">w3-p1_19-c2f</a>
+                        </li>
+                        <li onclick="showdemo('w3-2')">
+                          <a href="#">w3-p2_19-cf-dom</a>
+                        </li>
+                        <li onclick="showdemo('w3-3')">
+                          <a href="#">w3-p3_19-array</a>
+                        </li>
+                      </ul>
+                      <h4 class="title">Week 4 - Basic2</h4>
+                      <ul>
+                        <li onclick="showdemo('w4-4')">
+                          <a href="#">w04-p4_19_counter</a>
+                        </li>
+                        <li onclick="showdemo('w4-5')">
+                          <a href="#">w04-p5_19-tour</a>
+                        </li>
+                        <li onclick="showdemo('w4-6')">
+                          <a href="#">w04-p6_19-bmi</a>
+                        </li>
+                        <li onclick="showdemo('w15')">
+                          <a href="#">w15</a>
+                        </li>
+                      </ul>
+                    </div>
+                    <div class="list-item">
+                      <h4 class="title">Week 5 ~ 9</h4>
+                      <ul>
+                        <li onclick="showdemo('w5')">
+                          <a href="#">w05_menu_19</a>
+                        </li>
+                      </ul>
+                      <h4 class="title">Mid21 Exam</h4>
+                      <ul>
+                        <li onclick="showdemo('mid-p1_19')">
+                          <a href="#">p1_19: Products Demo</a>
+                        </li>
+                        <li onclick="showdemo('mid-p2_19')">
+                          <a href="#">p2_19: DOM -- BMI Calc</a>
+                        </li>
+                        <li onclick="showdemo('mid-p3_19')">
+                          <a href="#">p3_19: DOM -- TKU60</a>
+                        </li>
+                      </ul>
+                    </div>
+                    <div class="list-item">
+                      <h4 class="title">Final_exam</h4>
+                      <ul>
+                        <li onclick="showdemo('Final')">
+                          <a href="#">Project</a>
+                        </li>
+                        <li><a href="#">Product List</a></li>
+                        <li><a href="#">Product List</a></li>
+                        <li><a href="#">Product List</a></li>
+                        <li><a href="#">Product List</a></li>
+                        <li><a href="#">Product List</a></li>
+                        <li><a href="#">Product List</a></li>
+                        <li><a href="#">Product List</a></li>
+                        <li><a href="#">Product List</a></li>
+                        <li><a href="#">Product List</a></li>
+                      </ul>
+                    </div>
+                    <div class="list-item">
+                      <img
+                        src="https://source.unsplash.com/dWyXjbac4tc/361x467"
+                        class="responsive"
+                        alt="Shop Product"
+                      />
+                    </div>
+                  </div>
+                </li>
+                <li class="menu-item-has-children">
+                  <a href="#"
+                    >Articles <i class="ion ion-ios-arrow-down"></i
+                  ></a>
+                  <div class="menu-subs menu-column-1">
+                    <ul>
+                      <li><a href="#">Article One</a></li>
+                      <li><a href="#">Article Two</a></li>
+                      <li><a href="#">Article Three</a></li>
+                      <li><a href="#">Article Four</a></li>
+                    </ul>
+                  </div>
+                </li>
+                <li class="menu-item-has-children">
+                  <a href="#"
+                    >Accounts <i class="ion ion-ios-arrow-down"></i
+                  ></a>
+                  <div class="menu-subs menu-column-1">
+                    <ul>
+                      <li><a href="#">Login and Register</a></li>
+                      <li><a href="#">Help and Question</a></li>
+                      <li><a href="#">Privacy and Policy</a></li>
+                      <li><a href="#">Term of Cookies</a></li>
+                    </ul>
+                  </div>
+                </li>
+                <li><a href="#">Contact</a></li>
+              </ul>
+            </nav>
+          </div>
+
+          <div class="header-item-right">
+            <a
+              href="https://github.com/Lyx1814/1122-js-demo-19"
+              class="menu-icon"
+            >
+              <ion-icon name="logo-github"></ion-icon>
+            </a>
+            <a href="https://1122-js-demo-19.vercel.app/" class="menu-icon">
+              <ion-icon name="globe"></ion-icon>
+            </a>
+            <button type="button" class="menu-mobile-trigger">
+              <span></span>
+              <span></span>
+              <span></span>
+              <span></span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Section: Main -->
+    <div class="show-classdemo"></div>
+
+    <script
+      type="module"
+      src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"
+    ></script>
+    <script
+      nomodule
+      src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"
+    ></script>
+
+    <script src="./js/megamenu_19.js" defer></script>
+    <!-- defer 代表延遲執行程式-->
+    <script src="./js/script_demo_19.js"></script>
+  </body>
+</html>

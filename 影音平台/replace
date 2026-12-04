@@ -1,0 +1,27 @@
+const displayCards = (cards) => {
+  let cardsContent = cards
+    .map((card) => {
+      const { id, title, img, category } = card;
+      return `
+      <div class="card">
+        <img src=${img} alt="" class="card-img">
+        <div class="card-body">
+            <h2 class="name">${title}</h2>
+            <h6 class="des">Lorem ipsum dolor sit amet consectetur.</h6>
+            <button class="watchlist-btn" data-id=${id}>More movie</button>
+        </div>
+        </div>`;
+    })
+    .join('');
+  Cards.innerHTML = cardsContent;
+};
+
+var watchListBtns = document.querySelectorAll('.watchlist-btn');
+console.log('watchlistBtns', watchListBtns);
+
+watchListBtns.forEach((btn) => {
+  btn.addEventListener('click', async (e) => {
+    const watchList = e.currentTarget.dataset.id;
+    console.log('watchList', watchList);
+  });
+});

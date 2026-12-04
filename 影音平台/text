@@ -1,0 +1,6 @@
+git log --pretty=format:"%h%x09%an%x09%ad%x09%s" --after="2024-06-12"
+
+git config --global user.email "liy383568@gmail.com"
+git config --global user.name "MF1102"
+
+Supabase password : 0qhRXiQEz8TqeaGn a
