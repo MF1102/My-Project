@@ -1,6 +1,6 @@
-[My Github URL](https://github.com/Lyx1814/1122-js-demo-19)
+[My Github URL](https://github.com/MF1102/My-Project)
 
-[My Vercel Homepage](https://1122-js-demo-19.vercel.app/)
+[My Vercel Homepage](https://my-project-video.vercel.app/)
 
 ## API Project 簡要說明
 
