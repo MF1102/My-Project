@@ -1,0 +1,61 @@
+.text{
+    text-align: center;
+    font-size: 2.2rem;
+    margin-top: 10rem;
+}
+
+.profile{
+    display: flex;
+    background-color: rgb(255, 255, 255);
+    border: 2px solid transparent;
+    max-width: 280px;
+    padding-bottom: 20px;
+    margin-top: 0;
+    margin: 12px auto;
+    margin-bottom: 2rem;
+    border-radius: 12px;
+    border-color: black;
+
+    .card_body{
+        display: flex;
+        flex-direction: column;
+        height: 240px;
+    }
+    img{
+        border-radius: 12px 12px 0 0 ;
+    }
+
+    .main-text{
+        font-size: 2rem;
+        margin-top: 1.7rem;
+        margin-left: 2.5rem;
+    }
+
+    .contact{
+        display: flex;
+        justify-content: start;
+        margin-left: 2.7rem;
+        margin-top: 0.5rem;
+        font-size: 0.7rem;
+
+        h5{
+            color: gray;
+            font-size: 0.7rem;
+            margin-bottom: 0.7rem;
+        }
+
+        .Email{
+            margin-left: 2.4rem;
+        }
+    }
+
+    .icon{
+        display: flex;
+        justify-content: space-around;
+        margin-top: 1rem;
+        font-size: 1.3rem;
+        margin-left: 1.8rem;
+        margin-right: 1.8rem;
+        color: gray;
+    }
+}

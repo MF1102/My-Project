@@ -1,0 +1,120 @@
+* {
+    margin: 0;
+    padding: 0;
+}
+
+ /*函式, 用 var()*/
+:root {         
+    --primary: rgb(60, 0, 128);
+    --primary-dark: rgba(75, 9, 95, 0.479);
+    --grey: rgb(128, 128, 128);
+    --grey-light: rgb(230, 230, 230); /* 淺色 */
+    --grey-dark: rgb(99, 99, 99); /* 深色 */
+    --border-radius: 0.6rem; /*圓潤程度*/
+}
+
+body {
+    font-family: 'Courier New', Courier, monospace;  /*表示字體形狀*/
+    font-size: 10px;
+    color: var(--grey-dark);
+    background-color: var(--grey-light);
+}
+
+.img {
+    width: 100%;
+    height: 17rem;
+    display: block; /* 改變字的排列位置(換行) */
+    object-fit: cover; /* 裁切圖片 */
+}
+
+.blogs {
+    padding: 2rem; /* 增加內部空間 */
+}
+
+.section-title h2 {
+    text-align: center; /* 文字居中對齊 */ 
+    text-transform: capitalize; /* 文字大小寫轉換(第一個大寫) */
+    margin-bottom: 2rem;
+    letter-spacing: 3px; /* h2標籤裡文字間隔大小 */
+    font-size: 1.8rem; /* 字體大小 */
+}
+.blog-content{
+    margin-top: 0.5rem;
+}
+
+.blogs-center {
+    display: grid;
+    grid-template-columns: 1fr;   /*表示圖片橫向排列數量多少*/
+    gap: 3rem; /* 行與列間隙 */
+    margin: 0 auto;
+}
+
+.blogs-center2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));   /* 表示圖片自動隨網頁大小，有多少圖片橫著排列，大小最小13rem */
+    gap: 3rem;
+    margin: 0 auto;
+}
+
+.blog {
+    background-color: white;
+    padding: 0.75rem;
+    box-shadow: 10px 10px 20px rgba(75, 9, 95, 0.479);    
+    border-radius: var(--border-radius); /* 圓潤程度 */
+}
+
+.blog-content span {
+    text-transform: uppercase;
+    color: var(--primary);
+    letter-spacing: 1px; /* span標籤裡文字間隔大小 */
+    font-size: 1.3rem; /* 字體大小 */
+}
+
+.blog-content h3 {
+    text-transform: capitalize;
+    margin: 0.5rem 0;
+    letter-spacing: 2px; /* h3標籤裡文字間隔大小 */
+    font-size: 1.2rem;
+}
+
+.blog-content p {
+    color: var(--grey);
+    margin-bottom: 0.5rem; /* 增加外部下方空間 */
+}
+
+.blog-content a {
+    text-transform: capitalize;
+    color: var(--primary-dark);
+    letter-spacing: 0.5px; /* a標籤裡文字間格大小 */
+}
+
+/* 網頁隨px大小而改變橫排圖片多寡 */
+@media screen and (min-width: 550px) {  /* 到550px後圖片從一個換到兩個 */
+    .blogs-center{
+        grid-template-columns: repeat(2,1fr);
+    }
+}
+
+@media screen and (min-width: 870px) { /* 到870px後圖片從兩個換到三個 */
+    .blogs-center{
+        grid-template-columns: repeat(3,1fr);
+    }
+}
+
+@media screen and (min-width: 1000px) { /* 到1000px後圖片從三個個換到四個 */
+    .blogs-center{
+        grid-template-columns: repeat(4,1fr);
+    }
+}
+
+@media screen and (min-width: 1400px) { /* 到1400px後圖片從四個換到五個 */
+    .blogs-center{
+        grid-template-columns: repeat(5,1fr);
+    }
+}
+
+@media screen and (min-width: 1500px) { /* 到1500px後圖片從五個換到六個 */
+    .blogs-center{
+        grid-template-columns: repeat(6,1fr);
+    }
+}

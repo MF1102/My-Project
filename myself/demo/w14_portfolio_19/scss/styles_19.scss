@@ -1,0 +1,607 @@
+@use "global_19";
+
+@import url("https://fonts.googleleapis.com/css2?fanily=Poppins:wght@300;400;500;600;700;800;900&display=swap");
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "poppins", sans-serif;
+}
+
+.header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    padding: 20px 10%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 100;
+    box-shadow: 0 5px 15px rgba(230, 217, 217, 0.1);
+    background: #081b29;
+  
+    //響應式
+    &::before {
+      content: "";
+      top: 0;
+      left: 0;
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.1);
+      backdrop-filter: blur(50px);
+      z-index: -1;
+    }
+  
+    //響應式
+    &::after {
+      content: "";
+      top: 0;
+      left: -100%;
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.4),
+        transparent
+      );
+      transition: 0.5s;
+    }
+  
+    //響應式
+    &:hover::after {
+      left: 100%;
+    }
+  
+    #check {
+      display: none;
+    }
+  
+    .icons {
+      position: absolute;
+      display: none;
+      right: 5%;
+      font-size: 2.3rem;
+      background: linear-gradient(to top, #301c71, #6dd7d7, #e9ff7b);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      cursor: pointer;
+  
+      &:hover {
+        background: linear-gradient(to top, #e9ff7b, #6dd7d7, #301c71);
+        background-clip: text;
+        -webkit-background-clip: text;
+        color: transparent;
+      }
+  
+      .bx-x {
+        color: red;
+  
+        &:hover {
+          color: rgb(188, 0, 0);
+        }
+      }
+    }
+  
+    .logo {
+      position: relative;
+      font-size: 25px;
+      background: linear-gradient(to top, #301c71, #6dd7d7, #e9ff7b);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      text-decoration: none;
+      font-weight: 600;
+    }
+  
+    .navbar {
+      .active {
+        color: #00abf0;
+      }
+      a {
+        font-size: 18px;
+        color: #ededed;
+        text-decoration: none;
+        font-weight: 500;
+        margin-left: 35px;
+        transition: 0.3s;
+  
+        //響應式
+        &:hover {
+          color: #00abf0;
+        }
+      }
+    }
+  }
+  
+  // break point
+  @media screen and (max-width: 576px) {
+    .header {
+      .icons {
+        display: inline-flex;
+      }
+  
+      #check:checked ~ .icons #menu-icon {
+        display: none;
+      }
+  
+      .icons #close-icon {
+        display: none;
+      }
+  
+      #check:checked ~ .icons #close-icon {
+        display: block;
+      }
+  
+      .navbar {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        width: 100%;
+        height: 0;
+        background-color: rgba(0, 0, 0, 0.1);
+        backdrop-filter: blur(50px);
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        transition: 0.3s ease;
+  
+        a {
+          display: block;
+          font-size: 1.1rem;
+          margin: 1.5rem 0;
+          text-align: center;
+          transform: translateY(-50px);
+          opacity: 0;
+          transition: 0.3s ease;
+        }
+      }
+  
+      #check:checked ~ .navbar {
+        height: 17.7rem;
+      }
+  
+      #check:checked ~ .navbar a {
+        transform: translateY(0);
+        opacity: 1;
+        transition-delay: calc(0.15s * var(--i));
+      }
+    }
+  }
+  
+  @media screen and (max-width: 768px) {
+    .header {
+      padding: 1.3rem 5%;
+    }
+  }
+  
+  @media screen and (max-width: 992px) {
+    .header {
+      padding: 1.3rem 5%;
+    }
+  }
+
+/*
+=============== 
+Navbar
+===============
+*/
+
+.nav {
+  display: flex; //根據彈性盒子布局它的位置
+  justify-self: center; //盒子範圍以x軸向(0,0)中對齊
+  align-items: center; //以y軸向(0,0)中對齊
+  background-color: var(--clr-primary-10);
+  height: 4rem;
+  margin-top: 5rem;
+
+  &-center {
+    display: flex; //根據彈性盒子布局它的位置
+    justify-content: space-between; //往左右兩邊靠齊
+    align-items: center; //以y軸向(0,0)中對齊
+    width: 100%;
+    position: relative; //相對定位，不影響其他元素位置
+  }
+
+  &-links {
+    display: none;
+  }
+
+  &-btn {
+    position: absolute; //絕對定位，在左上角的絕對位置
+    right: 1.5rem;
+    font-size: 1.5rem;
+    color: var(--clr-primary-5);
+    background-color: transparent; //背景顏色透明
+    border-color: transparent; //邊框顏色透明
+    cursor: pointer; //當滑鼠移動到該元素，會產生點擊手勢
+  }
+}
+
+.navbar-fixed {
+  position: fixed; //固定在相同位置
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 2; //以3D模型，高度為二
+  background-color: #fff;
+  box-shadow: 0 5px 15px rgba(230, 217, 217, 0.1);
+}
+
+@media screen and (min-width: 768px) {
+  .nav {
+    &-links {
+      display: flex; //根據彈性盒子布局它的位置
+      gap: 1.5rem;
+      position: absolute; //絕對定位，在左上角的絕對位置
+      right: 2.5rem;
+
+      li a {
+        color: var(--clr-grey-5);
+
+        &:hover {
+          color: var(--clr-primary-5);
+          border-bottom: 2px solid rgba(133, 26, 26, 0.5); //底線
+        }
+      }
+    }
+
+    &-btn {
+      display: none; //不顯示
+    }
+  }
+}
+
+/*
+=============== 
+sidebar
+===============
+*/
+
+.sidebar {
+  position: fixed; //固定在相同位置
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background-color: var(--clr-grey-10);
+  display: flex; //根據彈性盒子布局它的位置
+  justify-content: center; //向中靠齊
+  align-items: center; //以y軸向(0,0)對齊
+  transition: var(--transition);
+  transform: translateX(-100%);
+
+  .close-btn {
+    position: absolute; //絕對定位，在左上角的絕對位置
+    top: 1rem;
+    right: 1rem;
+    font-size: 2rem;
+    background-color: transparent; //背景顏色透明
+    border-color: transparent; //邊框顏色透明
+    color: #bb2525;
+    cursor: pointer; //當滑鼠移動到該元素，會產生點擊手勢
+
+    &:hover {
+      //互動函式
+      color: #e66b6b;
+    }
+  }
+
+  &-links {
+    text-align: center; //向中靠齊
+
+    a {
+      font-size: 2rem;
+      text-transform: capitalize; //第一個字母大寫
+      color: var(--clr-grey-5);
+      letter-spacing: var(--spacing); //文字間隔
+    }
+  }
+}
+
+.show-sidebar {
+  transform: translateX(0); //x軸為0
+}
+
+/*
+=============== 
+Icon
+===============
+*/
+
+.social-icons {
+  display: grid; //根據網格模型布局它的位置
+  margin-top: 3rem;
+  width: 16rem;
+  grid-template-columns: repeat(5, 1fr); //5個排成一列
+  justify-items: center; //以x軸向(0,0)中對齊
+  font-size: 30px;
+
+  &-ul {
+    list-style-type: none;
+  }
+}
+
+/*
+=============== 
+Hero
+===============
+*/
+
+.hero {
+  background-color: var(--clr-primary-10);
+
+  &-center {
+    display: grid; //根據網格模型布局它的位置
+    grid-template-columns: 1fr;
+    min-height: calc(100vh - 4rem); //最小高度
+    justify-content: center; //向中對齊
+    align-items: center; //以y軸向(0,0)對齊
+    place-items: center; //將盒子縮小成跟元素一樣
+  }
+
+  .underline {
+    margin-left: 0;
+    margin-bottom: 0.5rem;
+  }
+
+  &-info h4 {
+    color: var(--clr-grey-5);
+  }
+
+  &-img {
+    display: none;
+  }
+
+  &-btn {
+    margin-top: 1.25rem;
+  }
+
+  &-icons {
+    justify-content: start; //往左靠齊
+  }
+}
+
+@media screen and (min-width: 768px) {
+  .hero {
+    &-center {
+      display: grid; //根據網格模型布局它的位置
+      grid-template-columns: 1fr 1fr; //橫向排列兩個
+    }
+
+    &-img {
+      display: block; //生成一塊盒子
+      width: 70%;
+      position: relative; //相對定位，不影響其他元素位置
+
+      &::before {
+        content: "";
+        position: absolute; //絕對定位，在左上角的絕對位置
+        top: 2rem;
+        right: -2rem;
+        width: 100%;
+        height: 100%;
+        border: 0.25rem solid var(--clr-primary-5);
+        border-radius: var(--radius);
+      }
+    }
+
+    &-photo {
+      max-width: 25rem;
+      max-height: 30em;
+      object-fit: cover; //裁切圖片
+      border-radius: var(--radius);
+      position: relative; //相對定位，不影響其他元素位置
+    }
+  }
+}
+
+/*
+=============== 
+about
+===============
+*/
+
+.about {
+  &-center {
+    display: grid; //根據網格模型布局它的位置
+    grid-template-columns: 1fr;
+    place-items: center; //將盒子縮小成跟元素一樣
+  }
+
+  &-img {
+    display: block; //生成一塊盒子
+    width: 70%;
+    position: relative; //相對定位，不影響其他元素位置
+    z-index: -1;
+
+    &::before {
+      content: "";
+      position: absolute; //絕對定位，在左上角的絕對位置
+      top: 2rem;
+      left: -2rem;
+      width: 100%;
+      height: 100%;
+      border: 0.25rem solid var(--clr-primary-5);
+      border-radius: var(--radius);
+      z-index: -1;
+    }
+  }
+
+  &-photo {
+    max-width: 25rem;
+    max-height: 30em;
+    object-fit: cover; //裁切圖片
+    border-radius: var(--radius);
+    position: relative; //相對定位，不影響其他元素位置
+  }
+
+  &-title {
+    text-align: left; //文字往左靠
+    margin-top: 5rem;
+  }
+
+  .underline {
+    margin-left: 0;
+    margin-bottom: 2rem;
+  }
+
+  &-info {
+    padding: 3rem;
+  }
+}
+@media screen and (min-width: 768px) {
+  .about {
+    &-center {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+}
+
+/*
+===============
+Blog
+===============
+*/
+
+body {
+    font-family: 'Courier New', Courier, monospace;  /*表示字體形狀*/
+    font-size: 10px;
+    color: var(--grey-dark);
+    background-color: var(--grey-light);
+}
+
+.img {
+    width: 100%;
+    height: 17rem;
+    display: block; /* 改變字的排列位置(換行) */
+    object-fit: cover; /* 裁切圖片 */
+}
+
+.blogs {
+    padding: 2rem; /* 增加內部空間 */
+
+    &-center {
+        display: grid;
+        grid-template-columns: 1fr;   /*表示圖片橫向排列數量多少*/
+        gap: 3rem; /* 行與列間隙 */
+        margin: 0 auto;
+
+        &2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));   /* 表示圖片自動隨網頁大小，有多少圖片橫著排列，大小最小13rem */
+            gap: 3rem;
+            margin: 0 auto;
+        }
+    }
+}
+
+.section-title h2 {
+    text-align: center; /* 文字居中對齊 */ 
+    text-transform: capitalize; /* 文字大小寫轉換(第一個大寫) */
+    margin-bottom: 2rem;
+    letter-spacing: 3px; /* h2標籤裡文字間隔大小 */
+    font-size: 1.8rem; /* 字體大小 */
+}
+
+.blog {
+    background-color: white;
+    padding: 0.75rem;
+    box-shadow: 10px 10px 20px rgba(75, 9, 95, 0.479);    
+    border-radius: var(--border-radius); /* 圓潤程度 */
+
+    &-content{
+        margin-top: 0.5rem;
+
+         span {
+            text-transform: uppercase;
+            color: var(--primary);
+            letter-spacing: 1px; /* span標籤裡文字間隔大小 */
+            font-size: 1.3rem; /* 字體大小 */
+        }
+        
+         h3 {
+            text-transform: capitalize;
+            margin: 0.5rem 0;
+            letter-spacing: 2px; /* h3標籤裡文字間隔大小 */
+            font-size: 1.2rem;
+        }
+        
+         p {
+            color: var(--grey);
+            margin-bottom: 0.5rem; /* 增加外部下方空間 */
+        }
+        
+        a {
+            text-transform: capitalize;
+            color: var(--primary-dark);
+            letter-spacing: 0.5px; /* a標籤裡文字間格大小 */
+        }
+    }
+}
+
+/* 網頁隨px大小而改變橫排圖片多寡 */
+@media screen and (min-width: 550px) {  /* 到550px後圖片從一個換到兩個 */
+    .blogs-center{
+        grid-template-columns: repeat(2,1fr);
+    }
+}
+
+@media screen and (min-width: 870px) { /* 到870px後圖片從兩個換到三個 */
+    .blogs-center{
+        grid-template-columns: repeat(3,1fr);
+    }
+}
+
+@media screen and (min-width: 1000px) { /* 到1000px後圖片從三個個換到四個 */
+    .blogs-center{
+        grid-template-columns: repeat(4,1fr);
+    }
+}
+
+@media screen and (min-width: 1400px) { /* 到1400px後圖片從四個換到五個 */
+    .blogs-center{
+        grid-template-columns: repeat(5,1fr);
+    }
+}
+
+@media screen and (min-width: 1500px) { /* 到1500px後圖片從五個換到六個 */
+    .blogs-center{
+        grid-template-columns: repeat(6,1fr);
+    }
+}
+
+/*
+=============== 
+footer
+===============
+*/
+
+.footer {
+  background-color: #222;
+  display: grid; //根據網格模型布局它的位置
+  place-items: center; //將盒子縮小成跟元素一樣
+  padding-bottom: 1rem;
+
+  .social-icons {
+    margin-bottom: 1rem;
+  }
+
+  .social-icon {
+    color: var(--clr-primary-5);
+
+    &:hover {
+      //互動函式
+      color: var(--clr-primary-10);
+    }
+  }
+
+  p {
+    text-transform: capitalize; //文字向中對齊
+    font-size: 1.25rem;
+  }
+}

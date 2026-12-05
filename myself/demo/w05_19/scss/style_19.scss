@@ -1,0 +1,303 @@
+@import url("https://fonts.googleleapis.com/css2?fanily=Poppins:wght@300;400;500;600;700;800;900&display=swap");
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "poppins", sans-serif;
+}
+
+ /*函式, 用 var()*/
+:root {         
+    --primary: rgb(60, 0, 128);
+    --primary-dark: rgba(75, 9, 95, 0.479);
+    --grey: rgb(128, 128, 128);
+    --grey-light: rgb(230, 230, 230); /* 淺色 */
+    --grey-dark: rgb(99, 99, 99); /* 深色 */
+    --border-radius: 0.6rem; /*圓潤程度*/
+}
+
+body {
+    font-family: 'Courier New', Courier, monospace;  /*表示字體形狀*/
+    font-size: 10px;
+    color: var(--grey-dark);
+    background-color: var(--grey-light);
+}
+
+
+.header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    padding: 20px 10%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 100;
+    box-shadow: 0 5px 15px rgba(230, 217, 217, 0.1);
+    background: #081b29;
+  
+    //響應式
+    &::before {
+      content: "";
+      top: 0;
+      left: 0;
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.1);
+      backdrop-filter: blur(50px);
+      z-index: -1;
+    }
+  
+    //響應式
+    &::after {
+      content: "";
+      top: 0;
+      left: -100%;
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.4),
+        transparent
+      );
+      transition: 0.5s;
+    }
+  
+    //響應式
+    &:hover::after {
+      left: 100%;
+    }
+  
+    #check {
+      display: none;
+    }
+  
+    .icons {
+      position: absolute;
+      display: none;
+      right: 5%;
+      font-size: 2.3rem;
+      background: linear-gradient(to top, #301c71, #6dd7d7, #e9ff7b);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      cursor: pointer;
+  
+      &:hover {
+        background: linear-gradient(to top, #e9ff7b, #6dd7d7, #301c71);
+        background-clip: text;
+        -webkit-background-clip: text;
+        color: transparent;
+      }
+  
+      .bx-x {
+        color: red;
+  
+        &:hover {
+          color: rgb(188, 0, 0);
+        }
+      }
+    }
+  
+    .logo {
+      position: relative;
+      font-size: 25px;
+      background: linear-gradient(to top, #301c71, #6dd7d7, #e9ff7b);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      text-decoration: none;
+      font-weight: 600;
+    }
+  
+    .navbar {
+      .active {
+        color: #00abf0;
+      }
+      a {
+        font-size: 18px;
+        color: #ededed;
+        text-decoration: none;
+        font-weight: 500;
+        margin-left: 35px;
+        transition: 0.3s;
+  
+        //響應式
+        &:hover {
+          color: #00abf0;
+        }
+      }
+    }
+  }
+  
+  // break point
+  @media screen and (max-width: 576px) {
+    .header {
+      .icons {
+        display: inline-flex;
+      }
+  
+      #check:checked ~ .icons #menu-icon {
+        display: none;
+      }
+  
+      .icons #close-icon {
+        display: none;
+      }
+  
+      #check:checked ~ .icons #close-icon {
+        display: block;
+      }
+  
+      .navbar {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        width: 100%;
+        height: 0;
+        background-color: rgba(0, 0, 0, 0.1);
+        backdrop-filter: blur(50px);
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        transition: 0.3s ease;
+  
+        a {
+          display: block;
+          font-size: 1.1rem;
+          margin: 1.5rem 0;
+          text-align: center;
+          transform: translateY(-50px);
+          opacity: 0;
+          transition: 0.3s ease;
+        }
+      }
+  
+      #check:checked ~ .navbar {
+        height: 17.7rem;
+      }
+  
+      #check:checked ~ .navbar a {
+        transform: translateY(0);
+        opacity: 1;
+        transition-delay: calc(0.15s * var(--i));
+      }
+    }
+  }
+  
+  @media screen and (max-width: 768px) {
+    .header {
+      padding: 1.3rem 5%;
+    }
+  }
+  
+  @media screen and (max-width: 992px) {
+    .header {
+      padding: 1.3rem 5%;
+    }
+  }
+
+.img {
+    width: 100%;
+    height: 17rem;
+    display: block; /* 改變字的排列位置(換行) */
+    object-fit: cover; /* 裁切圖片 */
+}
+
+.blogs {
+    padding: 2rem; /* 增加內部空間 */
+    margin-top: 4rem;
+
+    &-center {
+        display: grid;
+        grid-template-columns: 1fr;   /*表示圖片橫向排列數量多少*/
+        gap: 3rem; /* 行與列間隙 */
+        margin: 0 auto;
+
+        &2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));   /* 表示圖片自動隨網頁大小，有多少圖片橫著排列，大小最小13rem */
+            gap: 3rem;
+            margin: 0 auto;
+        }
+    }
+}
+
+.section-title h2 {
+    text-align: center; /* 文字居中對齊 */ 
+    text-transform: capitalize; /* 文字大小寫轉換(第一個大寫) */
+    margin-bottom: 2rem;
+    letter-spacing: 3px; /* h2標籤裡文字間隔大小 */
+    font-size: 1.8rem; /* 字體大小 */
+}
+
+.blog {
+    background-color: white;
+    padding: 0.75rem;
+    box-shadow: 10px 10px 20px rgba(75, 9, 95, 0.479);    
+    border-radius: var(--border-radius); /* 圓潤程度 */
+
+    &-content{
+        margin-top: 0.5rem;
+
+         span {
+            text-transform: uppercase;
+            color: var(--primary);
+            letter-spacing: 1px; /* span標籤裡文字間隔大小 */
+            font-size: 1.3rem; /* 字體大小 */
+        }
+        
+         h3 {
+            text-transform: capitalize;
+            margin: 0.5rem 0;
+            letter-spacing: 2px; /* h3標籤裡文字間隔大小 */
+            font-size: 1.2rem;
+        }
+        
+         p {
+            color: var(--grey);
+            margin-bottom: 0.5rem; /* 增加外部下方空間 */
+        }
+        
+        a {
+            text-transform: capitalize;
+            color: var(--primary-dark);
+            letter-spacing: 0.5px; /* a標籤裡文字間格大小 */
+        }
+    }
+}
+
+/* 網頁隨px大小而改變橫排圖片多寡 */
+@media screen and (min-width: 550px) {  /* 到550px後圖片從一個換到兩個 */
+    .blogs-center{
+        grid-template-columns: repeat(2,1fr);
+    }
+}
+
+@media screen and (min-width: 870px) { /* 到870px後圖片從兩個換到三個 */
+    .blogs-center{
+        grid-template-columns: repeat(3,1fr);
+    }
+}
+
+@media screen and (min-width: 1000px) { /* 到1000px後圖片從三個個換到四個 */
+    .blogs-center{
+        grid-template-columns: repeat(4,1fr);
+    }
+}
+
+@media screen and (min-width: 1400px) { /* 到1400px後圖片從四個換到五個 */
+    .blogs-center{
+        grid-template-columns: repeat(5,1fr);
+    }
+}
+
+@media screen and (min-width: 1500px) { /* 到1500px後圖片從五個換到六個 */
+    .blogs-center{
+        grid-template-columns: repeat(6,1fr);
+    }
+}

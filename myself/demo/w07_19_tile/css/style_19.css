@@ -1,0 +1,441 @@
+@charset "UTF-8";
+@import url("https://fonts.googleleapis.com/css2?fanily=Poppins:wght@300;400;500;600;700;800;900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Roboto&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Open+Sans:ital@1&family=Roboto&display=swap");
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "poppins", sans-serif;
+}
+
+/*函式, 用 var()*/
+:root {
+  /* w5 css */
+  --primary: rgb(60, 0, 128);
+  --primary-dark: rgba(75, 9, 95, 0.479);
+  --grey: rgb(128, 128, 128);
+  --grey-light: rgb(230, 230, 230); /* 淺色 */
+  --grey-dark: rgb(99, 99, 99); /* 深色 */
+  --border-radius: 0.6rem; /*圓潤程度*/
+  --primary: #645cff;
+  --primary-dark: #3c3799;
+  --grey: #64748b;
+  --grey-light: #f1f5f9;
+  --grey-dark: #0f172a;
+  --border-radius: 0.2rem;
+  /* dark shades of primary color*/
+  --clr-primary-1: hsl(43, 86%, 17%);
+  --clr-primary-2: hsl(43, 77%, 27%);
+  --clr-primary-3: hsl(43, 72%, 37%);
+  --clr-primary-4: hsl(42, 63%, 48%);
+  /* primary/main color */
+  --clr-primary-5: hsl(42, 78%, 60%);
+  /* lighter shades of primary color */
+  --clr-primary-6: hsl(43, 89%, 70%);
+  --clr-primary-7: hsl(43, 90%, 76%);
+  --clr-primary-8: hsl(45, 86%, 81%);
+  --clr-primary-9: hsl(45, 90%, 88%);
+  --clr-primary-10: hsl(45, 100%, 96%);
+  /* darkest grey - used for headings */
+  --clr-grey-1: hsl(209, 61%, 16%);
+  --clr-grey-2: hsl(211, 39%, 23%);
+  --clr-grey-3: hsl(209, 34%, 30%);
+  --clr-grey-4: hsl(209, 28%, 39%);
+  /* grey used for paragraphs */
+  --clr-grey-5: hsl(210, 22%, 49%);
+  --clr-grey-6: hsl(209, 23%, 60%);
+  --clr-grey-7: hsl(211, 27%, 70%);
+  --clr-grey-8: hsl(210, 31%, 80%);
+  --clr-grey-9: hsl(212, 33%, 89%);
+  --clr-grey-10: hsl(210, 36%, 96%);
+  --clr-white: #fff;
+  --ff-primary: "Roboto", sans-serif;
+  --ff-secondary: "Open Sans", sans-serif;
+  --transition: all 0.3s linear;
+  --spacing: 0.25rem;
+  --radius: 0.5rem;
+  --light-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+  --dark-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+  --max-width: 1170px;
+}
+
+/* 
+  ===========
+  Global Styles
+  ===========
+  */
+body {
+  font-family: "Courier New", Courier, monospace; /*表示字體形狀*/
+  font-size: 10px;
+  color: var(--grey-dark);
+  background-color: var(--grey-light);
+}
+
+li {
+  list-style-type: none; /* 讓連結前面不要有黑色實心圓點 */
+}
+
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  padding: 20px 10%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 100;
+  box-shadow: 0 5px 15px rgba(230, 217, 217, 0.1);
+  background: #081b29;
+}
+.header::before {
+  content: "";
+  top: 0;
+  left: 0;
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.1);
+  backdrop-filter: blur(50px);
+  z-index: -1;
+}
+.header::after {
+  content: "";
+  top: 0;
+  left: -100%;
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+  transition: 0.5s;
+}
+.header:hover::after {
+  left: 100%;
+}
+.header #check {
+  display: none;
+}
+.header .icons {
+  position: absolute;
+  display: none;
+  right: 5%;
+  font-size: 2.3rem;
+  background: linear-gradient(to top, #301c71, #6dd7d7, #e9ff7b);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  cursor: pointer;
+}
+.header .icons:hover {
+  background: linear-gradient(to top, #e9ff7b, #6dd7d7, #301c71);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+.header .icons .bx-x {
+  color: red;
+}
+.header .icons .bx-x:hover {
+  color: rgb(188, 0, 0);
+}
+.header .logo {
+  position: relative;
+  font-size: 25px;
+  background: linear-gradient(to top, #301c71, #6dd7d7, #e9ff7b);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  text-decoration: none;
+  font-weight: 600;
+}
+.header .navbar .active {
+  color: #00abf0;
+}
+.header .navbar a {
+  font-size: 18px;
+  color: #ededed;
+  text-decoration: none;
+  font-weight: 500;
+  margin-left: 35px;
+  transition: 0.3s;
+}
+.header .navbar a:hover {
+  color: #00abf0;
+}
+
+@media screen and (max-width: 576px) {
+  .header .icons {
+    display: inline-flex;
+  }
+  .header #check:checked ~ .icons #menu-icon {
+    display: none;
+  }
+  .header .icons #close-icon {
+    display: none;
+  }
+  .header #check:checked ~ .icons #close-icon {
+    display: block;
+  }
+  .header .navbar {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    height: 0;
+    background-color: rgba(0, 0, 0, 0.1);
+    backdrop-filter: blur(50px);
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    transition: 0.3s ease;
+  }
+  .header .navbar a {
+    display: block;
+    font-size: 1.1rem;
+    margin: 1.5rem 0;
+    text-align: center;
+    transform: translateY(-50px);
+    opacity: 0;
+    transition: 0.3s ease;
+  }
+  .header #check:checked ~ .navbar {
+    height: 17.7rem;
+  }
+  .header #check:checked ~ .navbar a {
+    transform: translateY(0);
+    opacity: 1;
+    transition-delay: calc(0.15s * var(--i));
+  }
+}
+@media screen and (max-width: 768px) {
+  .header {
+    padding: 1.3rem 5%;
+  }
+}
+@media screen and (max-width: 992px) {
+  .header {
+    padding: 1.3rem 5%;
+  }
+}
+/* 
+  ===========
+  Navbar
+  ===========
+  */
+.nav {
+  display: flex;
+  align-items: center;
+  height: 3rem;
+  background-color: var(--clr-primary-10);
+  border-bottom: 1px solid var(--clr-grey-3);
+  margin-top: 4rem;
+}
+.nav-center {
+  display: flex;
+  width: 100%;
+  justify-content: space-around;
+  align-items: center;
+}
+.nav-center .nav-header h4 {
+  font-size: 0.9rem;
+  color: var(--clr-grey-4);
+}
+.nav-center .nav-links {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  gap: 1.5rem;
+}
+.nav-center .nav-links li a {
+  text-decoration: none; /* 讓連結不要有底線 */
+  color: var(--clr-primary-3);
+  font-size: 1rem;
+}
+.nav-center .nav-links li a:hover {
+  color: var(--clr-primary-1);
+  font-weight: 700;
+  border-bottom: 1px solid purple;
+}
+
+.navbar-fixed {
+  position: fixed; /* 位置固定 */
+  top: 0;
+  left: 0;
+  width: 100%;
+  background-color: white;
+  box-shadow: var(--light-shadow);
+  z-index: 2;
+}
+
+/*
+  ===========
+  Tiles
+  ===========
+  */
+.tiles {
+  padding: 2rem 0;
+}
+.tiles-center {
+  width: 90vw;
+  max-width: 1000px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(5, 12.5rem); /* 幾列 */
+  gap: 1rem;
+  grid-template-areas: "a a b b" "a a c c" "d d d d" "e f f f" "e g h i";
+}
+.tiles-center img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.tiles-center .tile-1 {
+  grid-area: d;
+}
+.tiles-center .tile-2 {
+  grid-area: a;
+}
+.tiles-center .tile-3 {
+  grid-area: e;
+}
+.tiles-center .tile-4 {
+  grid-area: b;
+}
+.tiles-center .tile-5 {
+  grid-area: i;
+}
+.tiles-center .tile-6 {
+  grid-area: h;
+}
+.tiles-center .tile-7 {
+  grid-area: g;
+}
+.tiles-center .tile-8 {
+  grid-area: f;
+}
+.tiles-center .tile-9 {
+  grid-area: c;
+}
+
+/*  
+  ===========
+  Blogs
+  ===========
+  */
+.blogs {
+  padding: 2rem; /* 增加內部空間 */
+}
+
+.blogs .img {
+  width: 100%;
+  height: 17rem;
+  display: block; /* 改變字的排列位置(換行) */
+  object-fit: cover; /* 裁切圖片 */
+}
+
+.section-title h2 {
+  text-align: center; /* 文字居中對齊 */
+  text-transform: capitalize; /* 文字大小寫轉換(第一個大寫) */
+  margin-bottom: 2rem;
+  letter-spacing: 3px; /* h2標籤裡文字間隔大小 */
+  font-size: 1.8rem; /* 字體大小 */
+}
+
+.blog-content {
+  margin-top: 0.5rem;
+}
+
+.blogs-center {
+  display: grid;
+  grid-template-columns: 1fr; /*表示圖片橫向排列數量多少*/
+  gap: 3rem; /* 行與列間隙 */
+  margin: 0 auto;
+}
+
+.blogs-center2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); /* 表示圖片自動隨網頁大小，有多少圖片橫著排列，大小最小13rem */
+  gap: 3rem;
+  margin: 0 auto;
+}
+
+.blog {
+  background-color: white;
+  padding: 0.75rem;
+  box-shadow: 10px 10px 20px rgba(75, 9, 95, 0.479);
+  border-radius: var(--border-radius); /* 圓潤程度 */
+}
+
+.blog-content span {
+  text-transform: uppercase;
+  color: var(--primary);
+  letter-spacing: 1px; /* span標籤裡文字間隔大小 */
+  font-size: 1.3rem; /* 字體大小 */
+}
+
+.blog-content h3 {
+  text-transform: capitalize;
+  margin: 0.5rem 0;
+  letter-spacing: 2px; /* h3標籤裡文字間隔大小 */
+  font-size: 1.2rem;
+}
+
+.blog-content p {
+  color: var(--grey);
+  margin-bottom: 0.5rem; /* 增加外部下方空間 */
+}
+
+.blog-content a {
+  text-transform: capitalize;
+  color: var(--primary-dark);
+  letter-spacing: 0.5px; /* a標籤裡文字間格大小 */
+}
+
+/* 網頁隨px大小而改變橫排圖片多寡 */
+@media screen and (min-width: 550px) {
+  /* 到550px後圖片從一個換到兩個 */
+  .blogs-center {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media screen and (min-width: 870px) {
+  /* 到870px後圖片從兩個換到三個 */
+  .blogs-center {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+@media screen and (min-width: 1000px) {
+  /* 到1000px後圖片從三個個換到四個 */
+  .blogs-center {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+@media screen and (min-width: 1400px) {
+  /* 到1400px後圖片從四個換到五個 */
+  .blogs-center {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}
+@media screen and (min-width: 1500px) {
+  /* 到1500px後圖片從五個換到六個 */
+  .blogs-center {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}
+/*  
+  ===========
+  W2: My Intro
+  ===========
+  */
+.container {
+  background-color: white;
+  max-width: 500px;
+  width: 60%;
+  border: 3px solid pink;
+  padding: 16px 35px 10px 20px;
+  margin: 20px auto;
+}
+
+/*# sourceMappingURL=style_19.css.map */
