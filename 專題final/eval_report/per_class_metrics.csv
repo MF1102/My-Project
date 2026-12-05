@@ -1,0 +1,11 @@
+﻿class_name,precision,recall,f1_score,support
+bicep_curls,0.9605,1.0000,0.9798,413
+dumbbell_rows,1.0000,0.8772,0.9346,391
+dumbbell_shoulder_press,1.0000,1.0000,1.0000,416
+jumping_jacks,0.9951,1.0000,0.9976,205
+lateral_shoulder_raises,1.0000,1.0000,1.0000,424
+lunges,0.9925,0.9880,0.9902,666
+pushups,1.0000,1.0000,1.0000,371
+situps,1.0000,1.0000,1.0000,563
+squats,0.9360,1.0000,0.9670,483
+tricep_extensions,1.0000,1.0000,1.0000,425

@@ -1,0 +1,118 @@
+{
+  "checkpoint": "E:\\new 專題1\\stgcn_mmfit_best.pth",
+  "device": "cuda",
+  "total_params": 3076682,
+  "test_sessions": [
+    "w00",
+    "w05",
+    "w09",
+    "w10",
+    "w11",
+    "w12",
+    "w13",
+    "w20"
+  ],
+  "num_windows": 4357,
+  "num_segments": 229,
+  "window_level": {
+    "accuracy": 0.9871471195776911,
+    "accuracy_95ci": [
+      0.9836986458572412,
+      0.9903603396832683
+    ],
+    "balanced_accuracy": 0.9865225839650392,
+    "macro_f1": 0.9869190917207765,
+    "macro_f1_95ci": [
+      0.9834270278792892,
+      0.990101136431992
+    ],
+    "weighted_f1": 0.9869482483911286,
+    "top3_accuracy": 1.0,
+    "macro_roc_auc_ovr": 0.9999884660830451,
+    "cohens_kappa": 0.985605754771952,
+    "mcc": 0.9857131340792902,
+    "ece": 0.008724239165558029,
+    "avg_latency_ms": 0.6895181546926636
+  },
+  "segment_level": {
+    "accuracy": 0.982532751091703,
+    "accuracy_95ci": [
+      0.9650655021834061,
+      0.9956331877729258
+    ],
+    "balanced_accuracy": 0.9833333333333334,
+    "macro_f1": 0.9828045157456922
+  },
+  "cross_subject": {
+    "mean_window_acc": 0.9828090595038266,
+    "std_window_acc": 0.03314139025601135,
+    "mean_segment_acc": 0.9787878787878788,
+    "std_segment_acc": 0.04796802468145298,
+    "per_subject": [
+      {
+        "session": "w00",
+        "num_windows": 470,
+        "num_segments": 30,
+        "window_acc": 0.9957446808510638,
+        "window_macro_f1": 0.9966958698372966,
+        "segment_acc": 1.0
+      },
+      {
+        "session": "w05",
+        "num_windows": 466,
+        "num_segments": 30,
+        "window_acc": 1.0,
+        "window_macro_f1": 1.0,
+        "segment_acc": 1.0
+      },
+      {
+        "session": "w09",
+        "num_windows": 632,
+        "num_segments": 30,
+        "window_acc": 1.0,
+        "window_macro_f1": 1.0,
+        "segment_acc": 1.0
+      },
+      {
+        "session": "w10",
+        "num_windows": 619,
+        "num_segments": 30,
+        "window_acc": 1.0,
+        "window_macro_f1": 1.0,
+        "segment_acc": 1.0
+      },
+      {
+        "session": "w11",
+        "num_windows": 682,
+        "num_segments": 30,
+        "window_acc": 1.0,
+        "window_macro_f1": 1.0,
+        "segment_acc": 1.0
+      },
+      {
+        "session": "w12",
+        "num_windows": 353,
+        "num_segments": 22,
+        "window_acc": 0.9036827195467422,
+        "window_macro_f1": 0.7630947873280323,
+        "segment_acc": 0.8636363636363636
+      },
+      {
+        "session": "w13",
+        "num_windows": 488,
+        "num_segments": 30,
+        "window_acc": 0.9754098360655737,
+        "window_macro_f1": 0.9673575941849968,
+        "segment_acc": 0.9666666666666667
+      },
+      {
+        "session": "w20",
+        "num_windows": 647,
+        "num_segments": 27,
+        "window_acc": 0.9876352395672334,
+        "window_macro_f1": 0.9896959409154531,
+        "segment_acc": 1.0
+      }
+    ]
+  }
+}

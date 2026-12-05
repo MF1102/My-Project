@@ -1,0 +1,11 @@
+﻿exercise,support,pose_only_f1,multimodal_hr_f1,delta_f1_pct_pt
+bicep_curls,300,0.9300,0.8811,-4.90
+dumbbell_rows,285,0.9326,0.8600,-7.26
+dumbbell_shoulder_press,301,0.9950,1.0000,+0.50
+jumping_jacks,153,0.9901,1.0000,+0.99
+lateral_shoulder_raises,316,0.9783,0.9753,-0.30
+lunges,490,0.9210,0.8421,-7.89
+pushups,279,0.9910,1.0000,+0.90
+situps,452,0.9945,1.0000,+0.55
+squats,373,0.9714,0.9753,+0.40
+tricep_extensions,323,0.9985,1.0000,+0.15

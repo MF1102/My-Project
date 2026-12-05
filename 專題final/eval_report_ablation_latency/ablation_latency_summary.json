@@ -1,0 +1,467 @@
+{
+  "split": {
+    "train": [
+      "w01",
+      "w02",
+      "w03",
+      "w04",
+      "w06",
+      "w07",
+      "w08",
+      "w16",
+      "w17"
+    ],
+    "val": [
+      "w14",
+      "w15",
+      "w19"
+    ],
+    "test": [
+      "w00",
+      "w09",
+      "w11",
+      "w12",
+      "w13",
+      "w20"
+    ]
+  },
+  "seed": 42,
+  "epochs": 15,
+  "model_params": {
+    "pose_only": 3076682,
+    "multimodal_hr": 3190260,
+    "extra_params": 113578,
+    "extra_params_pct": 3.6915742348413003
+  },
+  "recognition_ablation": {
+    "pose_only": {
+      "window_acc": 0.9679095354523227,
+      "window_acc_95ci": [
+        0.9620950488997555,
+        0.9737163814180929
+      ],
+      "window_balanced_acc": 0.9697085194109627,
+      "window_macro_f1": 0.9702273095362436,
+      "window_macro_f1_95ci": [
+        0.9644963505514315,
+        0.9757857884451595
+      ],
+      "window_weighted_f1": 0.9679148889458499,
+      "cohens_kappa": 0.964044057646305,
+      "mcc": 0.9642228946003052,
+      "top3_acc": 0.9960268948655256,
+      "macro_roc_auc": 0.998879612066246,
+      "ece": 0.01838915183921611,
+      "segment_acc": 0.9822485207100592,
+      "segment_acc_95ci": [
+        0.9585798816568047,
+        1.0
+      ],
+      "segment_macro_f1": 0.9832167832167833,
+      "num_windows": 3272,
+      "num_segments": 169
+    },
+    "multimodal_hr": {
+      "window_acc": 0.9483496332518337,
+      "window_acc_95ci": [
+        0.9407090464547677,
+        0.9559902200488998
+      ],
+      "window_balanced_acc": 0.9541462618630069,
+      "window_macro_f1": 0.9533813639609094,
+      "window_macro_f1_95ci": [
+        0.9466258458743874,
+        0.9600305643563452
+      ],
+      "window_weighted_f1": 0.9480589945459454,
+      "cohens_kappa": 0.94214086177646,
+      "mcc": 0.9427374377063955,
+      "top3_acc": 0.9969437652811736,
+      "macro_roc_auc": 0.9987522323621189,
+      "ece": 0.04318198687362787,
+      "segment_acc": 0.9467455621301775,
+      "segment_acc_95ci": [
+        0.9112426035502958,
+        0.9763313609467456
+      ],
+      "segment_macro_f1": 0.9483516483516483,
+      "num_windows": 3272,
+      "num_segments": 169
+    },
+    "delta_window_acc_pct_pt": -1.9559902200488977,
+    "delta_window_f1_pct_pt": -1.6845945575334142,
+    "delta_segment_acc_pct_pt": -3.5502958579881727,
+    "mcnemar_test": {
+      "b_improved_by_hr": 15,
+      "c_regressed_by_hr": 79,
+      "discordant_total": 94,
+      "chi2_stat": 42.223404255319146,
+      "p_value": 8.141976996462429e-11,
+      "significant_at_0_05": true
+    }
+  },
+  "coaching_value": {
+    "total_test_windows": 3272,
+    "overall_mean_bpm": 108.8929443359375,
+    "overall_std_bpm": 18.914608001708984,
+    "overall_min_bpm": 67.26524353027344,
+    "overall_max_bpm": 179.92080688476562,
+    "zones_distribution_pct": {
+      "warmup_lt_110": 58.771393643031786,
+      "fatburn_110_130": 30.073349633251834,
+      "aerobic_130_150": 6.570904645476773,
+      "high_intensity_ge_150": 4.584352078239609
+    },
+    "coaching_events": {
+      "high_intensity_overload_windows": 150,
+      "high_intensity_overload_pct": 4.584352078239609,
+      "rapid_hr_surge_windows": 86,
+      "rapid_hr_surge_pct": 2.628361858190709,
+      "total_safety_or_fatigue_alerts": 232,
+      "total_safety_or_fatigue_alerts_pct": 7.090464547677261,
+      "pose_only_physio_detection_rate_pct": 0.0,
+      "multimodal_physio_detection_rate_pct": 100.0
+    },
+    "per_exercise_hr": [
+      {
+        "exercise": "bicep_curls",
+        "num_windows": 300,
+        "mean_bpm": 109.55570220947266,
+        "std_bpm": 28.26228141784668,
+        "peak_bpm_p95": 174.8105010986328,
+        "mean_slope_bpm_s": 0.16762898862361908,
+        "high_intensity_pct": 17.333333333333336
+      },
+      {
+        "exercise": "dumbbell_rows",
+        "num_windows": 285,
+        "mean_bpm": 114.00139617919922,
+        "std_bpm": 18.07564926147461,
+        "peak_bpm_p95": 141.5791778564453,
+        "mean_slope_bpm_s": -0.017505310475826263,
+        "high_intensity_pct": 6.315789473684211
+      },
+      {
+        "exercise": "dumbbell_shoulder_press",
+        "num_windows": 301,
+        "mean_bpm": 102.79386138916016,
+        "std_bpm": 13.436858177185059,
+        "peak_bpm_p95": 133.13294982910156,
+        "mean_slope_bpm_s": -0.08259718120098114,
+        "high_intensity_pct": 0.0
+      },
+      {
+        "exercise": "jumping_jacks",
+        "num_windows": 153,
+        "mean_bpm": 102.65960693359375,
+        "std_bpm": 12.645570755004883,
+        "peak_bpm_p95": 121.68814086914062,
+        "mean_slope_bpm_s": 0.13625702261924744,
+        "high_intensity_pct": 0.0
+      },
+      {
+        "exercise": "lateral_shoulder_raises",
+        "num_windows": 316,
+        "mean_bpm": 110.55624389648438,
+        "std_bpm": 28.58517074584961,
+        "peak_bpm_p95": 157.07809448242188,
+        "mean_slope_bpm_s": 0.027543550357222557,
+        "high_intensity_pct": 25.949367088607595
+      },
+      {
+        "exercise": "lunges",
+        "num_windows": 490,
+        "mean_bpm": 119.63709259033203,
+        "std_bpm": 16.40967559814453,
+        "peak_bpm_p95": 151.62677001953125,
+        "mean_slope_bpm_s": 0.022193776443600655,
+        "high_intensity_pct": 9.183673469387756
+      },
+      {
+        "exercise": "pushups",
+        "num_windows": 279,
+        "mean_bpm": 107.3188247680664,
+        "std_bpm": 12.426709175109863,
+        "peak_bpm_p95": 129.5410614013672,
+        "mean_slope_bpm_s": 0.03627984970808029,
+        "high_intensity_pct": 0.0
+      },
+      {
+        "exercise": "situps",
+        "num_windows": 452,
+        "mean_bpm": 106.8454360961914,
+        "std_bpm": 12.553894996643066,
+        "peak_bpm_p95": 133.61903381347656,
+        "mean_slope_bpm_s": 0.13196098804473877,
+        "high_intensity_pct": 0.0
+      },
+      {
+        "exercise": "squats",
+        "num_windows": 373,
+        "mean_bpm": 101.88407897949219,
+        "std_bpm": 14.113120079040527,
+        "peak_bpm_p95": 127.1086654663086,
+        "mean_slope_bpm_s": -0.009333726018667221,
+        "high_intensity_pct": 0.0
+      },
+      {
+        "exercise": "tricep_extensions",
+        "num_windows": 323,
+        "mean_bpm": 106.79859161376953,
+        "std_bpm": 15.319093704223633,
+        "peak_bpm_p95": 136.57461547851562,
+        "mean_slope_bpm_s": 0.06394781172275543,
+        "high_intensity_pct": 2.476780185758514
+      }
+    ]
+  },
+  "latency_benchmark": {
+    "gpu_name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "pipeline_stages_cpu": {
+      "skeleton_norm_ms": {
+        "mean": 0.04715399958513444,
+        "p95": 0.06323000125121322
+      },
+      "hr_align_ms": {
+        "mean": 0.031275999936042354,
+        "p95": 0.06550500402227044
+      },
+      "postprocess_coaching_ms": {
+        "mean": 0.010822249860211741,
+        "p95": 0.011999989510513842
+      }
+    },
+    "gpu_batch_latency": {
+      "pose_only": {
+        "1": {
+          "batch_size": 1,
+          "mean_ms_per_batch": 8.525430500158109,
+          "mean_ms_per_sample": 8.525430500158109,
+          "p50_ms": 8.206049998989329,
+          "p95_ms": 12.661730003310364,
+          "p99_ms": 14.279403993714357,
+          "min_ms": 5.440300010377541,
+          "max_ms": 15.68799999949988,
+          "throughput_samples_per_sec": 117.29612950119697
+        },
+        "8": {
+          "batch_size": 8,
+          "mean_ms_per_batch": 13.251372728987146,
+          "mean_ms_per_sample": 1.6564215911233933,
+          "p50_ms": 13.111800006299745,
+          "p95_ms": 15.242050001688767,
+          "p99_ms": 15.5636650044471,
+          "min_ms": 11.175399995408952,
+          "max_ms": 15.732600004412234,
+          "throughput_samples_per_sec": 603.7110391212633
+        },
+        "16": {
+          "batch_size": 16,
+          "mean_ms_per_batch": 24.644578788314845,
+          "mean_ms_per_sample": 1.5402861742696778,
+          "p50_ms": 24.48844999889843,
+          "p95_ms": 27.02264999606996,
+          "p99_ms": 28.088220002246086,
+          "min_ms": 22.047799997380935,
+          "max_ms": 28.5647999990033,
+          "throughput_samples_per_sec": 649.2300045958324
+        },
+        "32": {
+          "batch_size": 32,
+          "mean_ms_per_batch": 50.828801516521104,
+          "mean_ms_per_sample": 1.5884000473912845,
+          "p50_ms": 50.984800000151154,
+          "p95_ms": 53.04945000534644,
+          "p99_ms": 53.2153250038391,
+          "min_ms": 46.247499994933605,
+          "max_ms": 53.345000007539056,
+          "throughput_samples_per_sec": 629.564322692104
+        },
+        "64": {
+          "batch_size": 64,
+          "mean_ms_per_batch": 111.93021666831831,
+          "mean_ms_per_sample": 1.7489096354424736,
+          "p50_ms": 112.19460000575054,
+          "p95_ms": 119.25482500009821,
+          "p99_ms": 120.37725500122178,
+          "min_ms": 104.05129998980556,
+          "max_ms": 120.52630000107456,
+          "throughput_samples_per_sec": 571.7848308080253
+        }
+      },
+      "multimodal_hr": {
+        "1": {
+          "batch_size": 1,
+          "mean_ms_per_batch": 8.900864499737509,
+          "mean_ms_per_sample": 8.900864499737509,
+          "p50_ms": 8.692200004588813,
+          "p95_ms": 11.340885002573485,
+          "p99_ms": 13.386478009779237,
+          "min_ms": 5.604200006928295,
+          "max_ms": 13.797999999951571,
+          "throughput_samples_per_sec": 112.34863759913327
+        },
+        "8": {
+          "batch_size": 8,
+          "mean_ms_per_batch": 14.729372726419983,
+          "mean_ms_per_sample": 1.841171590802498,
+          "p50_ms": 14.387099996383768,
+          "p95_ms": 17.35040000130539,
+          "p99_ms": 19.196255005226696,
+          "min_ms": 11.452200007624924,
+          "max_ms": 19.869200012180954,
+          "throughput_samples_per_sec": 543.1324299133561
+        },
+        "16": {
+          "batch_size": 16,
+          "mean_ms_per_batch": 27.16416969655477,
+          "mean_ms_per_sample": 1.697760606034673,
+          "p50_ms": 27.053700003307313,
+          "p95_ms": 29.66454999477719,
+          "p99_ms": 30.108030002156738,
+          "min_ms": 24.39740000409074,
+          "max_ms": 30.180700006894767,
+          "throughput_samples_per_sec": 589.0111930065464
+        },
+        "32": {
+          "batch_size": 32,
+          "mean_ms_per_batch": 48.56248181838027,
+          "mean_ms_per_sample": 1.5175775568243834,
+          "p50_ms": 44.802500000514556,
+          "p95_ms": 58.467974995437544,
+          "p99_ms": 59.42276500063599,
+          "min_ms": 41.058299990254454,
+          "max_ms": 59.527999997953884,
+          "throughput_samples_per_sec": 658.9449056511855
+        },
+        "64": {
+          "batch_size": 64,
+          "mean_ms_per_batch": 92.63381969680212,
+          "mean_ms_per_sample": 1.4474034327625331,
+          "p50_ms": 92.81175000069197,
+          "p95_ms": 95.7240499992622,
+          "p99_ms": 97.06634999893139,
+          "min_ms": 85.5228000000352,
+          "max_ms": 98.04070000245702,
+          "throughput_samples_per_sec": 690.8923782855668
+        }
+      }
+    },
+    "cpu_batch_latency": {
+      "pose_only": {
+        "1": {
+          "batch_size": 1,
+          "mean_ms_per_batch": 27.14248000047519,
+          "mean_ms_per_sample": 27.14248000047519,
+          "p50_ms": 24.475949998304714,
+          "p95_ms": 39.91298501059645,
+          "p99_ms": 44.43557400183636,
+          "min_ms": 21.10790000006091,
+          "max_ms": 45.09210000105668,
+          "throughput_samples_per_sec": 36.8426171809832
+        },
+        "8": {
+          "batch_size": 8,
+          "mean_ms_per_batch": 71.91923999889696,
+          "mean_ms_per_sample": 8.98990499986212,
+          "p50_ms": 72.06189999851631,
+          "p95_ms": 75.70945500410744,
+          "p99_ms": 76.87337200070033,
+          "min_ms": 65.96880000142846,
+          "max_ms": 77.53059999959078,
+          "throughput_samples_per_sec": 111.23588069232514
+        },
+        "16": {
+          "batch_size": 16,
+          "mean_ms_per_batch": 138.55235500159324,
+          "mean_ms_per_sample": 8.659522187599578,
+          "p50_ms": 136.69139999547042,
+          "p95_ms": 153.47920000276645,
+          "p99_ms": 167.63516399791115,
+          "min_ms": 129.69339999835938,
+          "max_ms": 174.13349999696948,
+          "throughput_samples_per_sec": 115.47981266587647
+        }
+      },
+      "multimodal_hr": {
+        "1": {
+          "batch_size": 1,
+          "mean_ms_per_batch": 28.124814999318914,
+          "mean_ms_per_sample": 28.124814999318914,
+          "p50_ms": 27.85905000200728,
+          "p95_ms": 30.622544996731445,
+          "p99_ms": 32.25954000328784,
+          "min_ms": 23.7691999936942,
+          "max_ms": 32.424899996840395,
+          "throughput_samples_per_sec": 35.5557894344982
+        },
+        "8": {
+          "batch_size": 8,
+          "mean_ms_per_batch": 88.53912499835133,
+          "mean_ms_per_sample": 11.067390624793916,
+          "p50_ms": 88.70545000536367,
+          "p95_ms": 93.56937499542255,
+          "p99_ms": 94.36355600046227,
+          "min_ms": 82.68220000900328,
+          "max_ms": 94.57400000246707,
+          "throughput_samples_per_sec": 90.3555349135082
+        },
+        "16": {
+          "batch_size": 16,
+          "mean_ms_per_batch": 140.94932249900012,
+          "mean_ms_per_sample": 8.809332656187507,
+          "p50_ms": 138.46434999868507,
+          "p95_ms": 157.47755000120378,
+          "p99_ms": 159.9621919936908,
+          "min_ms": 130.3011999989394,
+          "max_ms": 160.2223999943817,
+          "throughput_samples_per_sec": 113.51597663843685
+        }
+      }
+    },
+    "end_to_end_batch1": {
+      "gpu": {
+        "pose_only": {
+          "skeleton_norm_ms": 0.04715399958513444,
+          "hr_align_ms": 0.0,
+          "inference_ms": 8.525430500158109,
+          "postprocess_ms": 0.010822249860211741,
+          "total_ms": 8.583406749603455,
+          "e2e_fps": 116.50385787044276,
+          "meets_30fps": true
+        },
+        "multimodal": {
+          "skeleton_norm_ms": 0.04715399958513444,
+          "hr_align_ms": 0.031275999936042354,
+          "inference_ms": 8.900864499737509,
+          "postprocess_ms": 0.010822249860211741,
+          "total_ms": 8.990116749118897,
+          "e2e_fps": 111.23326069130393,
+          "meets_30fps": true
+        },
+        "delta_total_ms": 0.4067099995154422
+      },
+      "cpu": {
+        "pose_only": {
+          "skeleton_norm_ms": 0.04715399958513444,
+          "hr_align_ms": 0.0,
+          "inference_ms": 27.14248000047519,
+          "postprocess_ms": 0.010822249860211741,
+          "total_ms": 27.200456249920535,
+          "e2e_fps": 36.76408920541255,
+          "meets_30fps": true
+        },
+        "multimodal": {
+          "skeleton_norm_ms": 0.04715399958513444,
+          "hr_align_ms": 0.031275999936042354,
+          "inference_ms": 28.124814999318914,
+          "postprocess_ms": 0.010822249860211741,
+          "total_ms": 28.214067248700303,
+          "e2e_fps": 35.443312415230224,
+          "meets_30fps": true
+        },
+        "delta_total_ms": 1.0136109987797681
+      }
+    }
+  }
+}

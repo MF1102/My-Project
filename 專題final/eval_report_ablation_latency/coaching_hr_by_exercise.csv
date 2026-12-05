@@ -1,0 +1,11 @@
+﻿exercise,num_windows,mean_bpm,std_bpm,peak_bpm_p95,mean_slope_bpm_s,high_intensity_ge140_pct
+bicep_curls,300,109.56,28.26,174.81,+0.168,17.33
+dumbbell_rows,285,114.00,18.08,141.58,-0.018,6.32
+dumbbell_shoulder_press,301,102.79,13.44,133.13,-0.083,0.00
+jumping_jacks,153,102.66,12.65,121.69,+0.136,0.00
+lateral_shoulder_raises,316,110.56,28.59,157.08,+0.028,25.95
+lunges,490,119.64,16.41,151.63,+0.022,9.18
+pushups,279,107.32,12.43,129.54,+0.036,0.00
+situps,452,106.85,12.55,133.62,+0.132,0.00
+squats,373,101.88,14.11,127.11,-0.009,0.00
+tricep_extensions,323,106.80,15.32,136.57,+0.064,2.48
