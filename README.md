@@ -13,10 +13,15 @@
   - [專案結構](#專案結構)
   - [一、專題 final：疲勞感知 AI 教練](#一專題-final疲勞感知-ai-教練)
     - [執行方式](#執行方式)
-    - [研究動機](#研究動機)
+    - [研究動機與整體目的](#研究動機與整體目的)
+    - [團隊分工與個人負責模組](#團隊分工與個人負責模組)
     - [系統四層架構](#系統四層架構)
     - [第三層：兩種模式](#第三層兩種模式)
     - [UX/UI 設計](#uxui-設計)
+    - [模型選擇與方法比較](#模型選擇與方法比較)
+    - [資料集規模與 8GB VRAM 優化](#資料集規模與-8gb-vram-優化)
+    - [量化實驗結果與延遲效能](#量化實驗結果與延遲效能)
+    - [系統限制與未來改善方向](#系統限制與未來改善方向)
     - [結論](#結論)
     - [主要參考文獻](#主要參考文獻)
   - [二、影音平台：JavaScript 網頁設計 (1122)](#二影音平台javascript-網頁設計-1122)
@@ -46,7 +51,7 @@
 來源：[專題final/README.md](./專題final/README.md)、[運行網址.md](./專題final/運行網址.md)
 
 **題目：** 基於混合專家系統之疲勞感知 AI 教練：融合時空圖卷積與雙軌生理感測
-**組員：** 陳冠庭 (412200213)、李沅羲 (413417097)，資工三C
+**組員：** 陳冠庭 (412200213)、李沅羲 (413417097)，資工四C
 
 ### 執行方式
 
@@ -61,29 +66,39 @@ uvicorn app:app --host 0.0.0.0 --port 8000
 - 需先設定環境變數 `GEMINI_API_KEY`
 - ngrok 網址是臨時的，每次重開都會變，最新網址記在 `運行網址.md`
 
-### 研究動機
+### 研究動機與整體目的
 
-- 市面健身 App 多半只做**影像骨架比對**，算次數或檢查靜態姿勢，看不到使用者的**內在疲勞與心肺壓力**。
-- 疲勞時容易出現**代償性發力**，是運動傷害的主因。
-- 因此打造「由外而內」的多模態感知：外在用 ST-GCN 看連續動作，內在用 BLE 心率 + rPPG 視覺心率看生理狀態。
+- **痛點**：市面健身 App 多半只做**影像骨架比對**，看不到使用者的**內在疲勞與心肺壓力**；力竭時容易出現**代償性發力**造成運動傷害。
+- **四大研究目的**：
+  1. **混合專家（MoE）場景自適應評估**：`WebModeSelector` 自動分流至居家徒手專家（`FitnessAIAgent`）或大重量重訓專家（`StrengthTrainingAgent`）。
+  2. **高可用雙軌生理感測與優雅降級**：結合 BLE 胸帶與非接觸式 rPPG，未配戴或斷訊時無縫切換。
+  3. **消費級 8GB VRAM 訓練與即時部署**：針對約 30 萬筆動作資料設計低顯存管線與輕量化模型。
+  4. **零視覺干擾與免持語音互動**：整合 `Gemini 2.5 Flash`、「Hey 教練」語音喚醒與減法式 RWD 介面。
+
+### 團隊分工與個人負責模組
+
+| 成員 | 主要負責領域 | 負責模組與工作內容 |
+| :---: | :--- | :--- |
+| **李沅羲** | 資料集與模型訓練、重訓模式專家、前後端串流與語音介面 | 蒐集整理約 30 萬筆資料與多模態對齊（`models/mmfit_dataset.py`），在 8GB VRAM 完成 `ST-GCN` / `PoseCrossAttModel` 訓練並建置 `exemplar_bank.pt`；獨立開發 `AI_Agent_Strength_Training.py`（啟發式幾何、FSM、`assess_rep`、非同步 Gemini 串接）；開發 `index.html`（極簡 RWD、Web Speech API 喚醒與 TTS）及 `app.py`（FastAPI WebSocket 與 ngrok 部署）。 |
+| **陳冠庭** | 雙軌生理訊號處理、智能分流引擎、居家模式整合 | 開發 `hr_service.py`（BLE GATT、R-R 區間與自動重連）與 `rPPG_service.py`（臉部 ROI、POS 色差投影與 FFT）；開發 `Mode_Selector.py`；整合 `AI_Agent_crossatt_multimodal_merged.py` 雙軌容錯切換與線上推論。 |
 
 ### 系統四層架構
 
 | 層級 | 名稱 | 重點 |
 | --- | --- | --- |
-| 1 | 多模態感知層 | **BLE 心率胸帶**（`hr_service.py`，R-R 區間、HRV）、**YOLOv8-pose** 擷取 17 個關節點、**rPPG** 臉部 ROI 色彩變化 → 去趨勢化 → FFT 推算心率 |
+| 1 | 多模態感知層 | **BLE 心率胸帶**（`hr_service.py`，R-R 區間、HRV）、**YOLOv8n-pose** 擷取 17 個關節點、**rPPG** 臉部 ROI 色彩變化 → 去趨勢化 → FFT 推算心率 |
 | 2 | 資料分發與融合決策 | **Mode_Selector**：依臉部置信度與 SNR 動態調整兩種心率的權重，互相備援 (Failover)；**Router 狀態機**：心率超過閾值就中斷訓練，切到疲勞防護路徑 |
 | 3 | AI 核心評估層 | 居家模式與重訓模式兩套分析（見下方） |
-| 4 | 生成式互動層 | **Gemini 2.5 Flash** 把分數與診斷代碼轉成有溫度的中文語音回饋；「**Hey 教練**」語音喚醒，免持操作 |
+| 4 | 生成式互動層 | **Gemini 2.5 Flash** 把分數與診斷代碼轉成 20 字內有溫度的繁中語音回饋；「**Hey 教練**」語音喚醒，免持操作 |
 
 ### 第三層：兩種模式
 
 **居家模式**
-- **疲勞路徑（左軌）：** 交給 Strength TrainingAgent，`get_angle` 用向量內積算關節夾角、抓代償動作，觸發 UP/DOWN 放鬆機制，引導離心收縮與呼吸調節。
-- **常規路徑（右軌）：** FitnessAgent 建立 `pose_history` 時間滑動窗 →
-  - **ST-GCN**：空間邊（骨架連結）+ 時間邊（同關節跨影格）
-  - **UnitDiff**：與 Exemplar 標準樣本做對比學習
-  - **PoseCrossAttModel**：交叉注意力融合心率與骨架誤差，輸出動作分數 + 診斷代碼
+- **疲勞路徑（左軌）：** 交給 `StrengthTrainingAgent`，`get_angle` 用向量內積算關節夾角、抓代償動作，觸發 UP/DOWN 放鬆機制，引導離心收縮與呼吸調節。
+- **常規路徑（右軌）：** `FitnessAIAgent` 建立 50 幀 `pose_history` 時間滑動窗 →
+  - **ST-GCN**：空間邊（25 點骨架連結）+ 時間邊（同關節跨影格）
+  - **UnitDiff**：與 `exemplar_bank.pt` 標準樣本做對比殘差學習
+  - **PoseCrossAttModel**：門控交叉注意力融合心率與骨架誤差，輸出動作分數 + 診斷代碼
 
 **重訓模式**（深蹲、肩推、划船）
 - 用**啟發式幾何演算法**做零延遲意圖識別，取代高延遲的神經網路分類。
@@ -95,13 +110,52 @@ uvicorn app:app --host 0.0.0.0 --port 8000
 
 - 全中文化、RWD。
 - **減法設計**：移除進度條與計時器、縮小評估字級，畫面焦點留給使用者的動作。
-- 「視覺極簡、聽覺輔助」：用語音引導修正，幫助進入心流狀態。
+- 「視覺極簡、聽覺輔助」：用語音引導修正，支援「Hey 教練」喚醒與 Barge-in 打斷，幫助進入心流狀態。
+
+### 模型選擇與方法比較
+
+| 任務階段 | 採用方案 | 相較候選方案的優勢 |
+| --- | --- | --- |
+| 姿態擷取 | **YOLOv8n-pose**（約 6.8 MB） | 比 MediaPipe 更抗全身大範圍移動與側面遮擋，比 HRNet 省顯存與算力 |
+| 居家連續動作 | **ST-GCN** | 處理 `(3, 50, 25, 1)` 骨架圖，比 3D CNN（`I3D`）省 VRAM 且不受背景光影干擾，比單幀 2D 具時序資訊 |
+| 重訓複合動作 | **啟發式幾何 + FSM** | 零神經網路延遲，直接輸出明確物理角度（如深蹲 `≤110°`），可解釋性高 |
+| 評分與融合 | **UnitDiff + PoseCrossAttModel** | 透過 L2 正規化殘差與可學習門控 `tanh(alpha)`，避免直接 Concat 被單一模態主導 |
+| 語音指導 | **Gemini 2.5 Flash**（非同步） | 比罐頭語音具動態個人化能力，比 Pro 模型首字延遲更低 |
+
+### 資料集規模與 8GB VRAM 優化
+
+- **資料規模**：使用約 **30 萬筆**健身影片（QEVD 超過 140 類動作 + MM-Fit 心率對齊），離線轉為骨架序列並透過 ST-GCN 壓縮成約 **565 KB** 的 `exemplar_bank.pt` 供毫秒級比對。
+- **8GB VRAM 三大優化**：
+  1. **記憶體映射按需讀取**：`np.load(..., mmap_mode='r')` 僅讀取當下 Batch 區間，避免 OOM。
+  2. **固定時間視窗（`T=50`）**：超長截斷、不足補零，固定輸入形狀 `(3, 50, 25, 1)`，消除顯存峰值。
+  3. **輕量化網路與無梯度推論**：`hidden=128`、2 層 GatedCrossAttentionBlock（4 Heads），ST-GCN 權重約 12.4 MB、融合模型約 19.1 MB，搭配 `torch.no_grad()`。
+
+### 量化實驗結果與延遲效能
+
+於 **MM-Fit 10 類動作**進行嚴格跨受試者（Cross-Subject）評估（`ST-GCN` 參數量 `3,076,682`）：
+
+- **動作辨識準確率**
+  - **Hold-out（8 位未見受試者，4,357 視窗 / 229 組）**：Window Acc **98.71%**、Macro-F1 **98.69%**、Segment Acc **98.25%**、Top-3 **100.00%**、ECE `0.0087`。
+  - **5-Fold 跨受試者 OOF（全 21 位，12,141 視窗 / 616 組）**：Window Acc **98.76%**（各折平均 `98.74% ± 1.70%`）、Macro-F1 **98.82%**、Segment Acc **98.70%**、ROC-AUC `0.99969`、ECE `0.0076`；21 位中有 18 位動作組達 100%。
+- **生理訊號消融實驗（18 組受試者，Test 6 位 / 3,272 視窗）**
+  - `Pose-Only ST-GCN`：Window Acc **96.79%**、Segment Acc **98.22%**，但生理過載／急升風險偵測率 **0%**。
+  - `Pose + HR ST-GCN`：Window Acc **94.83%**（-1.96%，因跨受試者基礎心率差異與生理延遲），但高強度過載／急升風險偵測率 **100%**（232 / 232 視窗，佔測試集 7.09%）。
+  - **架構印證**：證明「視覺骨架專責動作辨識、雙軌心率獨立驅動疲勞防護狀態機與 Gemini 決策」的**解耦設計**最佳，同時保有 98.76% 辨識精度與 100% 過載預警。
+- **推論延遲（`Batch=1` 端到端）與防阻塞串流**
+  - **RTX 4060 Laptop GPU**：Pose-Only **8.583 ms（116.5 FPS）**、Pose+HR **8.990 ms（111.2 FPS）**（僅增 +0.407 ms；`Batch=64` 吞吐 `690.9 samples/sec`）。
+  - **純 CPU**：Pose-Only **27.200 ms（36.8 FPS）**、Pose+HR **28.214 ms（35.4 FPS）**，皆優於即時 30 FPS（≤33.3 ms）。
+  - **四層防阻塞機制**：前端 `640×480` JPEG 0.4 + `isProcessing` Frame-Locking（1500 ms 超時解鎖）、重訓零 NN 開銷、居家 `deque(50)` 滑動視窗、Gemini 獨立背景執行緒非同步呼叫。
+
+### 系統限制與未來改善方向
+
+- **目前限制**：單視角 2D 缺乏 Z 軸深度；rPPG 固定框易受大幅位移與光源干擾且需 150 幀暖機；線上 `hr_norm`/HRV 尚未完全動態閉環且 `gym` 器械樣本待補；尚未完成跨裝置全鏈路延遲壓測，且語音喚醒依賴瀏覽器 `Web Speech API`。
+- **未來方向**：串接 2D-to-3D 姿態提升（MotionBERT / VideoPose3D）、動態臉部追蹤 rPPG 搭配帶通濾波（`0.75–3.0 Hz`）與 CHROM/POS、打通 HRV 與 `%HRR` 閉環及跨裝置壓測、擴充 `gym` 器械範本與導入本地語音辨識（Whisper Tiny / WebGPU）。
 
 ### 結論
 
-- 雙軌心率在晃動、光影變化、流汗等情境下，決策心率準確率維持 **95% 以上**。
-- ST-GCN + UnitDiff 能精準計數，並抓出膝蓋內夾、腰部下沉等動態瑕疵。
-- 未來方向：擴充 Exemplar 樣本庫支援器械訓練、提升 rPPG 在低光源下的抗噪能力。
+- 雙軌心率在晃動、光影變化、流汗等情境下維持 **95% 以上**決策心率準確率，搭配解耦式疲勞防護狀態機達成 100% 生理過載預警。
+- ST-GCN 在 5-Fold 跨受試者評估達 **98.76%** 準確率，且於 GPU / CPU 皆能以高於 30 FPS 即時推論。
+- 搭配 Gemini 2.5 Flash、減法式 UI 與「Hey 教練」免持語音互動，打造兼顧安全與心流體驗的居家／重訓 AI 教練。
 
 ### 主要參考文獻
 
@@ -205,7 +259,7 @@ YOLOv8 (Ultralytics, 2023)、Gemini 2.5 Flash (Google DeepMind)、ST-GCN (Yan et
 
 | 類別 | 技術 |
 | --- | --- |
-| 前端 | HTML、CSS / SCSS、RWD（breakpoints、Grid `minmax`）、JavaScript（DOM、ES Module、Promise、async/await、Fetch / XHR） |
-| 後端 / 資料庫 | Supabase（PostgreSQL、Storage、RLS、Foreign Key）、FastAPI |
-| AI / 感測 | YOLOv8-pose、ST-GCN、Cross-Attention、對比學習、rPPG + FFT、BLE GATT、Gemini 2.5 Flash |
+| 前端 | HTML、CSS / SCSS、RWD（breakpoints、Grid `minmax`）、JavaScript（DOM、ES Module、Promise、async/await、Fetch / XHR、Web Speech API / TTS） |
+| 後端 / 資料庫 | Supabase（PostgreSQL、Storage、RLS、Foreign Key）、FastAPI（WebSocket） |
+| AI / 感測 | YOLOv8n-pose、ST-GCN、Gated Cross-Attention、UnitDiff 對比學習、rPPG + POS/FFT、BLE GATT、Gemini 2.5 Flash |
 | 部署 / 工具 | Git / GitHub、Vercel、ngrok |
