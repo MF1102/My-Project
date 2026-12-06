@@ -56,15 +56,23 @@
 ### 執行方式
 
 ```bash
-# 1. 啟動 FastAPI 伺服器
+# 1. 安裝依賴並設定環境變數（填入 GEMINI_API_KEY，選填 BLE_HR_ADDRESS）
+pip install -r requirements.txt
+copy .env.example .env
+
+# 2. 啟動 FastAPI 伺服器
 uvicorn app:app --host 0.0.0.0 --port 8000
-# 2. （選用）用 ngrok 產生對外網址
+
+# 3. （選用）用 ngrok 產生對外網址
 .\ngrok http 8000
 ```
 
-- 本機測試直接開 http://localhost:8000
-- 需先設定環境變數 `GEMINI_API_KEY`
-- ngrok 網址是臨時的，每次重開都會變，最新網址記在 `運行網址.md`
+- 本機測試直接開 http://localhost:8000 ；若未設定 `GEMINI_API_KEY`，系統會自動切換為內建規則式教練回饋。
+- ngrok 網址是臨時的，每次重開都會變，最新網址記在 `運行網址.md`。
+- **進階功能入口**：
+  - **🧪 Demo / 效能面板**（右上角預設收合）：即時監控 WebSocket 端到端延遲（ms / FPS），支援「模擬心率滑桿」與「模擬 BLE 斷線 → rPPG 接管」測試。
+  - **⏹️ 停止並結算**：自動彈出個人訓練總結報告（心率四區間分布、AI 教練總評、JSON 下載），並保存至本地 SQLite 歷史紀錄（`GET /api/history`）。
+  - **Apple Watch 心率串接（`POST /api/hr`）**：支援接收 Apple Watch（`apple_watch/WatchHRSender.swift`）、iOS 捷徑或 Webhook 推播即時心率（`{"hr": 132, "source": "AppleWatch"}`），逾時 10 秒自動降級回 BLE 或 rPPG。
 
 ### 研究動機與整體目的
 
@@ -86,7 +94,7 @@ uvicorn app:app --host 0.0.0.0 --port 8000
 
 | 層級 | 名稱 | 重點 |
 | --- | --- | --- |
-| 1 | 多模態感知層 | **BLE 心率胸帶**（`hr_service.py`，R-R 區間、HRV）、**YOLOv8n-pose** 擷取 17 個關節點、**rPPG** 臉部 ROI 色彩變化 → 去趨勢化 → FFT 推算心率 |
+| 1 | 多模態感知層 | **BLE 心率胸帶**（`hr_service.py`，R-R 區間、HRV）、**Apple Watch / HTTP API**（`POST /api/hr`）、**YOLOv8n-pose** 擷取 17 個關節點、**rPPG**（臉部關鍵點動態追蹤額頭 ROI → POS 色差投影 → Butterworth 帶通濾波 `0.75–3.0 Hz` → 自適應 FPS / FFT 推算心率） |
 | 2 | 資料分發與融合決策 | **Mode_Selector**：依臉部置信度與 SNR 動態調整兩種心率的權重，互相備援 (Failover)；**Router 狀態機**：心率超過閾值就中斷訓練，切到疲勞防護路徑 |
 | 3 | AI 核心評估層 | 居家模式與重訓模式兩套分析（見下方） |
 | 4 | 生成式互動層 | **Gemini 2.5 Flash** 把分數與診斷代碼轉成 20 字內有溫度的繁中語音回饋；「**Hey 教練**」語音喚醒，免持操作 |
@@ -104,7 +112,7 @@ uvicorn app:app --host 0.0.0.0 --port 8000
 - 用**啟發式幾何演算法**做零延遲意圖識別，取代高延遲的神經網路分類。
 - **關節幾何 + FSM**：追蹤髖-膝-踝夾角，UP/DOWN 狀態機切出離心與向心階段。
 - **assess_rep 評估引擎**：BLE 為主、rPPG 為備援（優雅降級）；心率越高，同樣的姿勢偏差扣分越重（例如 170 BPM 以上視為力竭代償）。
-- 輸出 Rep Score 與診斷代碼（如 `KNEE_CAVE`、`NOT_DEEP_ENOUGH`）。
+- 輸出 Rep Score 與診斷代碼（如 `KNEE_CAVE`、`NOT_DEEP_ENOUGH`、左右不對稱代償 `ASYMMETRY`）。
 
 ### UX/UI 設計
 
@@ -148,8 +156,9 @@ uvicorn app:app --host 0.0.0.0 --port 8000
 
 ### 系統限制與未來改善方向
 
-- **目前限制**：單視角 2D 缺乏 Z 軸深度；rPPG 固定框易受大幅位移與光源干擾且需 150 幀暖機；線上 `hr_norm`/HRV 尚未完全動態閉環且 `gym` 器械樣本待補；尚未完成跨裝置全鏈路延遲壓測，且語音喚醒依賴瀏覽器 `Web Speech API`。
-- **未來方向**：串接 2D-to-3D 姿態提升（MotionBERT / VideoPose3D）、動態臉部追蹤 rPPG 搭配帶通濾波（`0.75–3.0 Hz`）與 CHROM/POS、打通 HRV 與 `%HRR` 閉環及跨裝置壓測、擴充 `gym` 器械範本與導入本地語音辨識（Whisper Tiny / WebGPU）。
+- **近期已升級項目**：`rPPG_service.py` 已升級為 YOLOv8-pose 動態額頭 ROI、POS 色差投影、Butterworth 帶通濾波（`0.75–3.0 Hz`）與前 60 幀暖機；已完成 `WebModeSelector` 真實雙軌心率接入、`FitnessAIAgent` 動態 `hr_norm` 傳入、重訓 `ASYMMETRY` 檢測，以及 `app.py` 即時端到端延遲／FPS 遙測。
+- **目前限制**：單視角 2D 缺乏 Z 軸深度；rPPG 在極低光源、強背光、頻閃或背對鏡頭時光學雜訊仍高（需 60 幀暖機）；HRV（SDNN / RMSSD）尚未獨立作為模型輸入且 `gym` 器械樣本待擴充；尚未建立多款行動端與 4G/5G 跨網路長期壓測報表，且語音喚醒依賴瀏覽器 `Web Speech API`。
+- **未來方向**：串接 2D-to-3D 姿態提升（MotionBERT / VideoPose3D）、進一步強化動態 rPPG 抗噪能力、打通 HRV 與 `%HRR` 閉環及跨裝置壓測、擴充 `gym` 器械範本與導入本地語音辨識（Whisper Tiny / WebGPU）。
 
 ### 結論
 
@@ -260,6 +269,6 @@ YOLOv8 (Ultralytics, 2023)、Gemini 2.5 Flash (Google DeepMind)、ST-GCN (Yan et
 | 類別 | 技術 |
 | --- | --- |
 | 前端 | HTML、CSS / SCSS、RWD（breakpoints、Grid `minmax`）、JavaScript（DOM、ES Module、Promise、async/await、Fetch / XHR、Web Speech API / TTS） |
-| 後端 / 資料庫 | Supabase（PostgreSQL、Storage、RLS、Foreign Key）、FastAPI（WebSocket） |
-| AI / 感測 | YOLOv8n-pose、ST-GCN、Gated Cross-Attention、UnitDiff 對比學習、rPPG + POS/FFT、BLE GATT、Gemini 2.5 Flash |
+| 後端 / 資料庫 | Supabase（PostgreSQL、Storage、RLS、Foreign Key）、FastAPI（WebSocket / REST API）、SQLite |
+| AI / 感測 | YOLOv8n-pose、ST-GCN、Gated Cross-Attention、UnitDiff 對比學習、rPPG（動態 ROI / POS / Butterworth / FFT）、BLE GATT、Apple Watch 心率推播、Gemini 2.5 Flash |
 | 部署 / 工具 | Git / GitHub、Vercel、ngrok |
