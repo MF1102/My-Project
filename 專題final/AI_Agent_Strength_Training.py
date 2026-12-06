@@ -9,11 +9,12 @@ import threading
 import time
 from google import genai
 
-# 🆕 載入藍牙心率微服務 (主線)
+# 🆕 載入藍牙心率微服務 (主線) 與外部 HTTP 心率 (Apple Watch)
 try:
-    from hr_service import HeartRateService
+    from hr_service import HeartRateService, external_hr_store
 except ImportError:
     HeartRateService = None
+    external_hr_store = None
 
 # 🆕 載入視覺心率微服務 (備援)
 try:
@@ -33,13 +34,18 @@ class StrengthTrainingAgent:
         self.hr_sensor_rppg = None
         self.current_hr_source = "None"
         self._ble_was_connected = False # 紀錄藍牙是否曾經連線過
+        self.sim_hr = None              # Demo 模擬心率覆寫
+        self.force_ble_drop = False     # Demo 模擬 BLE 斷線接管
+        self.last_asymmetry_deg = 0.0   # 左右關節不對稱角度差
+        self.diagnostic_code = "OK"
         
         print("🔍 正在初始化多模態生理感測模組...")
         
-        # 1. 優先嘗試：啟動藍牙心率感測器
+        # 1. 優先嘗試：啟動藍牙心率感測器 (預設自動掃描 HeartCast / 0x180D；若需鎖定特定 MAC 可設 BLE_HR_ADDRESS)
+        ble_addr = os.getenv("BLE_HR_ADDRESS", "").strip() or None
         if HeartRateService:
             try:
-                self.hr_sensor_ble = HeartRateService(address="EE:F6:A0:C6:9D:19")
+                self.hr_sensor_ble = HeartRateService(address=ble_addr)
                 self.current_hr_source = "BLE"
                 print("✅ 系統提示：藍牙心率感測器監聽中 (主線)")
             except Exception as e:
@@ -65,15 +71,68 @@ class StrengthTrainingAgent:
         self.feedback = "請準備開始"
         self.current_angle = 180.0 
         
-        self.gemini_client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+        api_key = os.getenv("GEMINI_API_KEY")
+        self.gemini_client = genai.Client(api_key=api_key) if api_key else None
         self.gemini_advice = "準備好就開始吧！"
         self.is_calling_gemini = False
 
+    def set_demo_override(self, sim_hr=None, force_ble_drop=False):
+        """供網頁端 Demo 控制面板動態覆寫模擬心率或觸發 BLE 斷線降級"""
+        self.sim_hr = int(sim_hr) if sim_hr is not None else None
+        self.force_ble_drop = bool(force_ble_drop)
+        if self.force_ble_drop:
+            self.current_hr_source = "rPPG (備援)"
+            if RPPGService and not self.hr_sensor_rppg:
+                self.hr_sensor_rppg = RPPGService(window_size=150)
+        if self.sim_hr is not None:
+            self.real_heart_rate = self.sim_hr
+            if self.sim_hr >= 150:
+                self.gemini_advice = f"心率飆升至 {self.sim_hr} BPM！請放慢節奏深呼吸！"
+
+    def chat_with_coach(self, user_msg: str) -> str:
+        """處理前端「Hey 教練」語音提問"""
+        if not self.gemini_client:
+            if self.real_heart_rate >= 150:
+                reply = f"目前心率 {self.real_heart_rate} 偏高，先暫停喝口水調整呼吸！"
+            else:
+                reply = f"收到！你目前已完成 {self.rep_counts.get(self.current_exercise, 0)} 下{self.current_exercise}，保持核心穩定！"
+            self.gemini_advice = reply
+            return reply
+
+        prompt = f"""
+        你是一位專業且親切的 AI 健身教練，正在即時指導使用者進行重訓。
+        目前動作：{self.current_exercise}（已完成 {self.rep_counts.get(self.current_exercise, 0)} 下，最新評分 {self.last_score}/100，左右角度差 {self.last_asymmetry_deg:.1f}°）
+        目前即時心率：{self.real_heart_rate} BPM（來源：{self.current_hr_source}）
+        使用者剛剛用語音問你：「{user_msg}」
+        請用繁體中文在 30 字內直接口語回覆，若心率 ≥ 150 BPM 請優先提醒安全與休息。
+        """
+        try:
+            response = self.gemini_client.models.generate_content(
+                model='gemini-2.5-flash',
+                contents=prompt
+            )
+            reply = response.text.strip()
+        except Exception:
+            reply = "我在！保持穩定呼吸，注意關節對齊再繼續喔！"
+        self.gemini_advice = reply
+        return reply
+
     def _ask_gemini_coach(self, rep, score, min_angle, basic_feedback):
+        if not self.gemini_client:
+            if self.real_heart_rate >= 150:
+                self.gemini_advice = f"心率 {self.real_heart_rate} 過高！請減緩動作注意安全！"
+            elif self.diagnostic_code == "ASYMMETRY":
+                self.gemini_advice = f"左右受力差 {self.last_asymmetry_deg:.0f}°，請保持雙側對稱！"
+            else:
+                self.gemini_advice = f"第 {rep} 下{basic_feedback}，繼續保持！"
+            self.is_calling_gemini = False
+            return
+
+        asym_note = f"；偵測到左右不對稱代償（角度差 {self.last_asymmetry_deg:.1f}度）" if self.diagnostic_code == "ASYMMETRY" else ""
         prompt = f"""
         你是一個充滿活力且嚴格的 AI 健身教練。
         玩家剛完成了第 {rep} 下{self.current_exercise}。
-        系統診斷：{basic_feedback} (本次角度 {min_angle:.1f}度，評分 {score}/100)
+        系統診斷：{basic_feedback} (本次角度 {min_angle:.1f}度，評分 {score}/100{asym_note})
         目前即時心率：{self.real_heart_rate} BPM
         
         請根據這個表現，用一句話（限 20 字內）給予熱情鼓勵或精準糾正。如果心率大於 150 且分數較低，請務必提醒注意安全。口吻要像真人教練。
@@ -148,7 +207,12 @@ class StrengthTrainingAgent:
                 self.pose_buffer = []
         
         if self.current_exercise == "深蹲":
-            self.current_angle = self.get_angle(kps, 11, 13, 15)
+            left_angle = self.get_angle(kps, 11, 13, 15)
+            right_angle = self.get_angle(kps, 12, 14, 16)
+            self.current_angle = left_angle
+            if kps[11][2] > 0.4 and kps[13][2] > 0.4 and kps[12][2] > 0.4 and kps[14][2] > 0.4:
+                self.last_asymmetry_deg = abs(left_angle - right_angle)
+                self.diagnostic_code = "ASYMMETRY" if self.last_asymmetry_deg > 15.0 else "OK"
             if self.current_angle < 140 and self.stages["深蹲"] == "UP":
                 self.stages["深蹲"] = "DOWN"
                 self.pose_buffer = []
@@ -159,7 +223,12 @@ class StrengthTrainingAgent:
             if self.stages["深蹲"] == "DOWN": self.pose_buffer.append(self.current_angle)
                 
         elif self.current_exercise == "肩推":
-            self.current_angle = self.get_angle(kps, 5, 7, 9)
+            left_angle = self.get_angle(kps, 5, 7, 9)
+            right_angle = self.get_angle(kps, 6, 8, 10)
+            self.current_angle = left_angle
+            if kps[5][2] > 0.4 and kps[7][2] > 0.4 and kps[6][2] > 0.4 and kps[8][2] > 0.4:
+                self.last_asymmetry_deg = abs(left_angle - right_angle)
+                self.diagnostic_code = "ASYMMETRY" if self.last_asymmetry_deg > 15.0 else "OK"
             if self.current_angle > 140 and self.stages["肩推"] == "DOWN":
                 self.stages["肩推"] = "UP"
                 self.pose_buffer = []
@@ -170,7 +239,12 @@ class StrengthTrainingAgent:
             if self.stages["肩推"] == "UP": self.pose_buffer.append(self.current_angle)
 
         elif self.current_exercise == "划船":
-            self.current_angle = self.get_angle(kps, 5, 7, 9)
+            left_angle = self.get_angle(kps, 5, 7, 9)
+            right_angle = self.get_angle(kps, 6, 8, 10)
+            self.current_angle = left_angle
+            if kps[5][2] > 0.4 and kps[7][2] > 0.4 and kps[6][2] > 0.4 and kps[8][2] > 0.4:
+                self.last_asymmetry_deg = abs(left_angle - right_angle)
+                self.diagnostic_code = "ASYMMETRY" if self.last_asymmetry_deg > 15.0 else "OK"
             if self.current_angle < 100 and self.stages["划船"] == "DOWN": 
                 self.stages["划船"] = "UP"
                 self.pose_buffer = []
@@ -352,58 +426,62 @@ class StrengthTrainingAgent:
         frame[:] = cv2.cvtColor(np.array(img_pil), cv2.COLOR_RGB2BGR)[:]
 
     def process_frame(self, frame):
-        """專門給網頁端 (FastAPI) 呼叫的單幀處理邏輯，包含雙軌心率路由"""
-        
+        """專門給網頁端 (FastAPI) 呼叫的單幀處理邏輯，包含雙軌心率路由與動態臉部 rPPG"""
         # ==========================================
-        # 🚀 1. 核心容錯機制：雙軌心率自動路由 (新增超時切換)
+        # 1. YOLO 視覺辨識與骨架繪製（先取 kps 以便提供動態臉部 ROI 給 rPPG）
         # ==========================================
-        if self.current_hr_source == "BLE" and self.hr_sensor_ble:
-            if not hasattr(self, 'ble_wait_frames'): self.ble_wait_frames = 0
-            
-            # 追蹤藍牙連線狀態
-            if getattr(self.hr_sensor_ble, 'connected', False):
-                self.ble_wait_frames = 0 # 連上就重置計時器
-                self._ble_was_connected = True
-                hr_data = self.hr_sensor_ble.get_data()
-                if hr_data and hr_data.get("hr", 0) > 0:
-                    self.real_heart_rate = hr_data["hr"]
-            else:
-                self.ble_wait_frames += 1
-                # 💡 如果曾經連上卻斷線，或是「開局等了超過 30 幀 (約3秒)」都連不上
-                if self._ble_was_connected or self.ble_wait_frames > 30:
-                    print("⚠️ 藍牙未連線或逾時，系統自動切換至影像心率 (rPPG)！")
-                    self.current_hr_source = "rPPG"
-                    if RPPGService and not self.hr_sensor_rppg:
-                        self.hr_sensor_rppg = RPPGService(window_size=150)
-        
-        elif self.current_hr_source == "rPPG" and self.hr_sensor_rppg:
-            # 1. 使用 rPPG_service 抓取臉部 ROI 顏色均值
-            rgb_mean = self.hr_sensor_rppg.extract_roi_mean(frame, None)
-            # 2. POS 演算法處理訊號
-            signal = self.hr_sensor_rppg.process(rgb_mean)
-            
-            # 3. 透過 FFT 將訊號波轉換為 BPM 心率數值
-            if signal is not None and len(signal) >= 150:
-                fps = 10.0 # ⚠️ 網頁版串流大約是 10 FPS
-                freqs = np.fft.rfftfreq(len(signal), d=1.0/fps)
-                mags = np.abs(np.fft.rfft(signal))
-                
-                # 帶通濾波：只抓取 0.8Hz ~ 3.0Hz (相當於 48 ~ 180 BPM)
-                valid_idx = np.where((freqs >= 0.8) & (freqs <= 3.0))[0]
-                if len(valid_idx) > 0:
-                    peak_freq = freqs[valid_idx[np.argmax(mags[valid_idx])]]
-                    new_hr = int(peak_freq * 60)
-                    self.real_heart_rate = int((self.real_heart_rate * 0.7) + (new_hr * 0.3)) if self.real_heart_rate > 0 else new_hr
-
-        # ==========================================
-        # 2. YOLO 視覺辨識與骨架繪製
-        # ==========================================
+        primary_kps = None
         results = self.yolo(frame, verbose=False)
         for r in results:
             if r.keypoints is not None and len(r.keypoints.data) > 0:
                 kps = r.keypoints.data[0].cpu().numpy()
+                primary_kps = kps
                 self.count_logic(kps)
                 self._draw_skeleton(frame, kps)
+
+        # ==========================================
+        # 🚀 2. 核心容錯機制：三軌心率自動路由 (Demo > Apple Watch/HTTP > BLE > rPPG)
+        # ==========================================
+        ext_hr, ext_src = external_hr_store.get_fresh(max_age_sec=10.0) if external_hr_store else (0, None)
+        if self.sim_hr is not None:
+            self.real_heart_rate = self.sim_hr
+            self.current_hr_source = "rPPG (Demo備援)" if self.force_ble_drop else "Demo模擬"
+        elif ext_hr > 0 and not self.force_ble_drop:
+            self.real_heart_rate = ext_hr
+            self.current_hr_source = ext_src or "AppleWatch"
+        elif self.force_ble_drop:
+            self.current_hr_source = "rPPG (備援)"
+            if RPPGService and not self.hr_sensor_rppg:
+                self.hr_sensor_rppg = RPPGService(window_size=150)
+            if self.hr_sensor_rppg:
+                bpm = self.hr_sensor_rppg.estimate_bpm(frame, primary_kps)
+                if bpm > 0:
+                    self.real_heart_rate = bpm
+        elif self.hr_sensor_ble and getattr(self.hr_sensor_ble, 'connected', False):
+            # 只要 BLE / HeartCast 連上（包含中途重新連上），立刻升級回主線
+            if self.current_hr_source != "BLE":
+                dev = getattr(self.hr_sensor_ble, 'device_name', '') or 'BLE'
+                print(f"✅ 藍牙心率已連線 ({dev})，自動切回藍牙主線！")
+            self.current_hr_source = "BLE"
+            self.ble_wait_frames = 0
+            self._ble_was_connected = True
+            hr_data = self.hr_sensor_ble.get_data()
+            if hr_data and hr_data.get("hr", 0) > 0:
+                self.real_heart_rate = hr_data["hr"]
+        else:
+            # 尚未連上 BLE 時：前 80 幀等待掃描連線，之後暫由 rPPG 接管（仍持續偵測 BLE 上線即自動切回）
+            if not hasattr(self, 'ble_wait_frames'):
+                self.ble_wait_frames = 0
+            self.ble_wait_frames += 1
+            if self.current_hr_source == "BLE" and (self._ble_was_connected or self.ble_wait_frames > 80):
+                print("⚠️ 藍牙暫未連線，先由影像心率 (rPPG) 接管（藍牙連上後將自動切回）！")
+                self.current_hr_source = "rPPG"
+                if RPPGService and not self.hr_sensor_rppg:
+                    self.hr_sensor_rppg = RPPGService(window_size=150)
+            if self.current_hr_source.startswith("rPPG") and self.hr_sensor_rppg:
+                bpm = self.hr_sensor_rppg.estimate_bpm(frame, primary_kps)
+                if bpm > 0:
+                    self.real_heart_rate = bpm
         
         # ==========================================
         # 3. 繪製 UI 與回傳

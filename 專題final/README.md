@@ -19,6 +19,20 @@
 
 ## 執行方法
 
+### 1. 環境安裝與金鑰設定
+
+```bash
+# 安裝 Python 依賴套件
+pip install -r requirements.txt
+
+# 複製環境變數範本並填入 GEMINI_API_KEY（選填 BLE_HR_ADDRESS）
+copy .env.example .env
+```
+
+> 若未設定 `GEMINI_API_KEY`，系統仍可正常執行，並會自動切換為內建規則式教練回饋。
+
+### 2. 啟動伺服器
+
 開啟兩個終端機，分別執行：
 
 ```bash
@@ -30,6 +44,11 @@ uvicorn app:app --host 0.0.0.0 --port 8000
 ```
 
 > 本機測試可直接開啟 http://localhost:8000 ，不需要啟動 ngrok。
+>
+> **進階功能入口：**
+> - 訓練畫面右上角提供預設收合的 **「🧪 Demo / 效能」** 面板，可即時監控 WebSocket 端到端延遲（ms / FPS），並支援答辯展示用「模擬心率滑桿」與「模擬 BLE 斷線 → rPPG 接管」測試。
+> - 按下 **「⏹️ 停止並結算」** 後將自動彈出**個人訓練總結報告**（含心率四區間分布、AI 教練總評、JSON 報告下載），並永久保存至本地 SQLite 歷史紀錄（`GET /api/history`）。
+> - **Apple Watch 心率串接（`POST /api/hr`）：** 支援接收 Apple Watch（參考 [apple_watch/WatchHRSender.swift](file:///d:/靜態網頁/1N/My-Project/專題final/apple_watch/WatchHRSender.swift)）、iOS 捷徑或第三方 Webhook 推播之即時心率（`{"hr": 132, "source": "AppleWatch"}`），逾時 10 秒未收到新值將自動降級回 BLE 或 rPPG。
 
 ---
 
@@ -377,9 +396,9 @@ flowchart TD
 #### 目前系統的限制
 
 1. **單視角 2D 座標投影與拍攝角度限制：** 現行即時串流主要擷取單一網路攝影機之 `YOLOv8n-pose` 2D 關鍵點 `(x, y)` 並補零映射至 25 點結構，缺乏真實深度（Z 軸）資訊。若使用者站位角度與鏡頭平行度不佳，或發生嚴重肢體重疊遮擋，關節夾角計算與特徵比對精度將受到影響。
-2. **rPPG 視覺心率易受環境光源與大幅位移干擾：** 目前 `rPPG_service.py` 採用畫面固定比例區域擷取額頭 ROI 並結合 150 幀緩衝區進行簡化版色差投影與 FFT 轉換。當使用者在鏡頭前大幅度上下移動（如深蹲、波比跳離開預設框選區）或處於低光源、日光燈頻閃環境時，rPPG 訊號雜訊會明顯升高，且需累積滿 150 幀（約 5 秒）才能產出首筆估測值。
-3. **部分線上生理參數尚未完全動態閉環且器械樣本待擴充：** 網頁端 `WebModeSelector` 自動分流初期與 `FitnessAIAgent` 線上融合模型之 `hr_norm` 參數目前仍採用預設值佔位，尚未將即時心率與 `hr_service.py` 已解析出的 R-R 區間（HRV 心率變異度）完整動態傳入神經網路層；此外，`exemplar_bank.pt` 目前涵蓋 `qevd` 徒手訓練動作，`gym` 健身房器械訓練領域範本仍為空白。
-4. **跨裝置串流延遲驗證與瀏覽器相依性：** 雖已完成本機 GPU／CPU 之 ST-GCN 端到端推論延遲與消融基準量測，但尚未在多款不同行動端與跨網路環境下量測含 `YOLOv8n-pose`、WebSocket 編解碼與 `Gemini` 回覆之全鏈路延遲；同時前端「Hey 教練」免持語音喚醒依賴瀏覽器原生 `Web Speech API`，在非 Chromium 核心瀏覽器（如部分行動端內建瀏覽器或 Safari）相容性較受限。
+2. **rPPG 視覺心率在極端環境下的物理限制：** 雖已升級 `rPPG_service.py` 採用 YOLOv8-pose 臉部關鍵點動態追蹤額頭 ROI、POS 色差投影、Butterworth 帶通濾波（`0.75–3.0 Hz`）與實際時間戳記自適應 FPS 換算，但在極低光源、強烈背光、日光燈頻閃或使用者完全背對鏡頭時，非接觸式光學訊號雜訊仍會升高，且需累積前 60 幀暖機以產出穩定估測值。
+3. **器械動作範本庫與 HRV 進階特徵待擴充：** 系統已完成 `WebModeSelector` 真實雙軌心率接入、`FitnessAIAgent` 動態 `hr_norm` 正規化傳入與重訓左右不對稱代償（`ASYMMETRY`）檢測，但 `hr_service.py` 所解析之 R-R 區間（SDNN / RMSSD 心率變異度）尚未獨立作為模型輸入特徵；此外，`exemplar_bank.pt` 目前涵蓋 `qevd` 徒手訓練動作，`gym` 健身房器械訓練領域範本仍待擴充。
+4. **多裝置跨網路壓測與瀏覽器相依性：** 雖已於 `app.py` 內建即時端到端（解碼 + YOLO + AI + 編碼）延遲與 FPS 遙測並完成本機 GPU／CPU 推論基準量測，但尚未在多款不同行動端與 4G/5G 跨網路環境下建立長期壓測報表；同時前端「Hey 教練」免持語音喚醒依賴瀏覽器原生 `Web Speech API`，在非 Chromium 核心瀏覽器（如部分行動端內建瀏覽器或 Safari）相容性較受限。
 
 #### 未來可以改善的方向
 

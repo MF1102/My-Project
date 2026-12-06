@@ -19,11 +19,12 @@ import threading
 import time
 from google import genai
 
-# 🆕 載入藍牙心率微服務
+# 🆕 載入藍牙心率微服務與外部 HTTP 心率 (Apple Watch)
 try:
-    from hr_service import HeartRateService
+    from hr_service import HeartRateService, external_hr_store
 except ImportError:
     HeartRateService = None
+    external_hr_store = None
 
 # 🆕 載入視覺心率微服務 (rPPG)
 try:
@@ -57,13 +58,17 @@ class FitnessAIAgent:
         
         self.hr_sensor_ble = None
         self.hr_sensor_rppg = None
+        self.current_hr_source = "BLE"
+        self.sim_hr = None
+        self.force_ble_drop = False
         
         print("🔍 正在初始化居家模組：雙軌並行生理感測...")
         
-        # 1. 啟動藍牙心率感測器 (若有)
+        # 1. 啟動藍牙心率感測器 (預設自動掃描 HeartCast / 0x180D；若需鎖定特定 MAC 可設 BLE_HR_ADDRESS)
+        ble_addr = os.getenv("BLE_HR_ADDRESS", "").strip() or None
         if HeartRateService:
             try:
-                self.hr_sensor_ble = HeartRateService(address="EE:F6:A0:C6:9D:19")
+                self.hr_sensor_ble = HeartRateService(address=ble_addr)
                 print("✅ 居家模組：藍牙心率感測器監聽中...")
             except Exception as e:
                 print(f"⚠️ 藍牙連線失敗: {e}")
@@ -111,9 +116,51 @@ class FitnessAIAgent:
         self.score, self.action, self.feedback = 0, "偵測中", "請運動"
         self.diff_val = 0.0
 
-        self.gemini_client = genai.Client(api_key=os.getenv("GEMINI_API_KEY")) 
+        api_key = os.getenv("GEMINI_API_KEY")
+        self.gemini_client = genai.Client(api_key=api_key) if api_key else None
         self.gemini_advice = "等待 AI 教練講評中..."
         self.is_calling_gemini = False 
+
+    def set_demo_override(self, sim_hr=None, force_ble_drop=False):
+        """供網頁端 Demo 控制面板動態覆寫模擬心率或觸發 BLE 斷線優雅降級"""
+        self.sim_hr = int(sim_hr) if sim_hr is not None else None
+        self.force_ble_drop = bool(force_ble_drop)
+        if self.force_ble_drop:
+            self.ble_connected = False
+            self.is_graceful_degradation = True
+            self.current_hr_source = "rPPG (備援)"
+        if self.sim_hr is not None:
+            self.real_heart_rate = self.sim_hr
+            if self.sim_hr >= 150:
+                self.gemini_advice = f"心率達 {self.sim_hr} BPM！已觸發疲勞防護，請放慢呼吸！"
+
+    def chat_with_coach(self, user_msg: str) -> str:
+        """處理前端「Hey 教練」語音提問"""
+        if not self.gemini_client:
+            if self.real_heart_rate >= 150:
+                reply = f"目前心率 {self.real_heart_rate} 偏高，先暫停調整呼吸再繼續！"
+            else:
+                reply = f"收到！目前動作是 {self.action}，評分 {self.score} 分，保持節奏！"
+            self.gemini_advice = reply
+            return reply
+
+        prompt = f"""
+        你是一位專業且溫暖的 AI 居家健身教練。
+        目前偵測動作：{self.action}（評分 {self.score}/100，已完成 {getattr(self, 'total_reps', 0)} 次）
+        目前即時心率：{self.real_heart_rate} BPM（來源：{self.current_hr_source}）
+        使用者剛剛用語音問你：「{user_msg}」
+        請用繁體中文在 30 字內直接口語回覆，若心率 ≥ 150 BPM 請優先提醒安全與休息。
+        """
+        try:
+            response = self.gemini_client.models.generate_content(
+                model='gemini-2.5-flash',
+                contents=prompt
+            )
+            reply = response.text.strip()
+        except Exception:
+            reply = "我在！保持核心穩定與規律呼吸，繼續加油！"
+        self.gemini_advice = reply
+        return reply
 
     def _load_model(self, path):
         if not os.path.exists(path):
@@ -171,9 +218,9 @@ class FitnessAIAgent:
             self.diff_val = torch.abs(diff_tensor).mean().item()
             diff_feat_3d = diff_tensor.unsqueeze(1) 
             
-            # 將決策後的心率 (real_heart_rate) 送給神經網路 (若模型有使用到 aux 參數)
-            # 這裡假設你想把當前心率轉換為某種 norm 形式，你原本寫的是常數，可以考慮改用 self.real_heart_rate 轉換
-            hr_norm = torch.tensor([[(-25.0/50.0)]]).to(self.device) 
+            # 動態將決策後的心率 (real_heart_rate) 正規化送入跨模態模型（無心率時退回預設基準）
+            hr_val_norm = float(np.clip((self.real_heart_rate - 100.0) / 50.0, -1.0, 2.0)) if self.real_heart_rate > 0 else (-25.0 / 50.0)
+            hr_norm = torch.tensor([[hr_val_norm]], dtype=torch.float32).to(self.device)
 
             logits_cls, score, logits_err, _ = self.fusion_model(diff_feat_3d, aux=hr_norm)
             self.score = int(np.clip(score.item() * 100, 0, 100))
@@ -392,6 +439,14 @@ class FitnessAIAgent:
         frame[:] = cv2.cvtColor(np.array(img_pil), cv2.COLOR_RGB2BGR)[:]
 
     def _ask_gemini_coach(self, action, score, basic_feedback):
+        if not self.gemini_client:
+            if self.real_heart_rate >= 150:
+                self.gemini_advice = f"心率 {self.real_heart_rate} 過高！請先放慢節奏休息！"
+            else:
+                self.gemini_advice = f"{action} 表現 {score} 分，繼續保持！"
+            self.is_calling_gemini = False
+            return
+
         prompt = f"""
         你是一個充滿活力的 AI 健身教練。
         目前玩家正在進行的動作：{action}
@@ -413,10 +468,19 @@ class FitnessAIAgent:
         finally:
             self.is_calling_gemini = False
 
-    # 確保網頁串流呼叫時，也能吃到雙軌心率邏輯
+    # 確保網頁串流呼叫時，也能吃到雙軌心率邏輯與動態臉部 rPPG
     def process_frame(self, frame):
-        # 1. 雙軌並行監測與優雅降級
-        if self.hr_sensor_ble and getattr(self.hr_sensor_ble, 'connected', False):
+        primary_kps = None
+        results = self.yolo(frame, verbose=False)
+        for r in results:
+            if r.keypoints is not None and len(r.keypoints.data) > 0:
+                kps = r.keypoints.data[0].cpu().numpy()
+                primary_kps = kps
+                self.pose_history.append(kps[:, :2])
+                self._draw_skeleton(frame, kps)
+
+        # 1. 雙軌並行監測與優雅降級 (+ Demo 模擬覆寫)
+        if not self.force_ble_drop and self.hr_sensor_ble and getattr(self.hr_sensor_ble, 'connected', False):
             self.ble_connected = True
             self._ble_was_connected = True
             self.is_graceful_degradation = False 
@@ -426,36 +490,28 @@ class FitnessAIAgent:
         else:
             self.ble_connected = False
             time_elapsed = time.time() - self.system_start_time
-            if (self._ble_was_connected or time_elapsed > 10) and not self.is_graceful_degradation:
+            if (self.force_ble_drop or self._ble_was_connected or time_elapsed > 10) and not self.is_graceful_degradation:
                 print("\n⚠️ [優雅降級啟動] 網頁模式：藍牙異常，系統由 rPPG 接管！\n")
                 self.is_graceful_degradation = True
         
         if self.hr_sensor_rppg:
-            rgb_mean = self.hr_sensor_rppg.extract_roi_mean(frame, None)
-            signal = self.hr_sensor_rppg.process(rgb_mean)
-            if signal is not None and len(signal) >= 150:
-                fps = 30.0 
-                freqs = np.fft.rfftfreq(len(signal), d=1.0/fps)
-                mags = np.abs(np.fft.rfft(signal))
-                valid_idx = np.where((freqs >= 0.8) & (freqs <= 3.0))[0]
-                if len(valid_idx) > 0:
-                    peak_freq = freqs[valid_idx[np.argmax(mags[valid_idx])]]
-                    new_hr = int(peak_freq * 60)
-                    self.hr_rppg = int((self.hr_rppg * 0.7) + (new_hr * 0.3)) if self.hr_rppg > 0 else new_hr
+            bpm = self.hr_sensor_rppg.estimate_bpm(frame, primary_kps)
+            if bpm > 0:
+                self.hr_rppg = bpm
 
-        self.real_heart_rate = self.hr_ble if self.ble_connected else self.hr_rppg
-        # ==========================================
-                
-        results = self.yolo(frame, verbose=False)
-        for r in results:
-            if r.keypoints is not None and len(r.keypoints.data) > 0:
-                kps = r.keypoints.data[0].cpu().numpy()
-                
-                self.pose_history.append(kps[:, :2])
-                self._draw_skeleton(frame, kps)
-                
-                if len(self.pose_history) == 50:
-                    self.assess_quality()
+        ext_hr, ext_src = external_hr_store.get_fresh(max_age_sec=10.0) if external_hr_store else (0, None)
+        if self.sim_hr is not None:
+            self.real_heart_rate = self.sim_hr
+            self.current_hr_source = "rPPG (Demo備援)" if self.force_ble_drop else "Demo模擬"
+        elif ext_hr > 0 and not self.force_ble_drop:
+            self.real_heart_rate = ext_hr
+            self.current_hr_source = ext_src or "AppleWatch"
+        else:
+            self.real_heart_rate = self.hr_ble if self.ble_connected else self.hr_rppg
+            self.current_hr_source = "BLE" if self.ble_connected else ("rPPG" if self.hr_rppg > 0 else "rPPG(暖機)")
+
+        if len(self.pose_history) == 50:
+            self.assess_quality()
                     
         self._display_ui(frame)
         return frame
