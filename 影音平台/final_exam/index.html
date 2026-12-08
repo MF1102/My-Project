@@ -13,65 +13,89 @@
     <nav class="navbar">
       <img src="./images/logo.png" class="brand-logo" alt="" />
       <ul class="nav-links">
-        <li class="nav-items"><a href="#">TV</a></li>
-        <li class="nav-items"><a href="#">movies</a></li>
-        <li class="nav-items"><a href="#">李沅羲</a></li>
-        <li class="nav-items"><a href="#">212410319</a></li>
+        <li class="nav-items"><a href="#" id="nav-all-link">全部動畫</a></li>
+        <li class="nav-items">
+          <a href="#watchlist-section" id="nav-watchlist-link">
+            <i class="fas fa-heart"></i> 我的片單 <span id="watchlist-badge" class="nav-badge">0</span>
+          </a>
+        </li>
+        <!-- <li class="nav-items"><a href="#">李沅羲</a></li> -->
       </ul>
 
+      <!-- Category filter status bar in navbar -->
+      <div class="btn-container"></div>
+
       <div class="right-container">
-        <input type="text" class="search-box" placeholder="search" />
-        <button class="sub-btn">subscribe</button>
-        <a href="#" class="login-link">Login</a>
+        <div class="search-wrapper">
+          <input type="text" id="search-box" class="search-box" placeholder="搜尋動畫名稱或分類..." />
+          <button type="button" id="clear-search-btn" class="clear-search-btn hidden" aria-label="清除搜尋">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <button class="sub-btn" id="open-admin-btn" type="button">
+          <i class="fas fa-cog"></i> 管理影片
+        </button>
       </div>
     </nav>
 
-    <div class="carousel-container">
-      <div class="carousel">
-        <!-- <div class="slider">
-                <div class="slide-content">
-                    <h1 class="movie-title">loki</h1>
-                    <p class="movie-des">Lorem ipsum dolor sit amet, consectetur adipisicing elit. Repellendus soluta, quasi in dignissimos saepe, alias nobis magnam vitae sunt voluptas eum necessitatibus delectus dicta qui rem debitis laboriosam.</p>
-                </div>
-                <img src="images/slider 1.PNG" alt="">
-            </div> -->
-      </div>
+    <div class="carousel-container" id="carousel-container">
+      <div class="carousel"></div>
+      <button type="button" class="carousel-nav-btn carousel-prev" id="carousel-prev" aria-label="上一張">
+        <i class="fas fa-chevron-left"></i>
+      </button>
+      <button type="button" class="carousel-nav-btn carousel-next" id="carousel-next" aria-label="下一張">
+        <i class="fas fa-chevron-right"></i>
+      </button>
+      <div class="carousel-dots" id="carousel-dots"></div>
     </div>
 
     <div class="video-card-container">
       <div class="video-card">
-        <img src="images/disney.PNG" class="video-card-image" alt="" />
-        <video src="./videos/disney.mp4" mute loop class="card-video"></video>
+        <img src="images/disney.PNG" class="video-card-image" alt="Disney" />
+        <video src="./videos/disney.mp4" muted loop playsinline class="card-video"></video>
       </div>
 
       <div class="video-card">
-        <img src="images/pixar.PNG" class="video-card-image" alt="" />
-        <video src="./videos/pixar.mp4" mute loop class="card-video"></video>
+        <img src="images/pixar.PNG" class="video-card-image" alt="Pixar" />
+        <video src="./videos/pixar.mp4" muted loop playsinline class="card-video"></video>
       </div>
 
       <div class="video-card">
-        <img src="images/marvel.PNG" class="video-card-image" alt="" />
-        <video src="./videos/marvel.mp4" mute loop class="card-video"></video>
+        <img src="images/marvel.PNG" class="video-card-image" alt="Marvel" />
+        <video src="./videos/marvel.mp4" muted loop playsinline class="card-video"></video>
       </div>
 
       <div class="video-card">
-        <img src="images/star-wars.PNG" class="video-card-image" alt="" />
-        <video src="./videos/star-war.mp4" mute loop class="card-video"></video>
+        <img src="images/star-wars.PNG" class="video-card-image" alt="Star Wars" />
+        <video src="./videos/star-war.mp4" muted loop playsinline class="card-video"></video>
       </div>
 
       <div class="video-card">
-        <img src="images/geographic.PNG" class="video-card-image" alt="" />
+        <img src="images/geographic.PNG" class="video-card-image" alt="National Geographic" />
         <video
           src="./videos/geographic.mp4"
-          mute
+          muted
           loop
+          playsinline
           class="card-video"
         ></video>
       </div>
     </div>
 
-    <!-- filter buttons -->
-    <div class="btn-container"></div>
+    <!-- Recently Viewed / Continue Watching -->
+    <section id="recent-section" class="recent-section hidden">
+      <div class="section-header">
+        <h1 class="title">最近瀏覽 / 繼續觀看</h1>
+        <button id="clear-recent-btn" class="clear-recent-btn" type="button">
+          <i class="fas fa-trash-alt"></i> 清除紀錄
+        </button>
+      </div>
+      <div class="movies-list">
+        <button class="pre-btn"><img src="images/pre.png" alt="" /></button>
+        <button class="nxt-btn"><img src="images/nxt.png" alt="" /></button>
+        <div class="card-container" id="recent-container"></div>
+      </div>
+    </section>
 
     <h1 class="title">recommended for you</h1>
     <div class="movies-list">
@@ -92,9 +116,168 @@
 
       </div>
     </div>
-    <div id="modal" class="modal">
-      <div class="modal-content" id="modal-content"></div>
-      <button id="close-modal" class="close-modal"><i class="fas fa-times"></i></button>
+    <!-- Detail / Trailer / Reviews Modal -->
+    <div id="modal-overlay" class="modal-overlay">
+      <div id="modal" class="modal">
+        <div class="modal-header">
+          <div class="modal-title-group">
+            <h2 id="modal-cartoon-title">動畫詳情</h2>
+            <span id="modal-cartoon-category" class="category-badge"></span>
+            <span id="modal-avg-rating" class="avg-rating"></span>
+          </div>
+          <div class="modal-header-actions">
+            <button id="modal-fav-btn" class="secondary-btn" type="button">
+              <i class="far fa-heart"></i> 加入片單
+            </button>
+            <button id="modal-share-btn" class="secondary-btn" type="button">
+              <i class="fas fa-share-alt"></i> 分享
+            </button>
+            <button id="close-modal" class="close-modal" type="button" aria-label="關閉">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+        </div>
+
+        <p id="modal-cartoon-des" class="modal-cartoon-des"></p>
+
+        <!-- YouTube Trailer Player -->
+        <div id="trailer-section" class="trailer-section hidden">
+          <div class="trailer-header">
+            <h3 id="trailer-title"><i class="fas fa-play-circle"></i> 預告片播放</h3>
+            <button id="close-trailer-btn" class="secondary-btn" type="button">收合播放器</button>
+          </div>
+          <div class="trailer-wrapper">
+            <iframe
+              id="trailer-iframe"
+              src=""
+              title="Trailer Player"
+              frameborder="0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen
+            ></iframe>
+          </div>
+        </div>
+
+        <!-- Related Seasons / Movies -->
+        <h3 class="modal-subtitle"><i class="fas fa-film"></i> 相關季數與劇場版（點擊觀看預告片）</h3>
+        <div class="modal-content" id="modal-content"></div>
+
+        <!-- Reviews & Star Ratings -->
+        <div class="reviews-section" id="reviews-section">
+          <h3 class="modal-subtitle"><i class="fas fa-star"></i> 觀眾評論與評分</h3>
+          <form id="review-form" class="review-form">
+            <div class="review-form-row">
+              <input
+                type="text"
+                id="review-author"
+                class="form-input"
+                placeholder="你的暱稱（預設：匿名觀眾）"
+                maxlength="50"
+              />
+              <div class="star-picker" id="star-picker" aria-label="選擇星等">
+                <i class="fas fa-star active" data-rating="1"></i>
+                <i class="fas fa-star active" data-rating="2"></i>
+                <i class="fas fa-star active" data-rating="3"></i>
+                <i class="fas fa-star active" data-rating="4"></i>
+                <i class="fas fa-star active" data-rating="5"></i>
+                <span id="rating-label" class="rating-label">5 分</span>
+              </div>
+            </div>
+            <textarea
+              id="review-comment"
+              class="form-textarea"
+              rows="2"
+              placeholder="寫下你對這部動畫的心得..."
+              required
+            ></textarea>
+            <div class="review-form-actions">
+              <span id="review-status" class="status-msg"></span>
+              <button type="submit" class="primary-btn">送出評論</button>
+            </div>
+          </form>
+          <div id="reviews-list" class="reviews-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- My Watchlist Modal -->
+    <div id="watchlist-modal-overlay" class="modal-overlay">
+      <div id="watchlist-modal" class="modal">
+        <div class="modal-header">
+          <div class="modal-title-group">
+            <h2><i class="fas fa-heart" style="color:#f43f5e;"></i> 我的片單</h2>
+            <span id="watchlist-modal-count" class="category-badge">0 部作品</span>
+          </div>
+          <div class="modal-header-actions">
+            <button id="clear-watchlist-btn" class="clear-recent-btn" type="button">
+              <i class="fas fa-trash-alt"></i> 清空片單
+            </button>
+            <button id="close-watchlist-modal" class="close-modal" type="button" aria-label="關閉">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+        </div>
+        <div id="watchlist-container" class="modal-content"></div>
+      </div>
+    </div>
+
+    <!-- Admin CRUD Modal -->
+    <div id="admin-modal-overlay" class="modal-overlay">
+      <div id="admin-modal" class="modal admin-modal">
+        <div class="modal-header">
+          <h2><i class="fas fa-tools"></i> 影音平台後台管理 (CRUD)</h2>
+          <button id="close-admin-modal" class="close-modal" type="button" aria-label="關閉">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+
+        <div class="admin-tabs">
+          <button type="button" class="admin-tab active" data-tab="cartoon">動畫主檔 (cartoon_19)</button>
+          <button type="button" class="admin-tab" data-tab="mutiple">季數與預告片 (mutiple_19)</button>
+        </div>
+
+        <!-- Tab 1: Cartoon CRUD -->
+        <div id="admin-tab-cartoon" class="admin-tab-panel active">
+          <form id="cartoon-crud-form" class="crud-form">
+            <input type="hidden" id="cartoon-edit-id" />
+            <div class="crud-grid">
+              <input type="text" id="cartoon-title-input" class="form-input" placeholder="動畫名稱 *" required />
+              <input type="text" id="cartoon-category-input" class="form-input" placeholder="分類（例如：動作、家庭、科幻）*" required />
+              <input type="url" id="cartoon-img-input" class="form-input" placeholder="封面圖片網址 (https://...) *" required />
+              <input type="text" id="cartoon-des-input" class="form-input" placeholder="動畫簡介（選填）" />
+            </div>
+            <div class="crud-actions">
+              <span id="cartoon-crud-status" class="status-msg"></span>
+              <div>
+                <button type="button" id="cartoon-cancel-edit" class="secondary-btn hidden">取消編輯</button>
+                <button type="submit" id="cartoon-submit-btn" class="primary-btn">新增動畫</button>
+              </div>
+            </div>
+          </form>
+          <div id="admin-cartoon-list" class="admin-list"></div>
+        </div>
+
+        <!-- Tab 2: Mutiple CRUD -->
+        <div id="admin-tab-mutiple" class="admin-tab-panel">
+          <form id="mutiple-crud-form" class="crud-form">
+            <input type="hidden" id="mutiple-edit-id" />
+            <div class="crud-grid">
+              <select id="mutiple-cartoon-select" class="form-input" required></select>
+              <input type="text" id="mutiple-title-input" class="form-input" placeholder="季數／劇場版名稱 *" required />
+              <input type="url" id="mutiple-img-input" class="form-input" placeholder="封面圖片網址 (https://...) *" required />
+              <input type="url" id="mutiple-trailer-input" class="form-input" placeholder="YouTube 預告片網址（選填）" />
+            </div>
+            <div class="crud-actions">
+              <span id="mutiple-crud-status" class="status-msg"></span>
+              <div>
+                <button type="button" id="mutiple-cancel-edit" class="secondary-btn hidden">取消編輯</button>
+                <button type="submit" id="mutiple-submit-btn" class="primary-btn">新增季數 / 劇場版</button>
+              </div>
+            </div>
+          </form>
+          <div id="admin-mutiple-list" class="admin-list"></div>
+        </div>
+      </div>
     </div>
     <!-- Popular Shows -->
 
@@ -245,6 +428,9 @@
     <footer class="footer">
       <h5>淡江大學:資訊工程學系 姓名:李沅羲</h5>
     </footer>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script type="module" src="./app_19.js"></script>
