@@ -80,6 +80,7 @@ uvicorn app:app --host 0.0.0.0 --port 8000
       - [8.1 動作辨識模型量化評估（Hold-out 測試與 5-Fold 跨受試者交叉驗證）](#81-動作辨識模型量化評估hold-out-測試與-5-fold-跨受試者交叉驗證)
       - [8.2 整合生理訊號前後之定量消融實驗與安全預警效益（Ablation Study）](#82-整合生理訊號前後之定量消融實驗與安全預警效益ablation-study)
       - [8.3 推論速度基準量測與系統即時延遲控制機制](#83-推論速度基準量測與系統即時延遲控制機制)
+      - [8.4 模型量化（FP32 / FP16 / INT8）與 ONNX Runtime / OpenVINO 部署基準](#84-模型量化fp32--fp16--int8與-onnx-runtime--openvino-部署基準)
     - [9. 目前系統限制與未來改善方向](#9-目前系統限制與未來改善方向)
       - [目前系統的限制](#目前系統的限制)
       - [未來可以改善的方向](#未來可以改善的方向)
@@ -390,6 +391,35 @@ flowchart TD
   2. **重訓模式零神經網路額外開銷：** `StrengthTrainingAgent` 在取得 YOLO 關鍵點後，僅透過純 NumPy 向量內積與狀態機即可在單幀內瞬間完成動作判別與角度計算。
   3. **居家模式滑動視窗觸發：** `FitnessAIAgent` 採用長度為 50 的 `deque` 佇列緩存骨架，在維持每幀即時繪製骨架的同時，僅在視窗填滿時執行輕量化圖卷積評估。
   4. **LLM 雲端推論非同步解耦：** `Gemini 2.5 Flash` 的網路 API 請求封裝於獨立的 `threading.Thread` 背景執行緒中並由 `is_calling_gemini` 旗標保護，確保等待雲端生成文字期間，主畫面的即時骨架追蹤與計數完全不會卡頓。
+
+#### 8.4 模型量化（FP32 / FP16 / INT8）與 ONNX Runtime / OpenVINO 部署基準
+
+為進一步評估模型輕量化與跨推論引擎部署效益，我們透過 [benchmark_onnx_openvino.py](file:///d:/靜態網頁/1N/My-Project/專題final/benchmark_onnx_openvino.py) 將 `ST-GCN` 改寫為算子融合友善之 `torch.matmul` 等價圖結構（與原模型最大誤差僅 `1.91e-06`），匯出 **ONNX FP32 / FP16 / INT8-Dynamic / INT8-Static (QDQ)** 四種版本，並於 **PyTorch（GPU / CPU）**、**ONNX Runtime（CPU）** 與 **OpenVINO（CPU）** 執行 Batch=1 即時模式基準量測（預熱 30 次、計時 200 次，結果詳見 `eval_report_onnx_openvino/`）：
+
+| 推論引擎與精度 | 模型大小 (MB) | Mean (ms) | P95 (ms) | 等效 FPS | CPU 加速比 | RAM RSS (MB) | GPU VRAM (MB) | Top-1 一致率 | Logit MAE | Cosine Sim |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| PyTorch FP32 (GPU, RTX 4060) | 11.83 | **4.09** | 4.92 | **244.2** | 4.14x | 928.4 | 25.5 | 100.00% | 0.00000 | 1.00000 |
+| PyTorch FP16 (GPU, RTX 4060) | 5.92 | **4.62** | 5.29 | **216.5** | 3.67x | 1131.8 | 20.0 | 100.00% | 0.00280 | 1.00000 |
+| PyTorch FP32 (CPU Baseline) | 11.83 | **16.95** | 19.72 | **59.0** | 1.00x | 1137.1 | 0.0 | 100.00% | 0.00226 | 1.00000 |
+| ONNX Runtime CPU FP32 | 11.78 | **4.45** | 4.96 | **224.7** | 3.81x | 1175.1 | 0.0 | 100.00% | 0.00037 | 1.00000 |
+| ONNX Runtime CPU FP16 | 5.94 | **4.75** | 5.49 | **210.3** | 3.56x | 1182.5 | 0.0 | 100.00% | 0.00137 | 1.00000 |
+| ONNX Runtime CPU INT8-Dyn | 3.09 | **7.64** | 8.42 | **131.0** | 2.22x | 1170.2 | 0.0 | 100.00% | 0.01698 | 0.99999 |
+| ONNX Runtime CPU INT8-QDQ | 3.11 | **7.57** | 8.67 | **132.1** | 2.24x | 1176.8 | 0.0 | 99.67% | 0.12453 | 0.99980 |
+| OpenVINO CPU FP32 | 11.78 | **4.25** | 4.87 | **235.5** | 3.99x | 1207.7 | 0.0 | 100.00% | 0.00037 | 1.00000 |
+| OpenVINO CPU FP16 | 5.94 | **4.22** | 4.59 | **236.9** | 4.02x | 1226.5 | 0.0 | 100.00% | 0.00148 | 1.00000 |
+| **OpenVINO CPU INT8 (QDQ)** | **3.11** | **2.42** | **2.63** | **412.9** | **7.00x** | 1225.9 | **0.0** | **99.67%** | 0.12136 | **0.99981** |
+
+- **量化與部署關鍵洞見：**
+  1. **OpenVINO CPU INT8 達成 7.00 倍極致加速（412.9 FPS）且體積縮減 73.6%：** 模型檔案由 `11.78 MB`（FP32）壓縮至 `5.94 MB`（FP16，-49.6%）與 `3.11 MB`（INT8，-73.6%）；在純 Intel CPU 上搭配 OpenVINO INT8 算子融合與 VNNI 向量化，延遲由 PyTorch CPU 的 `16.95 ms` 驟降至 **`2.42 ms`（412.9 FPS）**，甚至在 Batch=1 即時模式下超越 RTX 4060 GPU PyTorch（`4.09 ms`），同時僅產生 `0.33%` Top-1 差異（Cosine Similarity `0.99981`）。
+  2. **引擎選擇對 INT8 效能影響顯著：** ONNX Runtime CPU 在 FP32 即達 `3.81x` 加速（`4.45 ms`），但其 INT8 因小型圖卷積逐層 QDQ 轉換開銷使延遲升至 `7.57 ms`；反觀 OpenVINO 對 `Conv+BN+ReLU` 與 `MatMul` 進行深度圖融合，展現了針對目標硬體挑選推論引擎的重要性。
+
+<p align="center">
+  <img src="./eval_report_onnx_openvino/latency_fps_comparison.png" alt="ONNX Runtime 與 OpenVINO 延遲與 FPS 比較" width="90%">
+</p>
+<p align="center">
+  <img src="./eval_report_onnx_openvino/size_memory_comparison.png" alt="量化前後模型體積與記憶體使用量比較" width="48%">
+  <img src="./eval_report_onnx_openvino/accuracy_fidelity_comparison.png" alt="各精度與推論引擎 Top-1 一致率與 Logit MAE" width="48%">
+</p>
 
 ### 9. 目前系統限制與未來改善方向
 
