@@ -27,7 +27,7 @@
   - [二、影音平台：JavaScript 網頁設計 (1122)](#二影音平台javascript-網頁設計-1122)
     - [每週 Demo 重點](#每週-demo-重點)
     - [期末上機考 f2（2024-06-13，自評 92 分）](#期末上機考-f22024-06-13自評-92-分)
-    - [Disney 風格 API 專題](#disney-風格-api-專題)
+    - [Disney 風格 API 專題（互動式影音平台）](#disney-風格-api-專題互動式影音平台)
   - [三、myself：靜態網頁個人 Portfolio (1121)](#三myself靜態網頁個人-portfolio-1121)
     - [期末 Project 三大部分](#期末-project-三大部分)
     - [各頁面與參考資源](#各頁面與參考資源)
@@ -209,17 +209,21 @@ YOLOv8 (Ultralytics, 2023)、Gemini 2.5 Flash (Google DeepMind)、ST-GCN (Yan et
 | P4 | 15% | category 頁的圖片改從 Supabase 取得 |
 | P5 | 10% | overview 頁兩個 category 各 4 張圖改從 Supabase 取得（用 `slice` 取前四筆） |
 
-### Disney 風格 API 專題
+### Disney 風格 API 專題（互動式影音平台）
 
 來源：[project_19.md](./影音平台/final_exam/md/project_19.md)
 
-- **資料庫設計：** `mutiple_19` 用 **Foreign Key** (`cartoon_id`) 連到 `cartoon_19`；開啟 RLS 並設 SELECT / INSERT / UPDATE / DELETE 政策。
-- **前端功能：**
-  1. 輪播動畫：依時間由右向左切換內容
-  2. 滑鼠移到 card 上會跳出對應動畫
-  3. 分類篩選（家庭 / 動作 / 科幻 / all）
-  4. **More Movie**：透過 Foreign Key 顯示對應的內容
-- **遇到的問題：** 函式沒包起來導致按鈕選不到 → 整段包起來；按鈕不顯示 → 改寫進事件監聽；用 id 找對應資料。
+- **資料庫設計（Supabase）：**
+  - `mutiple_19` 用 **Foreign Key** (`cartoon_id`) 連到 `cartoon_19`，並擴充 `cartoon_19.description` 與 `mutiple_19.trailer_url` 欄位。
+  - 新增 `reviews_19` 評論評分表（Foreign Key 關聯 `cartoon_19`，含 1～5 星 `CHECK` 約束），各表皆開啟 RLS 與公開 CRUD 政策。
+- **前端核心與擴充功能：**
+  1. **輪播圖優化與 RWD**：重構為固定 DOM 節點循環切換，支援左右按鈕、圓點指示器、滑鼠移入暫停、鍵盤 `←` / `→` 切換與「立即查看」，並補齊平板／手機斷點排版。
+  2. **影片卡片與 More Movie**：滑鼠移入播放對應預覽動畫；點擊 **More Movie** 透過 Foreign Key 載入該動畫的季數與劇場版。
+  3. **站內 YouTube 預告片播放**：在動畫詳情 Modal 點擊季數／劇場版卡片，自動將 `trailer_url` 轉為 YouTube 內嵌播放器，收合或關閉時自動停止播放。
+  4. **後台管理（完整 CRUD）**：右上角「管理影片」可分頁對 `cartoon_19` 與 `mutiple_19` 進行新增、編輯、刪除，即時同步首頁卡片與分類選單。
+  5. **觀眾評論與 1～5 星評分**：詳情 Modal 支援星等留言寫入 `reviews_19`、自動計算平均星等與總評論數，並可刪除評論。
+  6. **互動式導覽與個人化體驗**：導覽列 `All` 下拉式分類選單（顯示各類數量並平滑捲動）、即時關鍵字搜尋、我的片單收藏（`localStorage` 持久化 + 獨立管理彈窗）、最近瀏覽／繼續觀看紀錄、帶 `?cartoon=ID` 參數的一鍵分享連結與右下角 Toast 通知。
+- **解決問題：** 函式未包覆導致按鈕選不到 → 封裝並改寫進事件監聽；修正 `.modal` 定位覆蓋（改固定置中遮罩與 `Esc` 關閉）、輪播圖無限新增 DOM、`<video muted>` 屬性與水平滑動按鈕綁定。
 - **參考資源：** [Disney-Hotstar-Clone](https://github.com/withaarzoo/Disney-Hotstar-Clone)
 - **心得：** 練到 JS 呈現內容和 SQL 基本指令，也更熟悉 debug。
 
@@ -268,7 +272,7 @@ YOLOv8 (Ultralytics, 2023)、Gemini 2.5 Flash (Google DeepMind)、ST-GCN (Yan et
 
 | 類別 | 技術 |
 | --- | --- |
-| 前端 | HTML、CSS / SCSS、RWD（breakpoints、Grid `minmax`）、JavaScript（DOM、ES Module、Promise、async/await、Fetch / XHR、Web Speech API / TTS） |
+| 前端 | HTML、CSS / SCSS、RWD（breakpoints、Grid `minmax`）、JavaScript（DOM、ES Module、Promise、async/await、Fetch / XHR、`localStorage`、Web Speech API / TTS） |
 | 後端 / 資料庫 | Supabase（PostgreSQL、Storage、RLS、Foreign Key）、FastAPI（WebSocket / REST API）、SQLite |
 | AI / 感測 | YOLOv8n-pose、ST-GCN、Gated Cross-Attention、UnitDiff 對比學習、rPPG（動態 ROI / POS / Butterworth / FFT）、BLE GATT、Apple Watch 心率推播、Gemini 2.5 Flash |
 | 部署 / 工具 | Git / GitHub、Vercel、ngrok |
