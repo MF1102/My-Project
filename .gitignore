@@ -3,3 +3,7 @@ __pycache__/
 ngrok.exe
 .vscode/
 .env
+*.db
+*.sqlite
+password.txt
+

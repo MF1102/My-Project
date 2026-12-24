@@ -48,7 +48,7 @@ uvicorn app:app --host 0.0.0.0 --port 8000
 > **進階功能入口：**
 > - 訓練畫面右上角提供預設收合的 **「🧪 Demo / 效能」** 面板，可即時監控 WebSocket 端到端延遲（ms / FPS），並支援答辯展示用「模擬心率滑桿」與「模擬 BLE 斷線 → rPPG 接管」測試。
 > - 按下 **「⏹️ 停止並結算」** 後將自動彈出**個人訓練總結報告**（含心率四區間分布、AI 教練總評、JSON 報告下載），並永久保存至本地 SQLite 歷史紀錄（`GET /api/history`）。
-> - **Apple Watch 心率串接（`POST /api/hr`）：** 支援接收 Apple Watch（參考 [apple_watch/WatchHRSender.swift](file:///d:/靜態網頁/1N/My-Project/專題final/apple_watch/WatchHRSender.swift)）、iOS 捷徑或第三方 Webhook 推播之即時心率（`{"hr": 132, "source": "AppleWatch"}`），逾時 10 秒未收到新值將自動降級回 BLE 或 rPPG。
+> - **Apple Watch 心率串接（`POST /api/hr`）：** 支援接收 Apple Watch（參考 [apple_watch/WatchHRSender.swift](./apple_watch/WatchHRSender.swift)）、iOS 捷徑或第三方 Webhook 推播之即時心率（`{"hr": 132, "source": "AppleWatch"}`），逾時 10 秒未收到新值將自動降級回 BLE 或 rPPG。
 
 ---
 
@@ -394,7 +394,7 @@ flowchart TD
 
 #### 8.4 模型量化（FP32 / FP16 / INT8）與 ONNX Runtime / OpenVINO 部署基準
 
-為進一步評估模型輕量化與跨推論引擎部署效益，我們透過 [benchmark_onnx_openvino.py](file:///d:/靜態網頁/1N/My-Project/專題final/benchmark_onnx_openvino.py) 將 `ST-GCN` 改寫為算子融合友善之 `torch.matmul` 等價圖結構（與原模型最大誤差僅 `1.91e-06`），匯出 **ONNX FP32 / FP16 / INT8-Dynamic / INT8-Static (QDQ)** 四種版本，並於 **PyTorch（GPU / CPU）**、**ONNX Runtime（CPU）** 與 **OpenVINO（CPU）** 執行 Batch=1 即時模式基準量測（預熱 30 次、計時 200 次，結果詳見 `eval_report_onnx_openvino/`）：
+為進一步評估模型輕量化與跨推論引擎部署效益，我們透過 [benchmark_onnx_openvino.py](./benchmark_onnx_openvino.py) 將 `ST-GCN` 改寫為算子融合友善之 `torch.matmul` 等價圖結構（與原模型最大誤差僅 `1.91e-06`），匯出 **ONNX FP32 / FP16 / INT8-Dynamic / INT8-Static (QDQ)** 四種版本，並於 **PyTorch（GPU / CPU）**、**ONNX Runtime（CPU）** 與 **OpenVINO（CPU）** 執行 Batch=1 即時模式基準量測（預熱 30 次、計時 200 次，結果詳見 `eval_report_onnx_openvino/`）：
 
 | 推論引擎與精度 | 模型大小 (MB) | Mean (ms) | P95 (ms) | 等效 FPS | CPU 加速比 | RAM RSS (MB) | GPU VRAM (MB) | Top-1 一致率 | Logit MAE | Cosine Sim |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
