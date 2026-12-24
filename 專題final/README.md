@@ -30,6 +30,8 @@ copy .env.example .env
 ```
 
 > 若未設定 `GEMINI_API_KEY`，系統仍可正常執行，並會自動切換為內建規則式教練回饋。
+>
+> **模型權重說明：** 自行訓練之模型權重檔與標準動作範本庫（`*.pth`、`*.pt`、`*.onnx`、`exemplar_bank.pt`）因檔案體積與專題成果保護，未納入公開 GitHub 倉庫（`yolov8n-pose.pt` 於首次執行時會由 Ultralytics 自動下載）。審查委員或面試官如需完整權重進行實機測試，歡迎來信聯繫。
 
 ### 2. 啟動伺服器
 
@@ -469,3 +471,9 @@ flowchart TD
 8. Chen, T., Kornblith, S., Norouzi, M., & Hinton, G. (2020). A simple framework for contrastive learning of visual representations. *International Conference on Machine Learning*. PMLR.
 9. Shaffer, F., & Ginsberg, J. P. (2017). An overview of heart rate variability metrics and norms. *Frontiers in Public Health*, 5, 258.
 10. Task Force of the European Society of Cardiology and the North American Society of Pacing and Electrophysiology. (1996). Heart rate variability: standards of measurement, physiological interpretation and clinical use. *Circulation*, 93(5), 1043-1065.
+
+---
+
+## 版權聲明
+
+本專題程式碼、架構設計與實驗報告僅供學術審查與個人履歷展示參考，保留所有權利（All Rights Reserved）；未經作者團隊授權，禁止重製、散佈或用於商業用途。

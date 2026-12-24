@@ -6,4 +6,8 @@ ngrok.exe
 *.db
 *.sqlite
 password.txt
+*.pth
+*.pt
+*.onnx
+
 
