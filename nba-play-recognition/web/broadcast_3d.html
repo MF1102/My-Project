@@ -1,0 +1,1943 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>金州勇士隊 · 3D 直播視角即時戰術辨識系統</title>
+  <meta name="description" content="模擬真實 NBA 3D 電視轉播視角（動態追球運鏡＋縮放），即時透過球場關鍵點解算 Homography 反投影至 2D 半場，達成直播當下漸進式勇士戰術辨識與 3D 球場 AR 疊加。" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23ea580c' stroke='%231d428a' stroke-width='2.5'/%3E%3Cpath d='M2 16h28M16 2v28' stroke='%231d428a' stroke-width='1.8'/%3E%3C/svg%3E" />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      --background: #0f1419;
+      --content: #131a22;
+      --card: #161e28;
+      --border: #2a3646;
+      --card-border: #232e3c;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --secondary: #1e293b;
+      --secondary-foreground: #e2e8f0;
+      --link: #60a5fa;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --error: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--foreground);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    input[type="range"] { accent-color: var(--primary); }
+    canvas { display: block; width: 100%; height: auto; }
+    .no-scrollbar::-webkit-scrollbar { height: 4px; }
+    .no-scrollbar::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased">
+  <div class="max-w-7xl mx-auto px-3 sm:px-5 py-4 space-y-4">
+
+    <!-- Header -->
+    <header class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-3 border-b border-[var(--border)]">
+      <div class="min-w-0">
+        <div class="text-xs font-medium tracking-wider uppercase text-[var(--muted-foreground)]">
+          3D Broadcast Perspective · Live Dynamic Homography (Hₜ) · GSW Motion AI
+        </div>
+        <h1 class="text-xl sm:text-2xl font-semibold tracking-tight text-[var(--foreground)] mt-0.5">
+          金州勇士隊 · 3D 直播視角即時戰術辨識
+        </h1>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btnBlindTest" type="button"
+          class="px-3 py-1.5 rounded-md text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer">
+          隨機直播盲測
+        </button>
+        <button id="btnToggleControls" type="button"
+          class="sm:hidden px-3 py-1.5 rounded-md text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]">
+          視角與參數
+        </button>
+      </div>
+    </header>
+
+    <!-- Play Selector & 3D Broadcast Controls -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 space-y-3">
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="playSelectorRow" role="tablist" aria-label="選擇金州勇士隊戰術"></div>
+
+      <div id="controlsPanel" class="hidden sm:flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[var(--card-border)] text-xs">
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Camera Preset Selector -->
+          <span class="text-[var(--muted-foreground)] font-medium">直播鏡頭：</span>
+          <div class="inline-flex rounded-md border border-[var(--border)] overflow-hidden" role="group" aria-label="3D 鏡頭角度">
+            <button id="camTv" type="button" class="px-2.5 py-1 font-medium cursor-pointer">TV 主播視角</button>
+            <button id="camAll22" type="button" class="px-2.5 py-1 font-medium border-l border-[var(--border)] cursor-pointer">高空戰術視角</button>
+            <button id="camBaseline" type="button" class="px-2.5 py-1 font-medium border-l border-[var(--border)] cursor-pointer">底線籃架視角</button>
+          </div>
+
+          <!-- Execution Scenario -->
+          <div class="inline-flex rounded-md border border-[var(--border)] overflow-hidden" role="group" aria-label="戰術情境">
+            <button id="modeComplete" type="button" class="px-2.5 py-1 font-medium cursor-pointer">完整跑出</button>
+            <button id="modeAborted" type="button" class="px-2.5 py-1 font-medium border-l border-[var(--border)] cursor-pointer">未跑完 (中斷)</button>
+          </div>
+
+          <button id="btnMirror" type="button"
+            class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--primary)] cursor-pointer">
+            標準右側
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnYolo" type="button"
+            class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] cursor-pointer">
+            YOLO 框與關鍵點：開
+          </button>
+          <button id="btnArOverlay" type="button"
+            class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] cursor-pointer">
+            3D 地板 AR 戰術：開
+          </button>
+          <label class="flex items-center gap-1.5 text-[var(--muted-foreground)] ml-1">
+            <span>速度</span>
+            <select id="speedSelect" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-xs">
+              <option value="0.5">0.5x</option>
+              <option value="1" selected>1.0x</option>
+              <option value="1.5">1.5x</option>
+            </select>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Workspace -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+      <!-- Left (8/12): 3D Broadcast Viewport + Live HUD + Transport -->
+      <section class="lg:col-span-8 bg-[var(--card)] border border-[var(--border)] rounded-lg overflow-hidden">
+        <!-- Top Status Bar -->
+        <div class="px-4 py-2.5 border-b border-[var(--card-border)] flex flex-wrap items-center justify-between gap-2">
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="statusBadge" class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold">即時辨識中</span>
+              <span id="orientationTag" class="text-xs text-[var(--muted-foreground)] font-mono tabular-nums"></span>
+              <span id="blindTag" class="hidden text-xs px-2 py-0.5 rounded border border-[var(--border)] text-[var(--muted-foreground)]"></span>
+            </div>
+            <div id="statusHeadline" class="text-base sm:text-lg font-semibold text-[var(--foreground)] mt-0.5 truncate">
+              正在從 3D 直播畫面解算球場透視...
+            </div>
+          </div>
+
+          <div class="text-right shrink-0">
+            <div class="text-xs text-[var(--muted-foreground)]">Hₜ 反投影誤差 / 信心</div>
+            <div class="text-sm font-mono font-semibold tabular-nums text-[var(--foreground)]">
+              <span id="metricErr">-- ft</span>
+              <span class="text-[var(--muted-foreground)] mx-1">·</span>
+              <span id="metricConf">--%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 16:9 3D Broadcast Canvas -->
+        <div class="p-2 sm:p-3 bg-[var(--content)]">
+          <div class="relative w-full">
+            <canvas id="broadcastCanvas" width="960" height="540" class="rounded-md border border-[var(--border)]"></canvas>
+          </div>
+        </div>
+
+        <!-- Transport Bar -->
+        <div class="px-4 py-3 border-t border-[var(--card-border)] space-y-2">
+          <div class="flex items-center gap-2.5">
+            <button id="btnPlayPause" type="button"
+              class="px-3 py-1.5 rounded-md text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer shrink-0 w-16 text-center">
+              暫停
+            </button>
+            <button id="btnRestart" type="button"
+              class="px-2.5 py-1.5 rounded-md text-xs font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] cursor-pointer shrink-0">
+              重播
+            </button>
+            <button id="btnNewSample" type="button"
+              class="px-2.5 py-1.5 rounded-md text-xs font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] cursor-pointer shrink-0">
+              新回合
+            </button>
+            <input id="timelineSlider" type="range" min="0" max="100" value="0" class="flex-1 min-w-0 cursor-pointer" aria-label="直播時間軸" />
+            <span id="timeReadout" class="text-xs font-mono tabular-nums text-[var(--muted-foreground)] shrink-0 whitespace-nowrap text-right min-w-[4.75rem]">
+              0.0s / 5.5s
+            </span>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+            <div id="cvStatsLine" class="font-mono tabular-nums">
+              3D→2D 管線：偵測球場地標 --/14 · 動態 Pan/Zoom 補償中
+            </div>
+            <div id="latencyReadout" class="font-mono tabular-nums">Hₜ + 辨識耗時: -- ms</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right (4/12): PiP 2D Reconstructed Radar + Progressive Probabilities + Dynamic Diagram/Incomplete Panel -->
+      <div class="lg:col-span-4 space-y-4 min-w-0">
+
+        <!-- Card 1: 3D->2D Homography Reconstructed Mini Radar + Live Probabilities -->
+        <section class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-semibold text-[var(--foreground)]">3D → 2D 反投影追蹤雷達</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">純由 3D 直播畫面腳底像素與 Hₜ 即時還原</p>
+            </div>
+            <span id="phaseChip" class="text-xs px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium shrink-0">
+              辨識中
+            </span>
+          </div>
+
+          <!-- Split mini radar & live probability bars -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3 items-center">
+            <div class="w-full max-w-[260px] mx-auto">
+              <canvas id="radarCanvas" width="260" height="225" class="rounded border border-[var(--card-border)]"></canvas>
+            </div>
+            <div id="candidateBars" class="space-y-2"></div>
+          </div>
+        </section>
+
+        <!-- Card 2: Tactical Play Diagram (when CONFIRMED) OR Top-3 Candidates (when INCOMPLETE) -->
+        <section class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <h2 id="resultTitle" class="text-sm font-semibold text-[var(--foreground)] truncate">戰術跑動圖與動作檢查點</h2>
+              <p id="resultDesc" class="text-xs text-[var(--muted-foreground)]">跑出完整戰術即顯示跑動圖，未跑完則列候選</p>
+            </div>
+            <button id="btnRevealBlind" type="button"
+              class="hidden px-2.5 py-1 rounded text-xs font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] cursor-pointer shrink-0">
+              揭曉正解
+            </button>
+          </div>
+
+          <div id="resultBody"></div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      // =========================================================================
+      // 1. GOLDEN STATE WARRIORS 8-PLAY CANONICAL PLAYBOOK (50ft x 47ft)
+      // =========================================================================
+      const COURT_W = 50.0;
+      const COURT_L = 47.0;
+      const HOOP_X = 25.0;
+      const HOOP_Y = 5.25;
+      const HOOP_Z = 10.0;
+      const ROLE_NUMS = ["1", "2", "3", "4", "5"];
+      const GSW_JERSEYS = ["30", "7", "22", "23", "5"];
+
+      const COURT_LANDMARKS = [
+        ["bl_L", 0, 0], ["bl_R", 50, 0],
+        ["3pt_bl_L", 3, 0], ["3pt_bl_R", 47, 0],
+        ["key_bl_L", 17, 0], ["key_bl_R", 33, 0],
+        ["elbow_L", 17, 19], ["elbow_R", 33, 19],
+        ["ft_C", 25, 19],
+        ["3pt_brk_L", 3, 14], ["3pt_brk_R", 47, 14],
+        ["3pt_top", 25, 29],
+        ["half_L", 0, 47], ["half_R", 50, 47]
+      ];
+
+      const PLAYBOOK = [
+        {
+          id: "gsw_split",
+          nameEn: "Warriors Split Action",
+          nameZh: "勇士強側分裂掩護 (Split Action)",
+          shortZh: "Split 強側分裂",
+          category: "高位發牌傳切",
+          durationSec: 5.5,
+          completionThreshold: 0.76,
+          summaryZh: "1 號交球給肘區 4 號後，替底角 2 號設下強側分裂無球掩護，製造弧頂三分空檔。",
+          waypoints: [
+            [[0.0, 26, 33], [0.28, 34, 26], [0.50, 39, 17], [0.76, 35, 11], [1.0, 26, 9]],
+            [[0.0, 45, 9], [0.30, 43, 13], [0.55, 42, 22], [0.80, 37, 29], [1.0, 34, 31]],
+            [[0.0, 5, 9], [0.50, 5, 10], [1.0, 6, 12]],
+            [[0.0, 32, 20], [0.28, 33, 21], [0.72, 33, 22], [1.0, 31, 22]],
+            [[0.0, 17, 13], [0.50, 16, 12], [0.85, 18, 9], [1.0, 20, 8]]
+          ],
+          ballTimeline: [[0.0, 0.22, 0, null], [0.22, 0.34, 0, 3], [0.34, 0.74, 3, null], [0.74, 0.86, 3, 1], [0.86, 1.0, 1, null]],
+          actions: [
+            { t: 0.24, kind: "pass", actor: 0, target: 3, labelZh: "1 號交球肘區發牌手 (4 號)", x: 29, y: 27 },
+            { t: 0.50, kind: "screen", actor: 0, target: 1, labelZh: "1 號強側 Split 掩護 2 號", x: 39.5, y: 17.5, angleDeg: -35 },
+            { t: 0.68, kind: "flare", actor: 1, labelZh: "2 號繞出弧頂三分空檔", x: 37, y: 29 },
+            { t: 0.78, kind: "pass", actor: 3, target: 1, labelZh: "4 號高位發牌分球外線", x: 35, y: 26 }
+          ],
+          abortReasons: ["防守果斷換防 Split 掩護，出球路線被切斷", "肘區發牌手受壓迫被迫回撤重組"]
+        },
+        {
+          id: "gsw_split_slip",
+          nameEn: "Warriors Split Slip Cut",
+          nameZh: "勇士假分裂掩護反跑 (Split Slip)",
+          shortZh: "Split Slip 反跑",
+          category: "高位發牌傳切",
+          durationSec: 5.2,
+          completionThreshold: 0.76,
+          summaryZh: "前段起手與 Split 相同，1 號假意設掩護瞬間突然 Slip 反跑直插籃下開後門。",
+          waypoints: [
+            [[0.0, 26, 33], [0.28, 34, 26], [0.46, 38, 19], [0.72, 29, 12], [1.0, 25, 7]],
+            [[0.0, 45, 9], [0.30, 43, 13], [0.55, 45, 14], [0.85, 46, 10], [1.0, 46, 9]],
+            [[0.0, 5, 9], [0.50, 5, 9], [1.0, 5, 11]],
+            [[0.0, 32, 20], [0.28, 33, 21], [0.72, 32, 21], [1.0, 30, 20]],
+            [[0.0, 17, 13], [0.50, 15, 14], [0.85, 14, 12], [1.0, 14, 11]]
+          ],
+          ballTimeline: [[0.0, 0.22, 0, null], [0.22, 0.34, 0, 3], [0.34, 0.72, 3, null], [0.72, 0.84, 3, 0], [0.84, 1.0, 0, null]],
+          actions: [
+            { t: 0.24, kind: "pass", actor: 0, target: 3, labelZh: "1 號交球肘區發牌手 (4 號)", x: 29, y: 27 },
+            { t: 0.46, kind: "slip", actor: 0, target: 1, labelZh: "1 號假裝 Split 掩護變向", x: 38, y: 19 },
+            { t: 0.68, kind: "cut", actor: 0, labelZh: "1 號反跑空切直插禁區後門", x: 28, y: 11 },
+            { t: 0.78, kind: "pass", actor: 3, target: 0, labelZh: "4 號擊地直塞籃下上籃", x: 29, y: 14 }
+          ],
+          abortReasons: ["護框中鋒提前縮防封死後門，反跑未接獲傳球", "追防者緊貼未吃晃，空切路線被封鎖"]
+        },
+        {
+          id: "gsw_elbow_zoom",
+          nameEn: "Warriors Elbow Zoom (DHO)",
+          nameZh: "勇士肘區下掩護遞手 (Elbow Zoom)",
+          shortZh: "Elbow Zoom 遞手",
+          category: "高位發牌傳切",
+          durationSec: 5.5,
+          completionThreshold: 0.76,
+          summaryZh: "4 號肘區持球，5 號底線 Pin-Down 下掩護助 2 號繞出直接銜接高速 DHO 遞手。",
+          waypoints: [
+            [[0.0, 26, 33], [0.30, 21, 31], [0.65, 11, 25], [1.0, 7, 17]],
+            [[0.0, 45, 9], [0.28, 43, 14], [0.52, 40, 22], [0.72, 34, 26], [1.0, 27, 16]],
+            [[0.0, 5, 9], [0.50, 5, 9], [1.0, 5, 9]],
+            [[0.0, 32, 20], [0.30, 34, 23], [0.60, 36, 25], [0.82, 31, 18], [1.0, 26, 10]],
+            [[0.0, 38, 13], [0.32, 41, 15], [0.65, 43, 12], [1.0, 44, 8]]
+          ],
+          ballTimeline: [[0.0, 0.22, 0, null], [0.22, 0.34, 0, 3], [0.34, 0.60, 3, null], [0.60, 0.68, 3, 1], [0.68, 1.0, 1, null]],
+          actions: [
+            { t: 0.24, kind: "pass", actor: 0, target: 3, labelZh: "1 號交球肘區發牌手 (4 號)", x: 29, y: 27 },
+            { t: 0.38, kind: "screen", actor: 4, target: 1, labelZh: "5 號底線 Pin-Down 下掩護", x: 41, y: 15, angleDeg: -30 },
+            { t: 0.62, kind: "dho", actor: 3, target: 1, labelZh: "4 號與 2 號高速 DHO 遞手", x: 36, y: 24.5, angleDeg: 45 },
+            { t: 0.84, kind: "drive", actor: 1, labelZh: "2 號借遞手加速切入或拔起三分", x: 29, y: 19 }
+          ],
+          abortReasons: ["防守擠過 Pin-Down 並壓迫肘區，遞手時機被破壞"]
+        },
+        {
+          id: "gsw_elevator",
+          nameEn: "Warriors Elevator Doors",
+          nameZh: "勇士電梯門關門戰術 (Elevator Doors)",
+          shortZh: "電梯門 Elevator",
+          category: "招牌無球掩護",
+          durationSec: 5.4,
+          completionThreshold: 0.78,
+          summaryZh: "1 號從籃下直線穿越 4、5 號中間衝向弧頂，雙塔瞬間向內「關門」夾住追防者，接球大空檔三分。",
+          waypoints: [
+            [[0.0, 25, 8], [0.26, 25, 11], [0.54, 25, 20], [0.78, 25, 29], [1.0, 25, 31]],
+            [[0.0, 11, 29], [0.35, 13, 29], [0.75, 15, 29], [1.0, 15, 29]],
+            [[0.0, 45, 9], [0.50, 45, 9], [1.0, 45, 9]],
+            [[0.0, 19, 17], [0.44, 20, 19], [0.64, 23, 20], [1.0, 23, 19]],
+            [[0.0, 31, 17], [0.44, 30, 19], [0.64, 27, 20], [1.0, 27, 19]]
+          ],
+          ballTimeline: [[0.0, 0.72, 1, null], [0.72, 0.84, 1, 0], [0.84, 1.0, 0, null]],
+          actions: [
+            { t: 0.15, kind: "setup", actor: 0, labelZh: "1 號籃下啟動、雙塔待命", x: 25, y: 8 },
+            { t: 0.48, kind: "cut", actor: 0, labelZh: "1 號直線高速穿越禁區中路", x: 25, y: 13.5 },
+            { t: 0.62, kind: "screen", actor: 3, target: 0, labelZh: "4、5 號向內關上電梯門", x: 25, y: 20.5, angleDeg: 0 },
+            { t: 0.76, kind: "pass", actor: 1, target: 0, labelZh: "傳球弧頂大空檔三分", x: 20, y: 30 }
+          ],
+          abortReasons: ["對手預判電梯門提前站位弧頂，關門掩護失效"]
+        },
+        {
+          id: "gsw_floppy",
+          nameEn: "Warriors Floppy Stagger",
+          nameZh: "勇士雙門梯次掩護 (Floppy Stagger)",
+          shortZh: "雙門 Floppy",
+          category: "招牌無球掩護",
+          durationSec: 5.5,
+          completionThreshold: 0.76,
+          summaryZh: "同樣從 1 號籃下啟動，繞出右側雙重梯次掩護（Stagger Screen）彈出側翼接球三分。",
+          waypoints: [
+            [[0.0, 25, 8], [0.24, 26, 9], [0.50, 34, 12], [0.76, 42, 21], [1.0, 43, 26]],
+            [[0.0, 14, 30], [0.35, 22, 32], [0.70, 29, 32], [1.0, 29, 32]],
+            [[0.0, 38, 15], [0.32, 38, 16], [0.65, 37, 17], [1.0, 36, 12]],
+            [[0.0, 18, 15], [0.40, 16, 14], [0.75, 12, 13], [1.0, 8, 10]],
+            [[0.0, 32, 15], [0.35, 33, 12], [0.72, 31, 12], [1.0, 27, 10]]
+          ],
+          ballTimeline: [[0.0, 0.72, 1, null], [0.72, 0.84, 1, 0], [0.84, 1.0, 0, null]],
+          actions: [
+            { t: 0.15, kind: "setup", actor: 0, labelZh: "1 號籃下深處啟動", x: 25, y: 8 },
+            { t: 0.42, kind: "screen", actor: 4, target: 0, labelZh: "5 號第一道下掩護", x: 33, y: 12, angleDeg: -35 },
+            { t: 0.58, kind: "screen", actor: 2, target: 0, labelZh: "3 號第二道梯次掩護", x: 37.5, y: 16.5, angleDeg: -45 },
+            { t: 0.74, kind: "cut", actor: 0, labelZh: "1 號繞出右側翼三分線", x: 42.5, y: 23 },
+            { t: 0.78, kind: "pass", actor: 1, target: 0, labelZh: "橫傳右側翼接球三分", x: 36, y: 28 }
+          ],
+          abortReasons: ["防守採 Top-Lock 鎖死外彈路線，射手被逼進底角"]
+        },
+        {
+          id: "gsw_short_roll",
+          nameEn: "Curry-Draymond Short Roll",
+          nameZh: "柯瑞-格林高位擋拆短順下 (Short Roll)",
+          shortZh: "擋拆短順下",
+          category: "招牌擋拆 4打3",
+          durationSec: 5.6,
+          completionThreshold: 0.78,
+          summaryZh: "1 號借 4 號高位擋拆破包夾口袋傳球給罰球線短順下的 4 號，打 4 打 3 吊球籃下 5 號吃餅。",
+          waypoints: [
+            [[0.0, 25, 35], [0.26, 26, 32], [0.50, 34, 28], [0.76, 39, 26], [1.0, 38, 28]],
+            [[0.0, 5, 9], [0.50, 4, 8], [1.0, 4, 8]],
+            [[0.0, 46, 9], [0.50, 46, 8], [1.0, 46, 8]],
+            [[0.0, 28, 22], [0.26, 29, 29], [0.46, 29, 27], [0.72, 26, 18], [1.0, 25, 17]],
+            [[0.0, 18, 8], [0.50, 19, 8], [0.80, 22, 7], [1.0, 24, 6.5]]
+          ],
+          ballTimeline: [[0.0, 0.56, 0, null], [0.56, 0.68, 0, 3], [0.68, 0.80, 3, null], [0.80, 0.90, 3, 4], [0.90, 1.0, 4, null]],
+          actions: [
+            { t: 0.28, kind: "screen", actor: 3, target: 0, labelZh: "4 號弧頂高位持球掩護", x: 29, y: 28.5, angleDeg: 30 },
+            { t: 0.54, kind: "roll", actor: 3, labelZh: "4 號短順下停在罰球線", x: 26, y: 18.5 },
+            { t: 0.62, kind: "pass", actor: 0, target: 3, labelZh: "1 號破包夾口袋傳球給 4 號", x: 31, y: 23 },
+            { t: 0.84, kind: "pass", actor: 3, target: 4, labelZh: "4 號 4 打 3 吊球籃下吃餅", x: 24.5, y: 11 }
+          ],
+          abortReasons: ["對手改採換防不包夾，口袋傳球路線被切斷"]
+        },
+        {
+          id: "gsw_horns_flare",
+          nameEn: "Warriors Horns Flare",
+          nameZh: "勇士牛角外彈三分戰術 (Horns Flare)",
+          shortZh: "牛角外彈 Flare",
+          category: "高位牛角衍生",
+          durationSec: 5.5,
+          completionThreshold: 0.76,
+          summaryZh: "1 號傳球右側肘區 4 號後，借左側 5 號外彈掩護彈出 45 度三分線接跨場長傳。",
+          waypoints: [
+            [[0.0, 25, 34], [0.28, 25, 31], [0.56, 16, 26], [0.80, 9, 27], [1.0, 8, 27]],
+            [[0.0, 4, 7], [0.50, 4, 7], [1.0, 4, 7]],
+            [[0.0, 46, 7], [0.50, 46, 8], [1.0, 46, 10]],
+            [[0.0, 33, 20], [0.30, 34, 22], [0.74, 34, 22], [1.0, 32, 20]],
+            [[0.0, 17, 20], [0.35, 17, 23], [0.62, 16, 24], [0.88, 21, 14], [1.0, 24, 9]]
+          ],
+          ballTimeline: [[0.0, 0.24, 0, null], [0.24, 0.36, 0, 3], [0.36, 0.72, 3, null], [0.72, 0.86, 3, 0], [0.86, 1.0, 0, null]],
+          actions: [
+            { t: 0.15, kind: "setup", actor: 3, labelZh: "雙長人牛角肘區落位", x: 25, y: 20 },
+            { t: 0.28, kind: "pass", actor: 0, target: 3, labelZh: "1 號傳球右側肘區 4 號", x: 29, y: 27 },
+            { t: 0.56, kind: "screen", actor: 4, target: 0, labelZh: "5 號弱側 Flare 外彈掩護", x: 16, y: 24, angleDeg: -40 },
+            { t: 0.74, kind: "flare", actor: 0, labelZh: "1 號外彈左側 45 度三分線", x: 9, y: 27 },
+            { t: 0.80, kind: "pass", actor: 3, target: 0, labelZh: "4 號跨場橫傳外線空檔", x: 21, y: 25 }
+          ],
+          abortReasons: ["對手識破 Flare 直接換防追出外線，跨場傳球受阻"]
+        },
+        {
+          id: "gsw_hammer",
+          nameEn: "Warriors Hammer Set",
+          nameZh: "勇士底角釘子掩護 (Hammer Set)",
+          shortZh: "底角 Hammer",
+          category: "強弱側轉移",
+          durationSec: 5.6,
+          completionThreshold: 0.78,
+          summaryZh: "強側底線突破吸引協防，同時弱側 4 號替底角射手設下 Hammer 掩護大對角長傳三分。",
+          waypoints: [
+            [[0.0, 36, 28], [0.25, 41, 22], [0.50, 42, 14], [0.74, 35, 9], [1.0, 32, 9]],
+            [[0.0, 45, 7], [0.35, 44, 15], [0.70, 42, 26], [1.0, 39, 29]],
+            [[0.0, 12, 23], [0.38, 10, 18], [0.66, 6, 11], [0.85, 4, 7], [1.0, 4, 7]],
+            [[0.0, 16, 12], [0.40, 12, 11], [0.64, 9, 10], [0.85, 11, 11], [1.0, 13, 12]],
+            [[0.0, 29, 16], [0.35, 29, 12], [0.70, 26, 8], [1.0, 25, 7]]
+          ],
+          ballTimeline: [[0.0, 0.72, 0, null], [0.72, 0.86, 0, 2], [0.86, 1.0, 2, null]],
+          actions: [
+            { t: 0.28, kind: "drive", actor: 0, labelZh: "持球者強側底線突破吸引協防", x: 41, y: 18 },
+            { t: 0.45, kind: "cut", actor: 1, labelZh: "強側底角上提清出空間", x: 43, y: 21 },
+            { t: 0.62, kind: "screen", actor: 3, target: 2, labelZh: "4 號弱側底角 Hammer 掩護", x: 9.5, y: 10.5, angleDeg: 45 },
+            { t: 0.76, kind: "cut", actor: 2, labelZh: "射手溜進弱側底角三分空檔", x: 4.5, y: 7.5 },
+            { t: 0.80, kind: "pass", actor: 0, target: 2, labelZh: "跨場大對角長傳弱側底角", x: 19, y: 8 }
+          ],
+          abortReasons: ["強側防守守死底線未給切入，弱側掩護無法觸發"]
+        }
+      ];
+      const PLAY_BY_ID = Object.fromEntries(PLAYBOOK.map(p => [p.id, p]));
+
+      // =========================================================================
+      // 2. 3D PINHOLE CAMERA & REAL-TIME NORMALIZED DLT HOMOGRAPHY SOLVER
+      // =========================================================================
+      function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+      function lerp(a, b, u) { return a + (b - a) * u; }
+      function smoothstep(u) { return u * u * (3 - 2 * u); }
+      function randn() {
+        let u = 0, v = 0;
+        while (u === 0) u = Math.random();
+        while (v === 0) v = Math.random();
+        return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+      }
+
+      function makeBroadcastCamera(preset, ballXY, zoom, W, H) {
+        const [bx, by] = ballXY;
+        let camPos, lookAt, fovDeg;
+        if (preset === "baseline") {
+          camPos = [25 + (bx - 25) * 0.14, -15.5, 14.0];
+          lookAt = [25 + (bx - 25) * 0.35, 22 + (by - 22) * 0.22, 2.2];
+          fovDeg = 52 / zoom;
+        } else if (preset === "all22") {
+          camPos = [25, 67, 46];
+          lookAt = [25 + (bx - 25) * 0.18, 17.5 + (by - 18) * 0.15, 0.5];
+          fovDeg = 44 / zoom;
+        } else {
+          // Authentic NBA TV Sideline Broadcast Camera (elevated near halfcourt sideline, panning/zooming)
+          camPos = [-42.0, 44.0, 33.0];
+          lookAt = [25.0 + (bx - 25.0) * 0.28, 19.0 + (by - 20.0) * 0.38, 1.5];
+          fovDeg = 35.5 / zoom;
+        }
+
+        const fx = lookAt[0] - camPos[0], fy = lookAt[1] - camPos[1], fz = lookAt[2] - camPos[2];
+        const fn = Math.hypot(fx, fy, fz) || 1;
+        const fwd = [fx / fn, fy / fn, fz / fn];
+        // right = normalize(fwd x up(0,0,1))
+        let rx = fwd[1], ry = -fwd[0], rz = 0;
+        const rn = Math.hypot(rx, ry, rz) || 1;
+        const right = [rx / rn, ry / rn, rz / rn];
+        // up = right x fwd
+        const up = [
+          right[1] * fwd[2] - right[2] * fwd[1],
+          right[2] * fwd[0] - right[0] * fwd[2],
+          right[0] * fwd[1] - right[1] * fwd[0]
+        ];
+        const f = (H * 0.5) / Math.tan((fovDeg * Math.PI) / 360);
+
+        return {
+          camPos, lookAt, fovDeg, W, H,
+          project(x, y, z = 0) {
+            const dx = x - camPos[0], dy = y - camPos[1], dz = z - camPos[2];
+            const xc = dx * right[0] + dy * right[1] + dz * right[2];
+            const yc = dx * up[0] + dy * up[1] + dz * up[2];
+            const zc = dx * fwd[0] + dy * fwd[1] + dz * fwd[2];
+            if (zc <= 1.0) return null;
+            return [W * 0.5 + (xc / zc) * f, H * 0.5 - (yc / zc) * f, zc];
+          }
+        };
+      }
+
+      // 8x8 linear solver for DLT Homography
+      function solveLinear8(A, b) {
+        const M = A.map((r, i) => [...r, b[i]]);
+        for (let col = 0; col < 8; col++) {
+          let piv = col;
+          for (let r = col + 1; r < 8; r++) if (Math.abs(M[r][col]) > Math.abs(M[piv][col])) piv = r;
+          if (Math.abs(M[piv][col]) < 1e-12) return null;
+          if (piv !== col) [M[col], M[piv]] = [M[piv], M[col]];
+          const pv = M[col][col];
+          for (let j = col; j <= 8; j++) M[col][j] /= pv;
+          for (let r = 0; r < 8; r++) {
+            if (r === col) continue;
+            const fac = M[r][col];
+            for (let j = col; j <= 8; j++) M[r][j] -= fac * M[col][j];
+          }
+        }
+        return M.map(r => r[8]);
+      }
+
+      function invert3x3(H) {
+        const [[a, b, c], [d, e, f], [g, h, i]] = H;
+        const det = a * (e * i - f * h) - b * (d * i - f * g) + c * (d * h - e * g);
+        if (Math.abs(det) < 1e-12) return null;
+        return [
+          [(e * i - f * h) / det, (c * h - b * i) / det, (b * f - c * e) / det],
+          [(f * g - d * i) / det, (a * i - c * g) / det, (c * d - a * f) / det],
+          [(d * h - e * g) / det, (b * g - a * h) / det, (a * e - b * d) / det]
+        ];
+      }
+
+      function mul3x3(A, B) {
+        return [0, 1, 2].map(i => [0, 1, 2].map(j => A[i][0] * B[0][j] + A[i][1] * B[1][j] + A[i][2] * B[2][j]));
+      }
+
+      function applyH(H, x, y) {
+        const w = H[2][0] * x + H[2][1] * y + H[2][2];
+        if (Math.abs(w) < 1e-9) return [0, 0];
+        return [(H[0][0] * x + H[0][1] * y + H[0][2]) / w, (H[1][0] * x + H[1][1] * y + H[1][2]) / w];
+      }
+
+      function normalizePts(pts) {
+        const n = pts.length;
+        let mx = 0, my = 0;
+        for (const p of pts) { mx += p[0]; my += p[1]; }
+        mx /= n; my /= n;
+        let md = 0;
+        for (const p of pts) md += Math.hypot(p[0] - mx, p[1] - my);
+        md /= n;
+        const s = Math.SQRT2 / Math.max(md, 1e-9);
+        return {
+          norm: pts.map(p => [(p[0] - mx) * s, (p[1] - my) * s]),
+          T: [[s, 0, -s * mx], [0, s, -s * my], [0, 0, 1]]
+        };
+      }
+
+      function computeHomographyDLT(srcPts, dstPts) {
+        if (srcPts.length < 4) return null;
+        const { norm: sn, T: Ts } = normalizePts(srcPts);
+        const { norm: dn, T: Td } = normalizePts(dstPts);
+        const AtA = Array.from({ length: 8 }, () => new Float64Array(8));
+        const Atb = new Float64Array(8);
+
+        for (let k = 0; k < sn.length; k++) {
+          const [x, y] = sn[k], [u, v] = dn[k];
+          const rows = [
+            [[x, y, 1, 0, 0, 0, -u * x, -u * y], u],
+            [[0, 0, 0, x, y, 1, -v * x, -v * y], v]
+          ];
+          for (const [rv, rhs] of rows) {
+            for (let i = 0; i < 8; i++) {
+              if (!rv[i]) continue;
+              Atb[i] += rv[i] * rhs;
+              for (let j = i; j < 8; j++) AtA[i][j] += rv[i] * rv[j];
+            }
+          }
+        }
+        for (let i = 0; i < 8; i++) {
+          for (let j = 0; j < i; j++) AtA[i][j] = AtA[j][i];
+          AtA[i][i] += 1e-10;
+        }
+        const h = solveLinear8(AtA.map(r => Array.from(r)), Array.from(Atb));
+        if (!h) return null;
+        const Hn = [[h[0], h[1], h[2]], [h[3], h[4], h[5]], [h[6], h[7], 1]];
+        const TdInv = invert3x3(Td);
+        if (!TdInv) return null;
+        const H = mul3x3(mul3x3(TdInv, Hn), Ts);
+        const sc = Math.abs(H[2][2]) > 1e-9 ? H[2][2] : 1;
+        return H.map(r => r.map(v => v / sc));
+      }
+
+      // =========================================================================
+      // 3. PLAY TRAJECTORY SAMPLER & 3D BROADCAST SYNTHESIS + LIVE RECONSTRUCTION
+      // =========================================================================
+      function sampleWaypoints(pts, tNorm) {
+        if (tNorm <= pts[0][0]) return [pts[0][1], pts[0][2]];
+        if (tNorm >= pts[pts.length - 1][0]) return [pts[pts.length - 1][1], pts[pts.length - 1][2]];
+        for (let i = 0; i < pts.length - 1; i++) {
+          const [t0, x0, y0] = pts[i], [t1, x1, y1] = pts[i + 1];
+          if (tNorm >= t0 && tNorm <= t1) {
+            const u = smoothstep((tNorm - t0) / Math.max(t1 - t0, 1e-6));
+            return [lerp(x0, x1, u), lerp(y0, y1, u)];
+          }
+        }
+        const last = pts[pts.length - 1];
+        return [last[1], last[2]];
+      }
+
+      function samplePlayFrame(play, tNorm, mirrored) {
+        const players = [];
+        for (let r = 0; r < 5; r++) {
+          let [x, y] = sampleWaypoints(play.waypoints[r], tNorm);
+          if (mirrored) x = COURT_W - x;
+          players.push([x, y]);
+        }
+        let holder = play.ballTimeline[0][2];
+        let ball = [...players[holder]];
+        let inFlight = false, flightU = 0;
+        for (const [ts, te, src, dst] of play.ballTimeline) {
+          if (tNorm >= ts && tNorm <= te) {
+            if (dst === null || src === dst) {
+              holder = src; ball = [...players[src]];
+            } else {
+              const u = (tNorm - ts) / Math.max(te - ts, 1e-6);
+              ball = [lerp(players[src][0], players[dst][0], u), lerp(players[src][1], players[dst][1], u)];
+              holder = u > 0.5 ? dst : src;
+              inFlight = true; flightU = u;
+            }
+            break;
+          }
+        }
+        return { players, ball, holder, inFlight, flightU };
+      }
+
+      // Progressive Prefix-DTW Recognizer (identical to Python engine!)
+      const ALL_PERMS_5 = (() => {
+        const res = [], arr = [0, 1, 2, 3, 4];
+        function p(k) {
+          if (k === 5) { res.push(arr.slice()); return; }
+          for (let i = k; i < 5; i++) { [arr[k], arr[i]] = [arr[i], arr[k]]; p(k + 1); [arr[k], arr[i]] = [arr[i], arr[k]]; }
+        }
+        p(0); return res;
+      })();
+
+      const TMPL_STEPS = 20;
+      const TEMPLATES = [];
+      for (const play of PLAYBOOK) {
+        for (const mirrored of [false, true]) {
+          const players = [], balls = [], holders = [];
+          for (let i = 0; i < TMPL_STEPS; i++) {
+            const s = samplePlayFrame(play, i / (TMPL_STEPS - 1), mirrored);
+            players.push(s.players); balls.push(s.ball); holders.push(s.holder);
+          }
+          const vels = [];
+          for (let i = 0; i < TMPL_STEPS; i++) {
+            const pr = Math.max(0, i - 1), nx = Math.min(TMPL_STEPS - 1, i + 1);
+            vels.push([0, 1, 2, 3, 4].map(r => {
+              const vx = players[nx][r][0] - players[pr][r][0];
+              const vy = players[nx][r][1] - players[pr][r][1];
+              return [vx, vy, Math.hypot(vx, vy)];
+            }));
+          }
+          TEMPLATES.push({ play, mirrored, players, balls, holders, vels });
+        }
+      }
+
+      class ProgressiveRecognizer {
+        constructor() { this.reset(); }
+        reset() {
+          this.frames = [];
+          this.history = [];
+          this.confirmedStep = null;
+          this.bestInScript = null;
+          this.bestProg = 0;
+          this.divStreak = 0;
+          this.breakdownAt = null;
+          this.permCache = new Map();
+        }
+        findPerm(obsP, obsH, tmpl) {
+          const tp0 = tmpl.players[0], th0 = tmpl.holders[0];
+          let best = [0, 1, 2, 3, 4], bc = Infinity;
+          for (const perm of ALL_PERMS_5) {
+            let c = 0;
+            for (let r = 0; r < 5; r++) {
+              const d = Math.hypot(obsP[perm[r]][0] - tp0[r][0], obsP[perm[r]][1] - tp0[r][1]);
+              c += (r === th0 ? 1.6 * d : d);
+            }
+            if (perm[th0] !== obsH) c += 5.5;
+            if (c < bc) { bc = c; best = perm; }
+          }
+          return best;
+        }
+        score(sampled, tmpl) {
+          const nO = sampled.length, nT = TMPL_STEPS;
+          const key = `${tmpl.play.id}_${tmpl.mirrored ? 1 : 0}`;
+          const perm = (!this.permCache.has(key) || nO <= 2)
+            ? (this.permCache.set(key, this.findPerm(sampled[0].players, sampled[0].holder, tmpl)), this.permCache.get(key))
+            : this.permCache.get(key);
+
+          const oVels = sampled.map((_, i) => {
+            const pp = sampled[Math.max(0, i - 1)].players, np = sampled[Math.min(nO - 1, i + 1)].players;
+            return [0, 1, 2, 3, 4].map(r => {
+              const vx = np[perm[r]][0] - pp[perm[r]][0], vy = np[perm[r]][1] - pp[perm[r]][1];
+              return [vx, vy, Math.hypot(vx, vy)];
+            });
+          });
+
+          const elapsedT = sampled[nO - 1].t;
+          const nom = Math.min(1, elapsedT / Math.max(tmpl.play.durationSec, 1));
+          const maxJ = Math.min(nT - 1, Math.max(3, Math.ceil(nom * 1.55 * (nT - 1)) + 2));
+          const jLim = maxJ + 1, INF = 1e9;
+          const dp = Array.from({ length: nO }, () => new Float64Array(jLim).fill(INF));
+          const back = Array.from({ length: nO }, () => new Int16Array(jLim).fill(-1));
+          const pErr = Array.from({ length: nO }, () => new Float64Array(jLim));
+          const useV = nO >= 3;
+
+          for (let i = 0; i < nO; i++) {
+            const sf = sampled[i], op = sf.players, [obx, oby] = sf.ball, oh = sf.holder, ov = oVels[i];
+            const jEnd = i === 0 ? Math.min(3, jLim) : jLim;
+            for (let j = 0; j < jEnd; j++) {
+              const tp = tmpl.players[j], tb = tmpl.balls[j], th = tmpl.holders[j], tv = tmpl.vels[j];
+              let ps = 0, vp = 0;
+              for (let r = 0; r < 5; r++) {
+                const d = Math.hypot(op[perm[r]][0] - tp[r][0], op[perm[r]][1] - tp[r][1]);
+                ps += (r === th ? 1.4 * d : d);
+                if (useV && tv[r][2] > 0.65) {
+                  if (ov[r][2] > 0.25) vp += (1 - (ov[r][0] * tv[r][0] + ov[r][1] * tv[r][1]) / (ov[r][2] * tv[r][2])) * 1.15;
+                  else vp += 1.35;
+                }
+              }
+              const mp = ps / 5.4;
+              const cij = mp + 0.28 * Math.hypot(obx - tb[0], oby - tb[1]) + 0.08 * vp + (perm[th] === oh ? 0 : 0.4);
+              pErr[i][j] = mp;
+              if (i === 0) dp[0][j] = cij + j * 0.6;
+              else {
+                const pr = dp[i - 1];
+                let bp = pr[j] + 0.18, bpj = j;
+                if (j >= 1 && pr[j - 1] < bp) { bp = pr[j - 1]; bpj = j - 1; }
+                if (j >= 2 && pr[j - 2] + 0.25 < bp) { bp = pr[j - 2] + 0.25; bpj = j - 2; }
+                if (j >= 3 && pr[j - 3] + 0.85 < bp) { bp = pr[j - 3] + 0.85; bpj = j - 3; }
+                dp[i][j] = bp + cij; back[i][j] = bpj;
+              }
+            }
+          }
+          let bestJ = 0, bDp = INF;
+          for (let j = 0; j < jLim; j++) {
+            const pj = j / (nT - 1);
+            const lag = (nom > 0.35 && pj < nom * 0.55) ? (nom * 0.55 - pj) * 4 * nO : 0;
+            if (dp[nO - 1][j] + lag < bDp) { bDp = dp[nO - 1][j] + lag; bestJ = j; }
+          }
+          const pathJ = new Int16Array(nO);
+          let cj = bestJ;
+          for (let i = nO - 1; i >= 0; i--) { pathJ[i] = cj; cj = back[i][cj] >= 0 ? back[i][cj] : cj; }
+          let mpe = 0, tpe = 0;
+          const ts = Math.max(0, Math.floor(nO * 0.7));
+          for (let i = 0; i < nO; i++) { mpe += pErr[i][pathJ[i]]; if (i >= ts) tpe += pErr[i][pathJ[i]]; }
+          return {
+            meanCost: dp[nO - 1][bestJ] / Math.max(nO, 1),
+            prog: bestJ / (nT - 1),
+            meanErr: mpe / Math.max(nO, 1),
+            tailErr: tpe / Math.max(1, nO - ts)
+          };
+        }
+        update(frame) {
+          this.frames.push(frame);
+          const n = this.frames.length;
+          const sampled = n <= 14 ? this.frames : Array.from({ length: 14 }, (_, k) => this.frames[Math.round(k * (n - 1) / 13)]);
+          const bestMap = new Map();
+          for (const tmpl of TEMPLATES) {
+            const s = this.score(sampled, tmpl);
+            const pid = tmpl.play.id;
+            if (!bestMap.has(pid) || s.meanCost < bestMap.get(pid).meanCost) bestMap.set(pid, { ...s, mirrored: tmpl.mirrored });
+          }
+          let minC = Infinity;
+          for (const v of bestMap.values()) if (v.meanCost < minC) minC = v.meanCost;
+          const effT = 2.15 / Math.max(0.35, Math.min(1, 0.38 + 0.62 * (sampled[sampled.length - 1].t / 2.6)));
+          let sExp = 0;
+          const exps = new Map();
+          for (const [pid, v] of bestMap.entries()) { const w = Math.exp(-(v.meanCost - minC) / effT); exps.set(pid, w); sExp += w; }
+          const candidates = Array.from(bestMap.entries()).map(([pid, v]) => {
+            const p = PLAY_BY_ID[pid];
+            return {
+              playId: pid, nameZh: p.nameZh, shortZh: p.shortZh,
+              probability: exps.get(pid) / Math.max(sExp, 1e-9),
+              mirrored: v.mirrored, matchedProgress: v.prog, meanErr: v.meanErr, tailErr: v.tailErr,
+              triggered: p.actions.filter(a => a.t <= v.prog + 0.04).map(a => a.labelZh),
+              missing: p.actions.filter(a => a.t > v.prog + 0.04).map(a => a.labelZh)
+            };
+          }).sort((a, b) => b.probability - a.probability);
+
+          const top = candidates[0], topP = PLAY_BY_ID[top.playId];
+          if (top.tailErr <= 5.6 && top.meanErr <= 5.4) {
+            this.divStreak = 0;
+            if (top.matchedProgress >= this.bestProg - 0.03) {
+              this.bestProg = Math.max(this.bestProg, top.matchedProgress);
+              this.bestInScript = candidates;
+            }
+          } else if (frame.t >= 1.6) {
+            this.divStreak++;
+            if (this.divStreak >= 4 && this.breakdownAt === null) this.breakdownAt = this.bestProg;
+          }
+
+          let step;
+          if (this.confirmedStep) {
+            step = { ...this.confirmedStep, t: frame.t, candidates };
+          } else if (top.matchedProgress >= topP.completionThreshold && top.probability >= 0.62 && top.meanErr <= 4.9 && top.tailErr <= 5.6) {
+            step = { t: frame.t, status: "CONFIRMED", confirmedPlayId: top.playId, confirmedMirrored: top.mirrored, candidates, phaseZh: "戰術已成立並投影 AR", breakdownProgress: null };
+            this.confirmedStep = step;
+          } else if (this.divStreak >= 5 && top.tailErr >= 6.2) {
+            const rep = this.bestInScript || candidates;
+            step = { t: frame.t, status: "INCOMPLETE", confirmedPlayId: null, confirmedMirrored: rep[0].mirrored, candidates: rep, phaseZh: "偵測到跑動受阻 / 中斷", breakdownProgress: this.breakdownAt ?? top.matchedProgress };
+          } else {
+            step = { t: frame.t, status: "DEVELOPING", confirmedPlayId: null, confirmedMirrored: top.mirrored, candidates, phaseZh: top.triggered.length ? top.triggered[top.triggered.length - 1] : "起手陣型判讀中", breakdownProgress: null };
+          }
+          this.history.push(step);
+          return step;
+        }
+        finalize() {
+          if (!this.history.length) return null;
+          const last = this.history[this.history.length - 1];
+          if (last.status === "CONFIRMED") return last;
+          const rep = this.bestInScript || last.candidates;
+          const fin = { ...last, status: "INCOMPLETE", confirmedPlayId: null, confirmedMirrored: rep[0].mirrored, candidates: rep, phaseZh: "回合結束：戰術未跑出", breakdownProgress: this.breakdownAt ?? rep[0].matchedProgress };
+          this.history[this.history.length - 1] = fin;
+          return fin;
+        }
+      }
+
+      // Generate a full 3D Broadcast Episode AND run the REAL 3D-pixel -> Homography -> Recognizer pipeline!
+      function buildBroadcastEpisode(play, { completed, mirrored, camPreset }) {
+        const fps = 20;
+        const duration = play.durationSec * (0.94 + Math.random() * 0.14);
+        const numFrames = Math.round(duration * fps);
+        const abortProg = completed ? null : (0.37 + Math.random() * 0.14);
+        const abortReason = completed ? null : play.abortReasons[Math.floor(Math.random() * play.abortReasons.length)];
+        const bias = Array.from({ length: 5 }, () => [randn() * 0.45, randn() * 0.45]);
+
+        const W = 960, H_PX = 540;
+        const rec = new ProgressiveRecognizer();
+        const frames = [];
+        let bailout = null, freezeP = null, freezeH = 0, abortU = 0;
+        let lastH = null, lastHInv = null;
+        let emaPlayers = null;
+        let lastStep = null;
+
+        for (let i = 0; i < numFrames; i++) {
+          const tNorm = i / Math.max(numFrames - 1, 1);
+          const t = i / fps;
+          let players, ball, holder, inFlight = false, flightU = 0;
+
+          if (completed || tNorm <= abortProg) {
+            const s = samplePlayFrame(play, tNorm, mirrored);
+            players = s.players.map((p, r) => [
+              clamp(p[0] + bias[r][0] + randn() * 0.08, 1.2, COURT_W - 1.2),
+              clamp(p[1] + bias[r][1] + randn() * 0.08, 1.2, COURT_L - 1.2)
+            ]);
+            ball = s.inFlight ? [...s.ball] : [...players[s.holder]];
+            holder = s.holder; inFlight = s.inFlight; flightU = s.flightU;
+          } else {
+            if (!bailout) {
+              const prev = frames[frames.length - 1];
+              freezeP = prev.gtPlayers.map(p => [...p]);
+              freezeH = prev.gtHolder;
+              abortU = tNorm;
+              const dir = Math.random() < 0.5 ? -1 : 1;
+              bailout = freezeP.map((p, r) => r === freezeH
+                ? [clamp(p[0] + dir * 9, 7, COURT_W - 7), clamp(Math.max(p[1], 27) + 4, 27, 38)]
+                : [clamp(p[0] + (Math.random() - 0.5) * 10, 3, COURT_W - 3), clamp(p[1] + (Math.random() - 0.4) * 8, 5, 32)]);
+            }
+            const a = smoothstep((tNorm - abortU) / Math.max(1 - abortU, 1e-6));
+            players = freezeP.map((p, r) => [lerp(p[0], bailout[r][0], a), lerp(p[1], bailout[r][1], a)]);
+            holder = freezeH; ball = [...players[holder]];
+          }
+
+          const defenders = players.map((p, r) => {
+            const vx = HOOP_X - p[0], vy = HOOP_Y - p[1], dh = Math.hypot(vx, vy) || 1;
+            const gap = r === holder ? ((!completed && tNorm > abortProg - 0.08) ? 2.0 : 3.2) : 4.5;
+            return [clamp(p[0] + (vx / dh) * gap, 1.5, COURT_W - 1.5), clamp(p[1] + (vy / dh) * gap, 1.5, COURT_L - 1.5)];
+          });
+
+          // 3D airborne ball height Z (bouncing dribble or parabolic pass arc!)
+          const ballZ = inFlight
+            ? (4.8 + Math.sin(flightU * Math.PI) * 5.2)
+            : (0.6 + Math.abs(Math.sin(t * 7.2)) * 3.1);
+
+          // Dynamic 3D broadcast camera panning & gently zooming with the ball!
+          const zoom = 1.0 + 0.06 * Math.sin(tNorm * Math.PI);
+          const cam = makeBroadcastCamera(camPreset, ball, zoom, W, H_PX);
+
+          // 1. Simulate visible court keypoint detections (with pixel noise)
+          const t0 = performance.now();
+          const detectedKps = [];
+          for (const [name, lx, ly] of COURT_LANDMARKS) {
+            const pr = cam.project(lx, ly, 0);
+            if (pr && pr[0] >= 10 && pr[0] <= W - 10 && pr[1] >= 10 && pr[1] <= H_PX - 10) {
+              detectedKps.push({
+                name,
+                ft: [lx, ly],
+                px: [pr[0] + randn() * 1.4, pr[1] + randn() * 1.4]
+              });
+            }
+          }
+
+          // 2. Solve LIVE per-frame Homography H_t (px -> ft) & inverse H_t^-1 (ft -> px)
+          if (detectedKps.length >= 4) {
+            const Htry = computeHomographyDLT(detectedKps.map(k => k.px), detectedKps.map(k => k.ft));
+            if (Htry) { lastH = Htry; lastHInv = invert3x3(Htry); }
+          }
+
+          // 3. Simulate YOLO 2D bounding boxes from 3D standing players (6.6ft tall) + pixel noise
+          const offenseBoxes = players.map((p, r) => {
+            const foot = cam.project(p[0], p[1], 0);
+            const head = cam.project(p[0], p[1], 6.6);
+            if (!foot || !head) return null;
+            const bh = Math.max(16, Math.abs(foot[1] - head[1]));
+            const bw = bh * 0.34;
+            const jx = randn() * 2.0, jy = randn() * 2.0;
+            const fu = foot[0] + jx, fv = foot[1] + jy;
+            return { role: r, x1: fu - bw * 0.5, y1: head[1] + jy, x2: fu + bw * 0.5, y2: fv, fu, fv, depth: foot[2] };
+          });
+
+          const ballProj = cam.project(ball[0], ball[1], ballZ);
+          const ballPx = ballProj ? [ballProj[0] + randn() * 2.2, ballProj[1] + randn() * 2.2] : null;
+
+          // 4. Unproject ONLY foot pixels via H_t to reconstruct 2D court positions (NO GT cheating!)
+          let reconOffense = players.map(p => [...p]);
+          let reconErrSum = 0;
+          if (lastH) {
+            reconOffense = offenseBoxes.map((box, r) => {
+              if (!box) return emaPlayers ? emaPlayers[r] : players[r];
+              const [rx, ry] = applyH(lastH, box.fu, box.fv);
+              let cx = clamp(rx, 0.8, COURT_W - 0.8), cy = clamp(ry, 0.8, COURT_L - 0.8);
+              if (emaPlayers) {
+                cx = 0.68 * cx + 0.32 * emaPlayers[r][0];
+                cy = 0.68 * cy + 0.32 * emaPlayers[r][1];
+              }
+              reconErrSum += Math.hypot(cx - players[r][0], cy - players[r][1]);
+              return [cx, cy];
+            });
+            emaPlayers = reconOffense;
+          }
+
+          // Airborne 3D ball parallax correction (check torso proximity in 2D image first!)
+          let reconHolder = holder;
+          let reconBall = reconOffense[holder];
+          if (ballPx && lastH) {
+            let bestR = -1, bestND = Infinity;
+            for (const b of offenseBoxes) {
+              if (!b) continue;
+              const bh = Math.max(b.y2 - b.y1, 18);
+              const nd = Math.hypot(ballPx[0] - (b.x1 + b.x2) * 0.5, ballPx[1] - (b.y1 + bh * 0.45)) / bh;
+              if (nd < bestND) { bestND = nd; bestR = b.role; }
+            }
+            if (bestR >= 0 && bestND < 0.78) {
+              reconHolder = bestR;
+              reconBall = reconOffense[bestR];
+            } else {
+              const [bxF, byF] = applyH(lastH, ballPx[0], ballPx[1]);
+              reconBall = [clamp(bxF, 1, COURT_W - 1), clamp(byF, 1, COURT_L - 1)];
+              reconHolder = reconOffense.reduce((bi, p, idx) =>
+                Math.hypot(p[0] - reconBall[0], p[1] - reconBall[1]) < Math.hypot(reconOffense[bi][0] - reconBall[0], reconOffense[bi][1] - reconBall[1]) ? idx : bi, 0);
+            }
+          }
+
+          // 5. Run Progressive Play Recognizer on the Homography-reconstructed 2D coordinates!
+          if (i % 2 === 0 || i === numFrames - 1) {
+            lastStep = rec.update({ t, players: reconOffense, ball: reconBall, holder: reconHolder });
+          }
+          const latencyMs = performance.now() - t0;
+
+          frames.push({
+            idx: i, t, tNorm, cam,
+            gtPlayers: players, gtDefenders: defenders, gtBall: ball, ballZ, gtHolder: holder, inFlight,
+            detectedKps, offenseBoxes, ballPx,
+            H: lastH, HInv: lastHInv,
+            reconOffense, reconBall, reconHolder,
+            meanReconErr: reconErrSum / 5,
+            step: lastStep,
+            latencyMs
+          });
+        }
+
+        const fin = rec.finalize();
+        if (fin && frames.length) frames[frames.length - 1].step = fin;
+        return { playId: play.id, completed, mirrored, camPreset, abortReason, duration, fps, frames };
+      }
+
+      // =========================================================================
+      // 4. 3D BROADCAST VIEWPORT & 2D RADAR & COACH DIAGRAM RENDERERS
+      // =========================================================================
+      function getColors() {
+        const cs = getComputedStyle(document.documentElement);
+        const isLight = document.documentElement.classList.contains("light");
+        const pick = (v, fb) => cs.getPropertyValue(v).trim() || fb;
+        return {
+          isLight,
+          bg: pick("--background", isLight ? "#f8fafc" : "#0f1419"),
+          card: pick("--card", isLight ? "#ffffff" : "#161c24"),
+          border: pick("--border", isLight ? "#d8dee6" : "#2a3441"),
+          fg: pick("--foreground", isLight ? "#111827" : "#f1f5f9"),
+          muted: pick("--muted-foreground", isLight ? "#64748b" : "#94a3b8"),
+          primary: pick("--primary", isLight ? "#1d428a" : "#3b82f6"),
+          primaryFg: pick("--primary-foreground", "#ffffff"),
+          success: pick("--success", isLight ? "#15803d" : "#22c55e"),
+          warning: pick("--warning", isLight ? "#d97706" : "#f59e0b"),
+          error: pick("--error", isLight ? "#dc2626" : "#ef4444"),
+          gswBlue: "#1d428a",
+          gswGold: "#ffc72c",
+          hoopOrange: "#ea580c",
+          woodLight: "#e7c99b",
+          woodDark: "#cfa974",
+          arenaBg: isLight ? "#182232" : "#0b1017",
+          apronBlue: "#16305e"
+        };
+      }
+
+      function poly3D(ctx, cam, pts3) {
+        ctx.beginPath();
+        let started = false;
+        for (const [x, y, z] of pts3) {
+          const p = cam.project(x, y, z || 0);
+          if (!p) continue;
+          if (!started) { ctx.moveTo(p[0], p[1]); started = true; }
+          else ctx.lineTo(p[0], p[1]);
+        }
+        return started;
+      }
+
+      function draw3DCourt(ctx, cam, colors) {
+        const W = cam.W, H = cam.H;
+        // Arena broadcast backdrop gradient
+        const grad = ctx.createLinearGradient(0, 0, 0, H);
+        grad.addColorStop(0, "#0b111b");
+        grad.addColorStop(0.45, "#131e30");
+        grad.addColorStop(1, "#0d1420");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Outer Warriors royal-blue court apron
+        if (poly3D(ctx, cam, [[-5, -5, 0], [55, -5, 0], [55, 51, 0], [-5, 51, 0]])) {
+          ctx.closePath();
+          ctx.fillStyle = colors.apronBlue;
+          ctx.fill();
+        }
+
+        // Main NBA Hardwood Floor (50x47 ft)
+        if (poly3D(ctx, cam, [[0, 0, 0], [50, 0, 0], [50, 47, 0], [0, 47, 0]])) {
+          ctx.closePath();
+          ctx.fillStyle = "#dfbe8c";
+          ctx.fill();
+        }
+
+        // Subtle hardwood planks in 3D perspective
+        ctx.strokeStyle = "rgba(120, 82, 36, 0.14)";
+        ctx.lineWidth = 1;
+        for (let x = 2.5; x < 50; x += 2.5) {
+          if (poly3D(ctx, cam, [[x, 0, 0], [x, 47, 0]])) ctx.stroke();
+        }
+
+        // Chase Center Painted Key (17..33, 0..19)
+        if (poly3D(ctx, cam, [[17, 0, 0], [33, 0, 0], [33, 19, 0], [17, 19, 0]])) {
+          ctx.closePath();
+          ctx.fillStyle = "rgba(29, 66, 138, 0.85)";
+          ctx.fill();
+        }
+
+        // Court Markings (crisp white lines)
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.92)";
+        ctx.lineWidth = 2;
+
+        // Outer boundary
+        if (poly3D(ctx, cam, [[0, 0, 0], [50, 0, 0], [50, 47, 0], [0, 47, 0], [0, 0, 0]])) ctx.stroke();
+        // Paint outline
+        if (poly3D(ctx, cam, [[17, 0, 0], [33, 0, 0], [33, 19, 0], [17, 19, 0], [17, 0, 0]])) ctx.stroke();
+
+        // Free-throw circle
+        const ftPts = [];
+        for (let k = 0; k <= 36; k++) {
+          const a = (k / 36) * Math.PI * 2;
+          ftPts.push([25 + Math.cos(a) * 6, 19 + Math.sin(a) * 6, 0]);
+        }
+        if (poly3D(ctx, cam, ftPts)) ctx.stroke();
+
+        // 3-point line (corners + 23.75ft arc)
+        const arcPts = [[3, 0, 0], [3, 14, 0]];
+        const aStart = Math.atan2(14 - HOOP_Y, 3 - HOOP_X);
+        const aEnd = Math.atan2(14 - HOOP_Y, 47 - HOOP_X);
+        for (let k = 0; k <= 40; k++) {
+          const a = lerp(aStart, aEnd, k / 40);
+          arcPts.push([HOOP_X + Math.cos(a) * 23.75, HOOP_Y + Math.sin(a) * 23.75, 0]);
+        }
+        arcPts.push([47, 14, 0], [47, 0, 0]);
+        if (poly3D(ctx, cam, arcPts)) ctx.stroke();
+
+        // Restricted area arc
+        const raPts = [];
+        for (let k = 0; k <= 20; k++) {
+          const a = (k / 20) * Math.PI;
+          raPts.push([HOOP_X + Math.cos(a) * 4, HOOP_Y + Math.sin(a) * 4, 0]);
+        }
+        if (poly3D(ctx, cam, raPts)) ctx.stroke();
+
+        // Center court GSW Bay Bridge motif circle at y=47
+        const hcPts = [];
+        for (let k = 0; k <= 24; k++) {
+          const a = Math.PI + (k / 24) * Math.PI;
+          hcPts.push([25 + Math.cos(a) * 6, 47 + Math.sin(a) * 6, 0]);
+        }
+        if (poly3D(ctx, cam, hcPts)) {
+          ctx.fillStyle = "rgba(255, 199, 44, 0.25)";
+          ctx.fill();
+          ctx.stroke();
+        }
+      }
+
+      function draw3DHoop(ctx, cam) {
+        // Stanchion base behind baseline (25, -4, 0) -> (25, -3.5, 11.5) -> backboard (25, 4, 11.5)
+        ctx.strokeStyle = "#2b3648";
+        ctx.lineWidth = 5;
+        if (poly3D(ctx, cam, [[25, -4.5, 0], [25, -3.8, 11.8], [25, 3.6, 11.8]])) ctx.stroke();
+
+        // Glass Backboard (width 6ft: x=22..28, y=4, z=9.5..13.0)
+        if (poly3D(ctx, cam, [[22, 4, 9.5], [28, 4, 9.5], [28, 4, 13.0], [22, 4, 13.0]])) {
+          ctx.closePath();
+          ctx.fillStyle = "rgba(220, 238, 255, 0.24)";
+          ctx.fill();
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+        // Shooter's square
+        if (poly3D(ctx, cam, [[24, 4, 10.0], [26, 4, 10.0], [26, 4, 11.5], [24, 4, 11.5], [24, 4, 10.0]])) {
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.9)";
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+        }
+
+        // Orange Rim (radius 0.85ft at z=10)
+        const rimPts = [];
+        for (let k = 0; k <= 18; k++) {
+          const a = (k / 18) * Math.PI * 2;
+          rimPts.push([HOOP_X + Math.cos(a) * 0.85, HOOP_Y + Math.sin(a) * 0.85, HOOP_Z]);
+        }
+        if (poly3D(ctx, cam, rimPts)) {
+          ctx.strokeStyle = "#f97316";
+          ctx.lineWidth = 2.4;
+          ctx.stroke();
+        }
+        // Subtle net cone
+        const netBot = cam.project(HOOP_X, HOOP_Y, 8.6);
+        if (netBot) {
+          ctx.strokeStyle = "rgba(255,255,255,0.55)";
+          ctx.lineWidth = 1;
+          for (let k = 0; k < 6; k++) {
+            const a = (k / 6) * Math.PI * 2;
+            const rp = cam.project(HOOP_X + Math.cos(a) * 0.8, HOOP_Y + Math.sin(a) * 0.8, HOOP_Z);
+            if (rp) { ctx.beginPath(); ctx.moveTo(rp[0], rp[1]); ctx.lineTo(netBot[0], netBot[1]); ctx.stroke(); }
+          }
+        }
+      }
+
+      // Draw 3D Broadcast AR Floor Projection using H_t^-1 (just like NBA CourtOptix!)
+      function draw3DAROverlay(ctx, ep, frameIdx, colors) {
+        const f = ep.frames[frameIdx];
+        const HInv = f.HInv;
+        if (!HInv) return;
+
+        ctx.save();
+        // 1. Projected glowing floor motion trails for offensive players
+        const startI = Math.max(0, frameIdx - 24);
+        for (let r = 0; r < 5; r++) {
+          ctx.beginPath();
+          let ok = false;
+          for (let i = startI; i <= frameIdx; i++) {
+            const pFt = ep.frames[i].reconOffense[r];
+            const [u, v] = applyH(HInv, pFt[0], pFt[1]);
+            if (!ok) { ctx.moveTo(u, v); ok = true; } else ctx.lineTo(u, v);
+          }
+          ctx.strokeStyle = "rgba(255, 199, 44, 0.65)";
+          ctx.lineWidth = 3.2;
+          ctx.lineCap = "round";
+          ctx.stroke();
+        }
+
+        // 2. If CONFIRMED, paint complete tactical play arrows directly onto 3D floor via H_t^-1!
+        const step = f.step;
+        if (step && step.status === "CONFIRMED" && step.confirmedPlayId) {
+          const play = PLAY_BY_ID[step.confirmedPlayId];
+          for (let r = 0; r < 5; r++) {
+            const pts = [];
+            for (let k = 0; k <= 22; k++) {
+              let [x, y] = sampleWaypoints(play.waypoints[r], k / 22);
+              if (step.confirmedMirrored) x = COURT_W - x;
+              pts.push(applyH(HInv, x, y));
+            }
+            const len = Math.hypot(pts[pts.length - 1][0] - pts[0][0], pts[pts.length - 1][1] - pts[0][1]);
+            if (len < 16) continue;
+            ctx.beginPath();
+            pts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1]));
+            ctx.strokeStyle = "rgba(56, 189, 248, 0.85)";
+            ctx.lineWidth = 3.2;
+            ctx.stroke();
+
+            const a1 = pts[pts.length - 2], a2 = pts[pts.length - 1];
+            const ang = Math.atan2(a2[1] - a1[1], a2[0] - a1[0]);
+            ctx.fillStyle = "rgba(56, 189, 248, 0.95)";
+            ctx.beginPath();
+            ctx.moveTo(a2[0], a2[1]);
+            ctx.lineTo(a2[0] - 11 * Math.cos(ang - 0.45), a2[1] - 11 * Math.sin(ang - 0.45));
+            ctx.lineTo(a2[0] - 11 * Math.cos(ang + 0.45), a2[1] - 11 * Math.sin(ang + 0.45));
+            ctx.closePath();
+            ctx.fill();
+          }
+          // Pass lines projected onto 3D hardwood
+          for (const [ts, te, src, dst] of play.ballTimeline) {
+            if (dst !== null && dst !== src) {
+              const s0 = samplePlayFrame(play, ts, step.confirmedMirrored);
+              const s1 = samplePlayFrame(play, te, step.confirmedMirrored);
+              const p0 = applyH(HInv, s0.players[src][0], s0.players[src][1]);
+              const p1 = applyH(HInv, s1.players[dst][0], s1.players[dst][1]);
+              ctx.strokeStyle = "rgba(34, 197, 94, 0.9)";
+              ctx.lineWidth = 2.6;
+              ctx.setLineDash([7, 5]);
+              ctx.beginPath();
+              ctx.moveTo(p0[0], p0[1]);
+              ctx.lineTo(p1[0], p1[1]);
+              ctx.stroke();
+              ctx.setLineDash([]);
+            }
+          }
+        }
+        ctx.restore();
+      }
+
+      // Draw a 3D standing basketball player figure
+      function draw3DPlayer(ctx, cam, x, y, isOffense, roleIdx, isHolder) {
+        const foot = cam.project(x, y, 0);
+        const hip = cam.project(x, y, 3.2);
+        const shoulder = cam.project(x, y, 5.4);
+        const head = cam.project(x, y, 6.4);
+        if (!foot || !head || !hip || !shoulder) return;
+
+        const hPx = Math.max(18, foot[1] - head[1]);
+        const torsoW = hPx * 0.30;
+
+        // Ground shadow ellipse
+        ctx.beginPath();
+        ctx.ellipse(foot[0], foot[1], torsoW * 0.72, torsoW * 0.28, 0, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(0, 0, 0, 0.32)";
+        ctx.fill();
+
+        // AR base ring for ball-handler
+        if (isHolder) {
+          ctx.beginPath();
+          ctx.ellipse(foot[0], foot[1], torsoW * 1.15, torsoW * 0.44, 0, 0, Math.PI * 2);
+          ctx.strokeStyle = "#ffc72c";
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+        }
+
+        // Legs
+        ctx.strokeStyle = isOffense ? "#1d428a" : "#cbd5e1";
+        ctx.lineWidth = Math.max(2.2, torsoW * 0.28);
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(hip[0] - torsoW * 0.24, hip[1]);
+        ctx.lineTo(foot[0] - torsoW * 0.22, foot[1]);
+        ctx.moveTo(hip[0] + torsoW * 0.24, hip[1]);
+        ctx.lineTo(foot[0] + torsoW * 0.22, foot[1]);
+        ctx.stroke();
+
+        // Torso Jersey
+        ctx.fillStyle = isOffense ? "#1d428a" : "#e2e8f0";
+        ctx.strokeStyle = isOffense ? "#ffc72c" : "#64748b";
+        ctx.lineWidth = 1.6;
+        const tx = shoulder[0] - torsoW * 0.52;
+        const ty = shoulder[1];
+        const tw = torsoW * 1.04;
+        const th = Math.max(8, hip[1] - shoulder[1]);
+        ctx.beginPath();
+        ctx.roundRect(tx, ty, tw, th, 4);
+        ctx.fill();
+        ctx.stroke();
+
+        // Head
+        const headR = Math.max(3.5, hPx * 0.095);
+        ctx.beginPath();
+        ctx.arc(head[0], head[1] + headR * 0.4, headR, 0, Math.PI * 2);
+        ctx.fillStyle = isOffense ? "#d4a373" : "#cbd5e1";
+        ctx.fill();
+        ctx.strokeStyle = "rgba(0,0,0,0.35)";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        // Role / Jersey label badge above head for crisp legibility
+        const label = isOffense ? `${ROLE_NUMS[roleIdx]}` : `D${roleIdx + 1}`;
+        ctx.font = `700 ${Math.max(11, Math.min(13, Math.round(hPx * 0.22)))}px system-ui, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        if (isOffense) {
+          ctx.fillStyle = "#ffc72c";
+          ctx.fillText(label, shoulder[0], ty + th * 0.54);
+        } else {
+          ctx.fillStyle = "#1e293b";
+          ctx.fillText(label, shoulder[0], ty + th * 0.54);
+        }
+      }
+
+      // Draw YOLO bounding boxes & detected court keypoints
+      function drawCVDetections(ctx, f) {
+        ctx.save();
+        // Detected Court Landmarks (green crosshairs)
+        for (const kp of f.detectedKps) {
+          const [u, v] = kp.px;
+          ctx.strokeStyle = "#22c55e";
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(u - 6, v); ctx.lineTo(u + 6, v);
+          ctx.moveTo(u, v - 6); ctx.lineTo(u, v + 6);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(u, v, 3, 0, Math.PI * 2);
+          ctx.fillStyle = "#22c55e";
+          ctx.fill();
+        }
+
+        // YOLO Offensive Player BBoxes + Foot Anchor Points
+        for (const b of f.offenseBoxes) {
+          if (!b) continue;
+          ctx.strokeStyle = "rgba(255, 199, 44, 0.85)";
+          ctx.lineWidth = 1.4;
+          ctx.strokeRect(b.x1, b.y1, b.x2 - b.x1, b.y2 - b.y1);
+          // Foot contact point (what H_t actually projects!)
+          ctx.beginPath();
+          ctx.arc(b.fu, b.fv, 3.6, 0, Math.PI * 2);
+          ctx.fillStyle = "#38bdf8";
+          ctx.fill();
+          ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
+          ctx.fillRect(b.x1, b.y1 - 15, 52, 14);
+          ctx.fillStyle = "#ffc72c";
+          ctx.font = "600 10px monospace";
+          ctx.textAlign = "left";
+          ctx.textBaseline = "middle";
+          ctx.fillText(`GSW#${b.role + 1}`, b.x1 + 3, b.y1 - 8);
+        }
+
+        // Ball box
+        if (f.ballPx) {
+          const [bu, bv] = f.ballPx;
+          ctx.strokeStyle = "#fb923c";
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(bu - 9, bv - 9, 18, 18);
+        }
+        ctx.restore();
+      }
+
+      // Draw TV Broadcast Translucent HUD directly inside top-left of 3D Broadcast Canvas
+      function drawBroadcastTVHud(ctx, f) {
+        const step = f.step;
+        if (!step) return;
+        ctx.save();
+        const x = 14, y = 14, w = 264, h = 112;
+        ctx.fillStyle = "rgba(11, 16, 25, 0.80)";
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        // Top accent bar
+        const statusCol = step.status === "CONFIRMED" ? "#22c55e" : step.status === "INCOMPLETE" ? "#f59e0b" : "#38bdf8";
+        ctx.fillStyle = statusCol;
+        ctx.fillRect(x, y + 8, 3.5, h - 16);
+
+        ctx.font = "700 11px system-ui, sans-serif";
+        ctx.fillStyle = statusCol;
+        ctx.textAlign = "left";
+        ctx.textBaseline = "top";
+        const tag = step.status === "CONFIRMED" ? "LIVE AI · 戰術成立" : step.status === "INCOMPLETE" ? "LIVE AI · 未跑出來" : "LIVE AI · 漸進辨識中";
+        ctx.fillText(tag, x + 12, y + 10);
+
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "500 11px monospace";
+        ctx.textAlign = "right";
+        ctx.fillText(`KP ${f.detectedKps.length}/14`, x + w - 10, y + 10);
+
+        // Top 3 live bars
+        step.candidates.slice(0, 3).forEach((c, idx) => {
+          const ry = y + 32 + idx * 25;
+          ctx.textAlign = "left";
+          ctx.font = idx === 0 ? "600 12px system-ui, sans-serif" : "500 11px system-ui, sans-serif";
+          ctx.fillStyle = idx === 0 ? "#f8fafc" : "#cbd5e1";
+          ctx.fillText(`${idx + 1}. ${c.shortZh}`, x + 12, ry);
+
+          ctx.textAlign = "right";
+          ctx.font = "600 11px monospace";
+          ctx.fillText(`${Math.round(c.probability * 100)}%`, x + w - 10, ry);
+
+          ctx.fillStyle = "rgba(255,255,255,0.12)";
+          ctx.fillRect(x + 12, ry + 15, w - 22, 4);
+          ctx.fillStyle = idx === 0 ? statusCol : "#64748b";
+          ctx.fillRect(x + 12, ry + 15, (w - 22) * c.probability, 4);
+        });
+        ctx.restore();
+      }
+
+      // Draw PiP 2D Reconstructed Mini Radar (shows 3D -> H_t -> 2D court result!)
+      function drawRadar2D(ctx, W, H, f, colors) {
+        const pad = 12;
+        const sc = Math.min((W - pad * 2) / COURT_W, (H - pad * 2) / COURT_L);
+        const ox = (W - COURT_W * sc) / 2, oy = (H - COURT_L * sc) / 2;
+        const toP = (x, y) => [ox + x * sc, oy + y * sc];
+
+        ctx.fillStyle = colors.bg;
+        ctx.fillRect(0, 0, W, H);
+        const [x0, y0] = toP(0, 0), [x1, y1] = toP(COURT_W, COURT_L);
+        ctx.fillStyle = colors.isLight ? "#f4e6cf" : "#1a222d";
+        ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+
+        const [kx0, ky0] = toP(17, 0), [kx1, ky1] = toP(33, 19);
+        ctx.fillStyle = colors.isLight ? "#dce6f5" : "#1f2c40";
+        ctx.fillRect(kx0, ky0, kx1 - kx0, ky1 - ky0);
+
+        ctx.strokeStyle = colors.isLight ? "#8c7458" : "#4b5d75";
+        ctx.lineWidth = 1.1;
+        ctx.strokeRect(x0, y0, x1 - x0, y1 - y0);
+        ctx.strokeRect(kx0, ky0, kx1 - kx0, ky1 - ky0);
+
+        // 3pt arc
+        const [hx, hy] = toP(HOOP_X, HOOP_Y);
+        const [cLx, cLy] = toP(3, 14), [cRx, cRy] = toP(47, 14);
+        ctx.beginPath();
+        ctx.moveTo(cLx, y0); ctx.lineTo(cLx, cLy);
+        ctx.arc(hx, hy, 23.75 * sc, Math.atan2(cLy - hy, cLx - hx), Math.atan2(cRy - hy, cRx - hx), true);
+        ctx.lineTo(cRx, y0);
+        ctx.stroke();
+
+        // Draw Homography-reconstructed players (solid blue/gold) vs subtle GT hollow rings
+        for (let r = 0; r < 5; r++) {
+          const [gx, gy] = toP(f.gtPlayers[r][0], f.gtPlayers[r][1]);
+          ctx.beginPath();
+          ctx.arc(gx, gy, 7.5, 0, Math.PI * 2);
+          ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          const [rx, ry] = toP(f.reconOffense[r][0], f.reconOffense[r][1]);
+          ctx.beginPath();
+          ctx.arc(rx, ry, 7.5, 0, Math.PI * 2);
+          ctx.fillStyle = colors.primary;
+          ctx.fill();
+          if (r === f.reconHolder) {
+            ctx.strokeStyle = colors.gswGold;
+            ctx.lineWidth = 2;
+            ctx.stroke();
+          }
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "700 10px system-ui, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(ROLE_NUMS[r], rx, ry + 0.5);
+        }
+
+        // Reconstructed ball
+        const [bx, by] = toP(f.reconBall[0], f.reconBall[1]);
+        ctx.beginPath();
+        ctx.arc(bx + 6, by - 5, 3.8, 0, Math.PI * 2);
+        ctx.fillStyle = colors.hoopOrange;
+        ctx.fill();
+      }
+
+      // Coach's Tactical Play Diagram SVG (for Confirmed play & Incomplete preview)
+      function buildDiagramSVG(play, mirrored, colors) {
+        const W = 380, H = 310;
+        const pad = 14;
+        const sc = Math.min((W - pad * 2) / COURT_W, (H - pad * 2) / COURT_L);
+        const ox = (W - COURT_W * sc) / 2, oy = (H - COURT_L * sc) / 2;
+        const toP = (x, y) => [ox + x * sc, oy + y * sc];
+        const [x0, y0] = toP(0, 0), [x1, y1] = toP(COURT_W, COURT_L);
+        const [kx0, ky0] = toP(17, 0), [kx1, ky1] = toP(33, 19);
+        const [hx, hy] = toP(HOOP_X, HOOP_Y);
+        const [cLx, cLy] = toP(3, 14), [cRx, cRy] = toP(47, 14);
+        const wood = colors.isLight ? "#f4e6cf" : "#1a222d";
+        const paint = colors.isLight ? "#dce6f5" : "#1f2c40";
+        const line = colors.isLight ? "#8c7458" : "#4b5d75";
+
+        const out = [];
+        out.push(`<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto rounded-md border border-[var(--border)]" role="img" aria-label="${play.nameZh} 球員跑動圖">`);
+        out.push(`<defs>
+          <marker id="mCut" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1.5L8.5 5 0 8.5z" fill="${colors.primary}"/></marker>
+          <marker id="mDrib" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1.5L8.5 5 0 8.5z" fill="${colors.warning}"/></marker>
+          <marker id="mPass" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1.5L8.5 5 0 8.5z" fill="${colors.success}"/></marker>
+        </defs>`);
+        out.push(`<rect width="${W}" height="${H}" fill="${colors.bg}"/>`);
+        out.push(`<rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" fill="${wood}" stroke="${line}" stroke-width="1.2"/>`);
+        out.push(`<rect x="${kx0}" y="${ky0}" width="${kx1 - kx0}" height="${ky1 - ky0}" fill="${paint}" stroke="${line}" stroke-width="1.1"/>`);
+        out.push(`<path d="M ${cLx} ${y0} L ${cLx} ${cLy} A ${23.75 * sc} ${23.75 * sc} 0 0 0 ${cRx} ${cRy} L ${cRx} ${y0}" fill="none" stroke="${line}" stroke-width="1.1"/>`);
+        out.push(`<circle cx="${hx}" cy="${hy}" r="${0.9 * sc}" fill="none" stroke="${colors.hoopOrange}" stroke-width="1.8"/>`);
+
+        const isDrib = (r, tn) => play.ballTimeline.some(([ts, te, s, d]) => tn >= ts && tn <= te && d === null && s === r);
+        for (let r = 0; r < 5; r++) {
+          const pts = Array.from({ length: 28 }, (_, k) => {
+            const tn = k / 27;
+            let [x, y] = sampleWaypoints(play.waypoints[r], tn);
+            if (mirrored) x = COURT_W - x;
+            return { pt: toP(x, y), drib: isDrib(r, tn) };
+          });
+          let len = 0;
+          for (let i = 1; i < pts.length; i++) len += Math.hypot(pts[i].pt[0] - pts[i - 1].pt[0], pts[i].pt[1] - pts[i - 1].pt[1]);
+          if (len < 12) continue;
+          const dribRatio = pts.filter(p => p.drib).length / pts.length;
+          if (dribRatio > 0.45) {
+            let cum = 0;
+            const wp = pts.map((p, i) => {
+              if (i === 0) return `${p.pt[0].toFixed(1)},${p.pt[1].toFixed(1)}`;
+              const dx = p.pt[0] - pts[i - 1].pt[0], dy = p.pt[1] - pts[i - 1].pt[1], seg = Math.hypot(dx, dy) || 1;
+              cum += seg;
+              const amp = (i === pts.length - 1) ? 0 : Math.sin(cum * 0.55) * 2.8;
+              return `${(p.pt[0] - (dy / seg) * amp).toFixed(1)},${(p.pt[1] + (dx / seg) * amp).toFixed(1)}`;
+            });
+            out.push(`<polyline points="${wp.join(" ")}" fill="none" stroke="${colors.warning}" stroke-width="2.1" marker-end="url(#mDrib)"/>`);
+          } else {
+            const d = pts.map((p, i) => `${i === 0 ? "M" : "L"} ${p.pt[0].toFixed(1)} ${p.pt[1].toFixed(1)}`).join(" ");
+            out.push(`<path d="${d}" fill="none" stroke="${colors.primary}" stroke-width="2" marker-end="url(#mCut)"/>`);
+          }
+        }
+        for (const [ts, te, src, dst] of play.ballTimeline) {
+          if (dst !== null && dst !== src) {
+            const s0 = samplePlayFrame(play, ts, mirrored), s1 = samplePlayFrame(play, te, mirrored);
+            const p0 = toP(s0.players[src][0], s0.players[src][1]), p1 = toP(s1.players[dst][0], s1.players[dst][1]);
+            out.push(`<line x1="${p0[0].toFixed(1)}" y1="${p0[1].toFixed(1)}" x2="${p1[0].toFixed(1)}" y2="${p1[1].toFixed(1)}" stroke="${colors.success}" stroke-width="1.9" stroke-dasharray="5 4" marker-end="url(#mPass)"/>`);
+          }
+        }
+        play.actions.forEach((a, idx) => {
+          const [px, py] = toP(mirrored ? COURT_W - a.x : a.x, a.y);
+          if (a.kind === "screen" || a.kind === "dho") {
+            const rad = ((mirrored ? -a.angleDeg : a.angleDeg) * Math.PI) / 180;
+            out.push(`<line x1="${(px - Math.cos(rad) * 9).toFixed(1)}" y1="${(py - Math.sin(rad) * 9).toFixed(1)}" x2="${(px + Math.cos(rad) * 9).toFixed(1)}" y2="${(py + Math.sin(rad) * 9).toFixed(1)}" stroke="${colors.fg}" stroke-width="3" stroke-linecap="round"/>`);
+          }
+          if (a.kind !== "setup") {
+            out.push(`<circle cx="${(px + 9).toFixed(1)}" cy="${(py - 9).toFixed(1)}" r="7" fill="${colors.card}" stroke="${colors.primary}" stroke-width="1.3"/>`);
+            out.push(`<text x="${(px + 9).toFixed(1)}" y="${(py - 5.5).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="${colors.fg}">${idx + 1}</text>`);
+          }
+        });
+        const sf = samplePlayFrame(play, 0, mirrored);
+        for (let r = 0; r < 5; r++) {
+          const [px, py] = toP(sf.players[r][0], sf.players[r][1]);
+          out.push(`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="10" fill="${r === sf.holder ? colors.warning : colors.primary}" stroke="${colors.card}" stroke-width="1.8"/>`);
+          out.push(`<text x="${px.toFixed(1)}" y="${(py + 3.8).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">${ROLE_NUMS[r]}</text>`);
+        }
+        out.push(`</svg>`);
+        return out.join("");
+      }
+
+      // =========================================================================
+      // 5. APP CONTROLLER
+      // =========================================================================
+      const state = {
+        playId: "gsw_split",
+        completed: true,
+        mirrored: false,
+        camPreset: "tv", // "tv" | "all22" | "baseline"
+        showYolo: true,
+        showAr: true,
+        speed: 1.0,
+        blindMode: false,
+        blindRevealed: false,
+        previewCandId: null,
+        ep: null,
+        frameFloat: 0,
+        playing: true,
+        lastRaf: 0
+      };
+
+      const elPlayRow = document.getElementById("playSelectorRow");
+      const elCamTv = document.getElementById("camTv");
+      const elCamAll22 = document.getElementById("camAll22");
+      const elCamBase = document.getElementById("camBaseline");
+      const elModeComplete = document.getElementById("modeComplete");
+      const elModeAborted = document.getElementById("modeAborted");
+      const elBtnMirror = document.getElementById("btnMirror");
+      const elBtnYolo = document.getElementById("btnYolo");
+      const elBtnAr = document.getElementById("btnArOverlay");
+      const elSpeed = document.getElementById("speedSelect");
+      const elBtnBlind = document.getElementById("btnBlindTest");
+      const elBtnReveal = document.getElementById("btnRevealBlind");
+      const elBtnToggleCtrl = document.getElementById("btnToggleControls");
+      const elControls = document.getElementById("controlsPanel");
+
+      const elBadge = document.getElementById("statusBadge");
+      const elOrient = document.getElementById("orientationTag");
+      const elBlindTag = document.getElementById("blindTag");
+      const elHeadline = document.getElementById("statusHeadline");
+      const elMetricErr = document.getElementById("metricErr");
+      const elMetricConf = document.getElementById("metricConf");
+      const elCvStats = document.getElementById("cvStatsLine");
+      const elLatency = document.getElementById("latencyReadout");
+      const elPhaseChip = document.getElementById("phaseChip");
+
+      const elCanvas3D = document.getElementById("broadcastCanvas");
+      const ctx3D = elCanvas3D.getContext("2d");
+      const elCanvas2D = document.getElementById("radarCanvas");
+      const ctx2D = elCanvas2D.getContext("2d");
+
+      const elBtnPlay = document.getElementById("btnPlayPause");
+      const elBtnRestart = document.getElementById("btnRestart");
+      const elBtnNew = document.getElementById("btnNewSample");
+      const elTimeline = document.getElementById("timelineSlider");
+      const elTimeReadout = document.getElementById("timeReadout");
+      const elBars = document.getElementById("candidateBars");
+      const elResTitle = document.getElementById("resultTitle");
+      const elResDesc = document.getElementById("resultDesc");
+      const elResBody = document.getElementById("resultBody");
+
+      let lastPanelKey = "";
+
+      function loadEpisode() {
+        state.ep = buildBroadcastEpisode(PLAY_BY_ID[state.playId], {
+          completed: state.completed,
+          mirrored: state.mirrored,
+          camPreset: state.camPreset
+        });
+        state.frameFloat = 0;
+        state.playing = true;
+        state.previewCandId = null;
+        lastPanelKey = "";
+        elTimeline.max = String(state.ep.frames.length - 1);
+        elTimeline.value = "0";
+        syncUI();
+        render(true);
+      }
+
+      function syncUI() {
+        elPlayRow.innerHTML = "";
+        for (const p of PLAYBOOK) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          const act = !state.blindMode && p.id === state.playId;
+          btn.className = `px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer border ${
+            act ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]"
+                : "bg-[var(--background)] text-[var(--foreground)] border-[var(--border)] hover:border-[var(--primary)]"
+          }`;
+          btn.textContent = p.shortZh;
+          btn.addEventListener("click", () => {
+            state.blindMode = false; state.blindRevealed = false; state.playId = p.id; loadEpisode();
+          });
+          elPlayRow.appendChild(btn);
+        }
+
+        const on = "bg-[var(--primary)] text-[var(--primary-foreground)]";
+        const off = "bg-[var(--background)] text-[var(--foreground)]";
+        elCamTv.className = `px-2.5 py-1 font-medium cursor-pointer ${state.camPreset === "tv" ? on : off}`;
+        elCamAll22.className = `px-2.5 py-1 font-medium border-l border-[var(--border)] cursor-pointer ${state.camPreset === "all22" ? on : off}`;
+        elCamBase.className = `px-2.5 py-1 font-medium border-l border-[var(--border)] cursor-pointer ${state.camPreset === "baseline" ? on : off}`;
+
+        elModeComplete.className = `px-2.5 py-1 font-medium cursor-pointer ${state.completed ? on : off}`;
+        elModeAborted.className = `px-2.5 py-1 font-medium border-l border-[var(--border)] cursor-pointer ${!state.completed ? on : off}`;
+        elBtnMirror.textContent = state.mirrored ? "方向：鏡像左側" : "方向：標準右側";
+        elBtnYolo.textContent = state.showYolo ? "YOLO 框與關鍵點：開" : "YOLO 框與關鍵點：關";
+        elBtnAr.textContent = state.showAr ? "3D 地板 AR 戰術：開" : "3D 地板 AR 戰術：關";
+        elBtnPlay.textContent = state.playing ? "暫停" : "播放";
+        elBtnReveal.classList.toggle("hidden", !(state.blindMode && !state.blindRevealed));
+      }
+
+      function renderResultPanel(f, colors, force) {
+        const step = f.step;
+        if (!step) return;
+        const key = `${step.status}|${step.confirmedPlayId || ""}|${step.candidates[0].playId}|${step.candidates[0].triggered.length}|${state.previewCandId || ""}|${colors.isLight}|${state.blindRevealed}`;
+        if (!force && key === lastPanelKey) return;
+        lastPanelKey = key;
+
+        if (step.status === "CONFIRMED" && step.confirmedPlayId) {
+          const p = PLAY_BY_ID[step.confirmedPlayId];
+          elResTitle.textContent = `戰術跑動圖 · ${p.shortZh}`;
+          elResDesc.textContent = `${p.nameZh} · ${step.confirmedMirrored ? "鏡像左側" : "標準右側"}`;
+          elResBody.innerHTML = `
+            <div class="space-y-2.5">
+              ${buildDiagramSVG(p, step.confirmedMirrored, colors)}
+              <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${p.summaryZh}</p>
+            </div>
+          `;
+          return;
+        }
+
+        if (step.status === "INCOMPLETE") {
+          const bp = Math.round((step.breakdownProgress ?? step.candidates[0].matchedProgress) * 100);
+          elResTitle.textContent = "戰術未跑出來 · Top-3 候選戰術";
+          elResDesc.textContent = `約在 ${bp}% 進度處受阻或轉為單打`;
+          const cards = step.candidates.slice(0, 3).map((c, i) => {
+            const isPrev = state.previewCandId === c.playId;
+            return `
+              <div class="p-2.5 rounded-md border border-[var(--border)] bg-[var(--background)] space-y-1.5">
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <strong class="text-[var(--foreground)]">#${i + 1} ${c.shortZh}</strong>
+                  <span class="font-mono tabular-nums text-[var(--muted-foreground)]">${Math.round(c.probability * 100)}% · 進度 ${Math.round(c.matchedProgress * 100)}%</span>
+                </div>
+                <div class="text-xs text-[var(--muted-foreground)]">
+                  ${c.missing.length ? `尚未完成：${c.missing[0]}` : "進度不足未能完成"}
+                </div>
+                <button type="button" data-pid="${c.playId}" class="btn-prev-cand text-xs text-[var(--link)] hover:underline cursor-pointer">
+                  ${isPrev ? "收合標準跑動圖" : "檢視此戰術標準跑動圖"}
+                </button>
+                ${isPrev ? `<div class="pt-1.5">${buildDiagramSVG(PLAY_BY_ID[c.playId], c.mirrored, colors)}</div>` : ""}
+              </div>
+            `;
+          }).join("");
+          elResBody.innerHTML = `<div class="space-y-2">${cards}</div>`;
+          elResBody.querySelectorAll(".btn-prev-cand").forEach(btn => {
+            btn.addEventListener("click", () => {
+              const pid = btn.getAttribute("data-pid");
+              state.previewCandId = state.previewCandId === pid ? null : pid;
+              renderResultPanel(f, getColors(), true);
+            });
+          });
+          return;
+        }
+
+        // DEVELOPING
+        const lead = step.candidates[0];
+        const lp = PLAY_BY_ID[lead.playId];
+        elResTitle.textContent = "即時動作檢查點";
+        elResDesc.textContent = `領先候選：${lead.shortZh}（完成度 ${Math.round(lead.matchedProgress * 100)}%）`;
+        elResBody.innerHTML = `
+          <ul class="space-y-1.5">
+            ${lp.actions.map(a => {
+              const done = a.t <= lead.matchedProgress + 0.04;
+              return `<li class="flex items-center justify-between px-2.5 py-1.5 rounded border border-[var(--card-border)] bg-[var(--background)] text-xs">
+                <span class="${done ? "text-[var(--foreground)] font-medium" : "text-[var(--muted-foreground)]"}">${done ? "✓" : "○"} ${a.labelZh}</span>
+                <span class="font-mono tabular-nums text-[var(--muted-foreground)]">${Math.round(a.t * 100)}%</span>
+              </li>`;
+            }).join("")}
+          </ul>
+        `;
+      }
+
+      function render(forcePanel = false) {
+        const ep = state.ep;
+        if (!ep) return;
+        const idx = clamp(Math.floor(state.frameFloat), 0, ep.frames.length - 1);
+        const f = ep.frames[idx];
+        const step = f.step;
+        const colors = getColors();
+
+        elTimeline.value = String(idx);
+        elTimeReadout.textContent = `${f.t.toFixed(1)}s / ${ep.duration.toFixed(1)}s`;
+        elMetricErr.textContent = `${f.meanReconErr.toFixed(2)} ft`;
+        elCvStats.textContent = `3D→2D 管線：偵測球場地標 ${f.detectedKps.length}/14 · 動態 Pan/Zoom 補償中`;
+        elLatency.textContent = `Hₜ + 辨識耗時: ${f.latencyMs.toFixed(2)} ms`;
+
+        if (step) {
+          const top = step.candidates[0];
+          elMetricConf.textContent = `${Math.round(top.probability * 100)}%`;
+          elPhaseChip.textContent = step.phaseZh;
+
+          if (step.status === "CONFIRMED" && step.confirmedPlayId) {
+            elBadge.textContent = "戰術成立 · AR 已投影";
+            elBadge.style.background = `color-mix(in srgb, ${colors.success} 16%, transparent)`;
+            elBadge.style.color = colors.success;
+            elOrient.textContent = step.confirmedMirrored ? "鏡像左側" : "標準右側";
+            elHeadline.textContent = PLAY_BY_ID[step.confirmedPlayId].nameZh;
+          } else if (step.status === "INCOMPLETE") {
+            elBadge.textContent = "戰術未跑出來";
+            elBadge.style.background = `color-mix(in srgb, ${colors.warning} 18%, transparent)`;
+            elBadge.style.color = colors.warning;
+            elOrient.textContent = `約 ${Math.round((step.breakdownProgress ?? top.matchedProgress) * 100)}% 處中斷`;
+            elHeadline.textContent = `最可能候選：${top.shortZh} (${Math.round(top.probability * 100)}%) 等 3 套`;
+          } else {
+            elBadge.textContent = "直播辨識中";
+            elBadge.style.background = `color-mix(in srgb, ${colors.primary} 15%, transparent)`;
+            elBadge.style.color = colors.primary;
+            elOrient.textContent = step.confirmedMirrored ? "傾向左側" : "傾向右側";
+            elHeadline.textContent = `目前領先：${top.nameZh}`;
+          }
+
+          if (state.blindMode) {
+            elBlindTag.classList.remove("hidden");
+            elBlindTag.textContent = state.blindRevealed
+              ? `正解：${PLAY_BY_ID[ep.playId].shortZh}（${ep.completed ? "完整" : "中斷"}）`
+              : "盲測中（已隱藏正解）";
+          } else {
+            elBlindTag.classList.add("hidden");
+          }
+
+          // Top 4 candidate bars
+          elBars.innerHTML = step.candidates.slice(0, 4).map((c, i) => {
+            const pct = Math.round(c.probability * 100);
+            const col = i === 0 ? (step.status === "CONFIRMED" ? colors.success : step.status === "INCOMPLETE" ? colors.warning : colors.primary) : colors.muted;
+            return `
+              <div class="space-y-1">
+                <div class="flex items-center justify-between text-xs gap-2">
+                  <span class="font-medium text-[var(--foreground)] truncate">${i + 1}. ${c.shortZh}</span>
+                  <span class="font-mono tabular-nums text-[var(--muted-foreground)] shrink-0"><strong class="text-[var(--foreground)]">${pct}%</strong> · ${Math.round(c.matchedProgress * 100)}%</span>
+                </div>
+                <div class="w-full h-1.5 rounded-full bg-[var(--background)] overflow-hidden border border-[var(--card-border)]">
+                  <div class="h-full rounded-full" style="width:${pct}%; background:${col};"></div>
+                </div>
+              </div>
+            `;
+          }).join("");
+        }
+
+        // Render 3D Broadcast Canvas (960x540 HiDPI)
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const W = 960, H = 540;
+        if (elCanvas3D.width !== W * dpr || elCanvas3D.height !== H * dpr) {
+          elCanvas3D.width = W * dpr; elCanvas3D.height = H * dpr;
+        }
+        ctx3D.save();
+        ctx3D.scale(dpr, dpr);
+
+        draw3DCourt(ctx3D, f.cam, colors);
+        if (state.showAr) draw3DAROverlay(ctx3D, ep, idx, colors);
+
+        // Depth-sort all 10 3D players + basketball + hoop back-to-front (painter's algorithm)
+        const drawables = [];
+        for (let r = 0; r < 5; r++) {
+          const op = f.cam.project(f.gtPlayers[r][0], f.gtPlayers[r][1], 0);
+          if (op) drawables.push({ z: op[2], fn: () => draw3DPlayer(ctx3D, f.cam, f.gtPlayers[r][0], f.gtPlayers[r][1], true, r, r === f.gtHolder && !f.inFlight) });
+          const dp = f.cam.project(f.gtDefenders[r][0], f.gtDefenders[r][1], 0);
+          if (dp) drawables.push({ z: dp[2], fn: () => draw3DPlayer(ctx3D, f.cam, f.gtDefenders[r][0], f.gtDefenders[r][1], false, r, false) });
+        }
+        const hoopP = f.cam.project(HOOP_X, HOOP_Y, 5);
+        if (hoopP) drawables.push({ z: hoopP[2], fn: () => draw3DHoop(ctx3D, f.cam) });
+
+        // 3D Basketball with floor shadow
+        const b3 = f.cam.project(f.gtBall[0], f.gtBall[1], f.ballZ);
+        const bFloor = f.cam.project(f.gtBall[0], f.gtBall[1], 0);
+        if (b3) {
+          drawables.push({
+            z: b3[2] - 0.2,
+            fn: () => {
+              if (bFloor) {
+                ctx3D.beginPath();
+                ctx3D.ellipse(bFloor[0], bFloor[1], 6, 2.5, 0, 0, Math.PI * 2);
+                ctx3D.fillStyle = "rgba(0,0,0,0.32)";
+                ctx3D.fill();
+              }
+              const rPx = clamp(320 / b3[2], 4.5, 9);
+              ctx3D.beginPath();
+              ctx3D.arc(b3[0], b3[1], rPx, 0, Math.PI * 2);
+              ctx3D.fillStyle = "#ea580c";
+              ctx3D.fill();
+              ctx3D.strokeStyle = "#1e293b";
+              ctx3D.lineWidth = 1.2;
+              ctx3D.stroke();
+            }
+          });
+        }
+
+        drawables.sort((a, b) => b.z - a.z);
+        for (const d of drawables) d.fn();
+
+        if (state.showYolo) drawCVDetections(ctx3D, f);
+        drawBroadcastTVHud(ctx3D, f);
+        ctx3D.restore();
+
+        // Render PiP 2D Reconstructed Radar
+        const rW = 260, rH = 225;
+        if (elCanvas2D.width !== rW * dpr || elCanvas2D.height !== rH * dpr) {
+          elCanvas2D.width = rW * dpr; elCanvas2D.height = rH * dpr;
+        }
+        ctx2D.save();
+        ctx2D.scale(dpr, dpr);
+        drawRadar2D(ctx2D, rW, rH, f, colors);
+        ctx2D.restore();
+
+        renderResultPanel(f, colors, forcePanel);
+      }
+
+      function tick(now) {
+        if (!state.lastRaf) state.lastRaf = now;
+        const dt = Math.min((now - state.lastRaf) / 1000, 0.1);
+        state.lastRaf = now;
+        if (state.playing && state.ep) {
+          state.frameFloat += dt * state.ep.fps * state.speed;
+          if (state.frameFloat >= state.ep.frames.length - 1) {
+            state.frameFloat = state.ep.frames.length - 1;
+            state.playing = false;
+            elBtnPlay.textContent = "重播";
+          }
+          render(false);
+        }
+        requestAnimationFrame(tick);
+      }
+
+      // Events
+      elCamTv.addEventListener("click", () => { state.camPreset = "tv"; loadEpisode(); });
+      elCamAll22.addEventListener("click", () => { state.camPreset = "all22"; loadEpisode(); });
+      elCamBase.addEventListener("click", () => { state.camPreset = "baseline"; loadEpisode(); });
+      elModeComplete.addEventListener("click", () => { state.completed = true; state.blindMode = false; loadEpisode(); });
+      elModeAborted.addEventListener("click", () => { state.completed = false; state.blindMode = false; loadEpisode(); });
+      elBtnMirror.addEventListener("click", () => { state.mirrored = !state.mirrored; loadEpisode(); });
+      elBtnYolo.addEventListener("click", () => { state.showYolo = !state.showYolo; syncUI(); render(false); });
+      elBtnAr.addEventListener("click", () => { state.showAr = !state.showAr; syncUI(); render(false); });
+      elSpeed.addEventListener("change", () => { state.speed = parseFloat(elSpeed.value); });
+      elBtnToggleCtrl.addEventListener("click", () => { elControls.classList.toggle("hidden"); elControls.classList.toggle("flex"); });
+
+      elBtnBlind.addEventListener("click", () => {
+        state.playId = PLAYBOOK[Math.floor(Math.random() * PLAYBOOK.length)].id;
+        state.completed = Math.random() < 0.65;
+        state.mirrored = Math.random() < 0.5;
+        state.blindMode = true;
+        state.blindRevealed = false;
+        loadEpisode();
+      });
+      elBtnReveal.addEventListener("click", () => { state.blindRevealed = true; syncUI(); render(true); });
+
+      elBtnPlay.addEventListener("click", () => {
+        if (state.frameFloat >= state.ep.frames.length - 1) { state.frameFloat = 0; state.playing = true; }
+        else state.playing = !state.playing;
+        syncUI();
+      });
+      elBtnRestart.addEventListener("click", () => { state.frameFloat = 0; state.playing = true; state.previewCandId = null; lastPanelKey = ""; syncUI(); render(true); });
+      elBtnNew.addEventListener("click", () => loadEpisode());
+      elTimeline.addEventListener("input", () => { state.playing = false; state.frameFloat = parseInt(elTimeline.value, 10); syncUI(); render(false); });
+      window.addEventListener("themechange", () => render(true));
+
+      loadEpisode();
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
