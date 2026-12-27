@@ -73,9 +73,15 @@ class BroadcastPlayPipeline:
         self,
         recognizer: Optional[ProgressivePlayRecognizer] = None,
         ema_alpha: float = 0.65,
+        court_margin_ft: float = 4.5,
+        stale_track_sec: float = 1.8,
+        min_slots: int = 5,
     ):
         self.recognizer = recognizer if recognizer is not None else ProgressivePlayRecognizer(role_invariant=True)
         self.ema_alpha = ema_alpha
+        self.court_margin_ft = court_margin_ft
+        self.stale_track_sec = stale_track_sec
+        self.min_slots = min_slots
         self.reset()
 
     def reset(self) -> None:
@@ -83,9 +89,23 @@ class BroadcastPlayPipeline:
         self.last_H: Optional[List[List[float]]] = None
         self.last_H_inv: Optional[List[List[float]]] = None
         self.track_positions: Dict[int, Tuple[float, float]] = {}
+        self.track_last_seen: Dict[int, float] = {}
         self.slot_to_track: List[int] = []
         self.last_ball_ft: Tuple[float, float] = (25.0, 28.0)
         self.last_holder: int = 0
+
+    def reset_possession(self) -> None:
+        """Reset play recognition & player slots for a new possession while keeping Homography warm."""
+        self.recognizer.reset()
+        self.track_positions.clear()
+        self.track_last_seen.clear()
+        self.slot_to_track.clear()
+        self.last_ball_ft = (25.0, 28.0)
+        self.last_holder = 0
+
+    def _is_in_halfcourt(self, fx: float, fy: float) -> bool:
+        m = self.court_margin_ft
+        return (-m <= fx <= COURT_WIDTH + m) and (-m <= fy <= COURT_LENGTH + 14.0)
 
     def _update_homography(
         self, keypoints: Dict[str, Tuple[float, float]]
@@ -187,23 +207,56 @@ class BroadcastPlayPipeline:
             )
 
         offense_dets = [d for d in dets.players if d.team == "offense"]
-        # Maintain consistent 5-slot ordering by track_id (handles occasional missed detections)
+        active_inbounds: List[Tuple[PlayerDetection, Tuple[float, float]]] = []
+
+        # Project feet, filter out fans/bench outside half-court, and smooth active tracks
         for d in offense_dets:
             fu, fv = d.foot_pixel
-            fx, fy = apply_homography(H, fu, fv)
-            fx = _clamp(fx, 0.8, COURT_WIDTH - 0.8)
-            fy = _clamp(fy, 0.8, COURT_LENGTH - 0.8)
+            raw_fx, raw_fy = apply_homography(H, fu, fv)
+            if not self._is_in_halfcourt(raw_fx, raw_fy):
+                continue
+            fx = _clamp(raw_fx, 0.8, COURT_WIDTH - 0.8)
+            fy = _clamp(raw_fy, 0.8, COURT_LENGTH - 0.8)
             if d.track_id in self.track_positions:
                 px, py = self.track_positions[d.track_id]
                 fx = self.ema_alpha * fx + (1.0 - self.ema_alpha) * px
                 fy = self.ema_alpha * fy + (1.0 - self.ema_alpha) * py
             self.track_positions[d.track_id] = (fx, fy)
-            if d.track_id not in self.slot_to_track and len(self.slot_to_track) < 5:
-                self.slot_to_track.append(d.track_id)
+            self.track_last_seen[d.track_id] = dets.t_sec
+            active_inbounds.append((d, (fx, fy)))
 
-        if len(self.slot_to_track) < 5:
+        # Sort by confidence so higher-confidence detections claim open slots first
+        active_inbounds.sort(key=lambda item: item[0].conf, reverse=True)
+
+        # Maintain 5-slot ordering with stale-track eviction & spatial ID-switch re-association
+        for d, (fx, fy) in active_inbounds:
+            tid = d.track_id
+            if tid in self.slot_to_track:
+                continue
+            if len(self.slot_to_track) < 5:
+                self.slot_to_track.append(tid)
+                continue
+
+            # All 5 slots full: check if any existing slot is stale and can be replaced
+            stale_slots = [
+                (slot_idx, old_tid)
+                for slot_idx, old_tid in enumerate(self.slot_to_track)
+                if (dets.t_sec - self.track_last_seen.get(old_tid, -1e9)) > self.stale_track_sec
+            ]
+            if stale_slots:
+                # Prefer the stale slot closest to the new detection (handles ByteTrack ID switches)
+                best_slot_idx, _ = min(
+                    stale_slots,
+                    key=lambda item: math.hypot(
+                        self.track_positions[item[1]][0] - fx,
+                        self.track_positions[item[1]][1] - fy,
+                    ),
+                )
+                self.slot_to_track[best_slot_idx] = tid
+
+        if len(self.slot_to_track) < self.min_slots or len(active_inbounds) < min(3, self.min_slots):
             return BroadcastRecognitionOutput(
-                step=None,
+                step=self.recognizer.history[-1] if self.recognizer.history else None,
                 homography_px_to_ft=H,
                 homography_ft_to_px=self.last_H_inv,
                 reconstructed_offense_ft=[self.track_positions[tid] for tid in self.slot_to_track],
@@ -213,9 +266,9 @@ class BroadcastPlayPipeline:
                 reproj_error_ft=reproj_err,
             )
 
-        # Build 5-player canonical array & map active detections to slots
+        # Build canonical array of tracked players (3..5 players for KeyActor, or 5 for legacy DTW)
         offense_ft = [self.track_positions[tid] for tid in self.slot_to_track[:5]]
-        det_by_tid = {d.track_id: d for d in offense_dets}
+        det_by_tid = {d.track_id: d for d, _ in active_inbounds}
         ordered_dets: List[PlayerDetection] = []
         for idx, tid in enumerate(self.slot_to_track[:5]):
             if tid in det_by_tid:
